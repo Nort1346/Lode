@@ -93,7 +93,7 @@
     "@vite-pwa/assets-generator": "^2.0.0",
     "@vite-pwa/nuxt": "^2.0.2",
     "@vitest/coverage-v8": "5.0.3",
-    "discord-api-types": "^0.38.56",
+    "discord-api-types": "^0.38.60",
     "drizzle-kit": "^0.31.11",
     "eslint": "^10.15.0",
     "eslint-config-prettier": "^10.1.8",
