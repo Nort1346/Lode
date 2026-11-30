@@ -40,10 +40,10 @@ describe('admin/prep-config.put', () => {
 
   it('clamps delaySeconds to the maximum', async () => {
     mockGetUserSession.mockResolvedValue({ user: { id: 'a1', role: 'admin', username: 'admin' } })
-    mockReadBody.mockResolvedValue({ delaySeconds: 600 })
+    mockReadBody.mockResolvedValue({ delaySeconds: 1800 })
 
     await handler(mockEvent)
-    expect(mockPutSetting).toHaveBeenCalledWith('prep_delay_seconds', '300')
+    expect(mockPutSetting).toHaveBeenCalledWith('prep_delay_seconds', '1200')
   })
 
   it('clamps delaySeconds to zero', async () => {

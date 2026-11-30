@@ -10,7 +10,7 @@ export default defineEventHandler(async (event) => {
   }
 
   if (body.delaySeconds !== undefined && Number.isFinite(body.delaySeconds)) {
-    await putSetting(SETTINGS.PREP_DELAY_SECONDS, String(Math.max(0, Math.min(300, Math.round(body.delaySeconds)))))
+    await putSetting(SETTINGS.PREP_DELAY_SECONDS, String(Math.max(0, Math.min(1200, Math.round(body.delaySeconds)))))
   }
 
   await logActivity(event, {

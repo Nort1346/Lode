@@ -7,6 +7,13 @@ const delaySeconds = ref(30)
 const loading = ref(true)
 const saving = ref(false)
 
+const delayLabel = computed(() => {
+  const minutes = Math.floor(delaySeconds.value / 60)
+  const seconds = delaySeconds.value % 60
+  if (minutes === 0) return `${seconds} s`
+  return seconds === 0 ? `${minutes} min` : `${minutes} min ${seconds} s`
+})
+
 async function fetchConfig() {
   loading.value = true
   try {
@@ -39,7 +46,7 @@ async function saveEnabled(val: boolean) {
 
 async function saveDelay(val: number | undefined) {
   if (val === undefined) return
-  const clamped = Math.max(0, Math.min(300, Math.round(val)))
+  const clamped = Math.max(0, Math.min(1200, Math.round(val)))
   saving.value = true
   try {
     await $fetch('/api/admin/prep-config', { method: 'PUT', body: { delaySeconds: clamped } })
@@ -60,7 +67,7 @@ let delayTimer: ReturnType<typeof setTimeout> | null = null
 
 function onDelayInput(val: number | undefined) {
   if (val === undefined) return
-  delaySeconds.value = Math.max(0, Math.min(300, Math.round(val)))
+  delaySeconds.value = Math.max(0, Math.min(1200, Math.round(val)))
   if (delayTimer !== null) clearTimeout(delayTimer)
   delayTimer = setTimeout(() => {
     void saveDelay(delaySeconds.value)
@@ -102,9 +109,16 @@ onUnmounted(() => {
       <div v-if="enabled" class="space-y-4 pt-1">
         <label class="text-sm font-medium text-zinc-700 dark:text-zinc-300">
           {{ t('settings.prepCountdownDelay') }}:
-          <span class="text-amber-600 dark:text-amber-400">{{ delaySeconds }} s</span>
+          <span class="text-amber-600 dark:text-amber-400">{{ delayLabel }}</span>
         </label>
-        <USlider v-model="delaySeconds" class="mt-3" :min="0" :max="300" :step="1" @update:model-value="onDelayInput" />
+        <USlider
+          v-model="delaySeconds"
+          class="mt-3"
+          :min="0"
+          :max="1200"
+          :step="30"
+          @update:model-value="onDelayInput"
+        />
         <p class="text-xs text-zinc-400 dark:text-zinc-500 mt-1">{{ t('settings.prepCountdownDelayHint') }}</p>
       </div>
     </div>

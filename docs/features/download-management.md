@@ -77,9 +77,9 @@ When a download completes, the row switches from the download bar to three separ
   server. A settled `done`, a clean `skipped` (organization off or a non-media category) and a
   `failed` import count as 100%; a `pending` row without a live entry (right after a restart,
   before the retry sweep) stays at 0%.
-- **Waiting**: a fixed delay (admin setting `prep_delay_seconds`, default 30 s, range 0-300 s)
-  that starts when the import settles, giving Jellyfin time to detect and load the new files.
-  A disabled countdown counts as 100%.
+- **Waiting**: a fixed delay (admin setting `prep_delay_seconds`, default 30 s, range 0-1200 s
+  with a 30 s step) that starts when the import settles, giving Jellyfin time to detect and load
+  the new files. A disabled countdown counts as 100%.
 
 The start of the wait is stored as `prep_started_at` on the download row. With media organization
 enabled it is written when the import settles (`done`/`skipped`/`failed`), so a slow copy does not
