@@ -185,6 +185,7 @@ const { qualityConfig } = useQualityConfig()
 const { etaState, etaLabel } = useEtaTracker()
 
 function formatPrepTime(dl: Download): string {
+  if (!prepCountdownEnabled.value || prepDelaySeconds.value <= 0) return t('downloads.prepReady')
   const startedAt = dl.prepStartedAt ?? dl.completedAt
   if (startedAt === null || startedAt === '') return ''
   const elapsed = (Date.now() - new Date(startedAt).getTime()) / 1000

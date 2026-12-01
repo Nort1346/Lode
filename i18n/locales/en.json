@@ -472,7 +472,7 @@
     "diskCheckSaved": "Disk settings saved",
     "diskMinFreeSaved": "Minimum saved",
     "prepCountdownTitle": "Prep Countdown",
-    "prepCountdownDesc": "Show users an estimated remaining time before the file is available in the library. When disabled, files are available immediately after download completes.",
+    "prepCountdownDesc": "Show users a fixed wait after the import settles, before the download is announced as ready. When disabled, the download is announced as soon as the import finishes.",
     "prepCountdownEnabled": "Countdown enabled",
     "prepCountdownDelay": "Wait delay",
     "prepCountdownDelayHint": "Fixed delay after the import settles, before the download is announced as ready. 0 s means no wait.",

@@ -1,5 +1,13 @@
 import type { Download } from '~/types/downloads'
 
+export function hasImportPhase(dl: Download): boolean {
+  return dl.organizeStatus !== 'skipped'
+}
+
+export function hasWaitPhase(countdownEnabled: boolean, delaySeconds: number): boolean {
+  return countdownEnabled && delaySeconds > 0
+}
+
 // Percent of the library import phase. A live copy reports real bytes; a
 // settled import ('done'), a clean 'skipped' (organization off or a non-media
 // category) and a 'failed' import are done for the notification gate. A

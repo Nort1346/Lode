@@ -98,7 +98,7 @@ never scans a folder that is still being written.
   removing them on the ready SSE event.
 - **Disableable**: Can be turned off in admin settings.
 - **Upgrade path**: an existing `prep_speed_mb` value is migrated to
-  `clamp(round(1024 / speed), 0, 300)` seconds - the old delay for a 1 GiB file.
+  `clamp(round(1024 / speed), 0, 1200)` seconds - the old delay for a 1 GiB file.
 - There is no new DB status `preparing` - it is only a UI phase for `completed` rows whose ready
   notification has not fired yet.
 

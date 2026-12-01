@@ -472,7 +472,7 @@
     "diskCheckSaved": "Zapisano ustawienia dysków",
     "diskMinFreeSaved": "Zapisano minimum",
     "prepCountdownTitle": "Odliczanie przed udostępnieniem",
-    "prepCountdownDesc": "Pokazuj użytkownikom szacowany czas pozostały do udostępnienia pliku w bibliotece. Gdy wyłączone, plik jest dostępny od razu po zakończeniu pobierania.",
+    "prepCountdownDesc": "Pokazuj użytkownikom stałe oczekiwanie po zakończeniu importu, zanim pobieranie zostanie oznaczone jako gotowe. Gdy wyłączone, pobieranie jest oznaczane jako gotowe zaraz po imporcie.",
     "prepCountdownEnabled": "Odliczanie włączone",
     "prepCountdownDelay": "Opóźnienie oczekiwania",
     "prepCountdownDelayHint": "Stałe opóźnienie po zakończeniu importu, zanim pobieranie zostanie oznaczone jako gotowe. 0 s oznacza brak oczekiwania.",

@@ -472,7 +472,7 @@
     "diskCheckSaved": "Configuración de discos guardada",
     "diskMinFreeSaved": "Mínimo guardado",
     "prepCountdownTitle": "Cuenta regresiva antes de disponibilidad",
-    "prepCountdownDesc": "Muestra a los usuarios el tiempo estimado restante antes de que el archivo esté disponible en la biblioteca. Cuando está desactivado, el archivo está disponible inmediatamente después de completar la descarga.",
+    "prepCountdownDesc": "Muestra a los usuarios una espera fija tras finalizar la importación, antes de marcar la descarga como lista. Si está desactivado, la descarga se marca como lista en cuanto termina la importación.",
     "prepCountdownEnabled": "Cuenta regresiva activada",
     "prepCountdownDelay": "Retardo de espera",
     "prepCountdownDelayHint": "Retardo fijo tras finalizar la importación, antes de marcar la descarga como lista. 0 s significa sin espera.",

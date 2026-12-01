@@ -472,7 +472,7 @@
     "diskCheckSaved": "Paramètres disques enregistrés",
     "diskMinFreeSaved": "Minimum enregistré",
     "prepCountdownTitle": "Décompte avant disponibilité",
-    "prepCountdownDesc": "Affichez le temps estimé restant avant la disponibilité du fichier dans la bibliothèque. Lorsque désactivé, le fichier est disponible immédiatement après la fin du téléchargement.",
+    "prepCountdownDesc": "Affichez un délai fixe après la fin de l'import, avant que le téléchargement ne soit annoncé comme prêt. Si désactivé, le téléchargement est annoncé dès la fin de l'import.",
     "prepCountdownEnabled": "Décompte activé",
     "prepCountdownDelay": "Délai d'attente",
     "prepCountdownDelayHint": "Délai fixe après la fin de l'import, avant que le téléchargement ne soit annoncé comme prêt. 0 s signifie aucune attente.",

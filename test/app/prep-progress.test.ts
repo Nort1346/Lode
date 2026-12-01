@@ -1,5 +1,10 @@
 import { describe, it, expect } from 'vitest'
-import { computeImportPercent, computeWaitPercent } from '~/utils/prep-progress'
+import {
+  computeImportPercent,
+  computeWaitPercent,
+  hasImportPhase,
+  hasWaitPhase
+} from '~/utils/prep-progress'
 import type { Download } from '~/types/downloads'
 
 const COMPLETED_AT = Date.UTC(2026, 0, 1)
@@ -100,5 +105,19 @@ describe('computeWaitPercent', () => {
   it('never goes negative when the start is in the future', () => {
     const download = makeDownload({ prepStartedAt: new Date(COMPLETED_AT + 10_000).toISOString() })
     expect(computeWaitPercent(download, 100, true, COMPLETED_AT)).toBe(0)
+  })
+})
+
+describe('visible prep phases', () => {
+  it('hides the import phase when the import is skipped', () => {
+    expect(hasImportPhase(makeDownload({ organizeStatus: 'skipped' }))).toBe(false)
+    expect(hasImportPhase(makeDownload({ organizeStatus: 'pending' }))).toBe(true)
+    expect(hasImportPhase(makeDownload({ organizeStatus: 'done' }))).toBe(true)
+  })
+
+  it('shows the wait phase only when the countdown has a positive delay', () => {
+    expect(hasWaitPhase(true, 30)).toBe(true)
+    expect(hasWaitPhase(false, 30)).toBe(false)
+    expect(hasWaitPhase(true, 0)).toBe(false)
   })
 })

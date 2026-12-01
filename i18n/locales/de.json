@@ -472,7 +472,7 @@
     "diskCheckSaved": "Festplatten-Einstellungen gespeichert",
     "diskMinFreeSaved": "Minimum gespeichert",
     "prepCountdownTitle": "Countdown vor der Bereitstellung",
-    "prepCountdownDesc": "Zeigt Benutzern die geschätzte verbleibende Zeit bis zur Bereitstellung der Datei in der Bibliothek. Wenn deaktiviert, ist die Datei nach Abschluss des Downloads sofort verfügbar.",
+    "prepCountdownDesc": "Zeigt Benutzern eine feste Wartezeit nach Abschluss des Imports, bevor der Download als bereit gemeldet wird. Wenn deaktiviert, wird der Download direkt nach dem Import als bereit gemeldet.",
     "prepCountdownEnabled": "Countdown aktiviert",
     "prepCountdownDelay": "Wartezeit",
     "prepCountdownDelayHint": "Feste Verzögerung nach Abschluss des Imports, bevor der Download als bereit gemeldet wird. 0 s bedeutet kein Warten.",

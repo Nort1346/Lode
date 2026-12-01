@@ -3,7 +3,7 @@ import { stubAdminAuth } from '../helpers'
 
 const mockGetUserSession = vi.fn()
 const mockPutSetting = vi.hoisted(() => vi.fn())
-const mockLogActivity = vi.fn()
+const mockLogActivity = vi.fn<(event: unknown, entry: { details: string }) => void>()
 const mockReadBody = vi.fn()
 
 vi.mock('#server/utils/settings', () => ({
@@ -44,6 +44,15 @@ describe('admin/prep-config.put', () => {
 
     await handler(mockEvent)
     expect(mockPutSetting).toHaveBeenCalledWith('prep_delay_seconds', '1200')
+  })
+
+  it('logs the clamped delay in the activity entry', async () => {
+    mockGetUserSession.mockResolvedValue({ user: { id: 'a1', role: 'admin', username: 'admin' } })
+    mockReadBody.mockResolvedValue({ delaySeconds: 1800 })
+
+    await handler(mockEvent)
+    const entry = mockLogActivity.mock.calls[0]?.[1]
+    expect(JSON.parse(entry?.details ?? '{}')).toEqual({ delaySeconds: 1200 })
   })
 
   it('clamps delaySeconds to zero', async () => {

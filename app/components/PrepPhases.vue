@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { Download } from '~/types/downloads'
-import { computeImportPercent, computeWaitPercent } from '~/utils/prep-progress'
+import { computeImportPercent, computeWaitPercent, hasImportPhase, hasWaitPhase } from '~/utils/prep-progress'
 
 const { t } = useI18n()
 
@@ -19,9 +19,8 @@ const phases = computed(() => [
     bar: 'bg-blue-500 dark:bg-blue-400',
     percent: 100
   },
-  ...(props.download.organizeStatus === 'skipped'
-    ? []
-    : [
+  ...(hasImportPhase(props.download)
+    ? [
         {
           key: 'organize',
           label: t('downloads.prepPhaseOrganize'),
@@ -30,8 +29,9 @@ const phases = computed(() => [
           bar: 'bg-amber-500 dark:bg-amber-400',
           percent: computeImportPercent(props.download)
         }
-      ]),
-  ...(props.countdownEnabled && props.delaySeconds > 0
+      ]
+    : []),
+  ...(hasWaitPhase(props.countdownEnabled, props.delaySeconds)
     ? [
         {
           key: 'wait',
