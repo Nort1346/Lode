@@ -1,221 +1,313 @@
 {
-  "version": 1,
+  "version": 2,
   "skills": {
+    "api-and-interface-design": {
+      "source": "addyosmani/agent-skills",
+      "commit": "e997ac5b9a74eab332d5e9793bb38a38c8cfdd74",
+      "sourceType": "github",
+      "skillPath": "skills/api-and-interface-design/SKILL.md",
+      "computedHash": "f8cb4ee59fe787bf94bfe40086ca4652d3cb738e16805d10acca2da3b80a001e"
+    },
     "arkenv": {
       "source": "onmax/nuxt-skills",
       "sourceType": "github",
       "skillPath": "skills/arkenv/SKILL.md",
-      "computedHash": "fbd2859237add184b8259f45f4528450233278f075e529ad97f4238cc6e36f43"
+      "computedHash": "6c5797f46478911b0ad4648ccc828539e490951de3c3c00510b2e148c0252a53",
+      "commit": "c58c556bb708349857459167935fce3d01312056"
+    },
+    "bun-runtime": {
+      "source": "secondsky/claude-skills",
+      "commit": "14966c3024f48eea0386eb970b230ea0f4bebd33",
+      "sourceType": "github",
+      "skillPath": "plugins/bun/skills/bun-runtime/SKILL.md",
+      "computedHash": "7e515e2d4995c0ca87d3d60eb0a8d37efae5ea60ecf1ac5378c4c3f86641c9ae"
     },
     "clack-prompts": {
       "source": "nklisch/skills",
       "sourceType": "github",
       "skillPath": ".agents/skills/clack-prompts/SKILL.md",
-      "computedHash": "f2e6bb36216f948f351b0ab3deaa0da8c242e92074fc057f4cfc4fb76b9bdead"
+      "computedHash": "26d95b227918e2cec5683a7cc881f8017bbe01eabbe36b5f89c7c1072629c73f",
+      "commit": "0f119861fce2e8e36afc95a969cf616bb3718ea9"
     },
     "comark": {
       "source": "onmax/nuxt-skills",
       "sourceType": "github",
       "skillPath": "skills/comark/SKILL.md",
-      "computedHash": "94a546232eb6f8d840217c5ef0d193f6dee83c6fcdb522406e493bc3d6a5b5b6"
+      "computedHash": "d1634ec906b0f9c892faf46afd28d5759e805816b3a72f058b0f8bfad4ff1099",
+      "commit": "c58c556bb708349857459167935fce3d01312056"
+    },
+    "drizzle-orm-patterns": {
+      "source": "giuseppe-trisciuoglio/developer-kit",
+      "commit": "fe73fb33a09ee6562eeec7415a3f9a3bcf795177",
+      "sourceType": "github",
+      "skillPath": "plugins/developer-kit-typescript/skills/drizzle-orm-patterns/SKILL.md",
+      "computedHash": "a5eaf7e1ff588b6f03c7fc71fb2850c0bf36fb66949ad41fd012ae1bc70e6c84"
     },
     "find-skills": {
       "source": "vercel-labs/skills",
       "sourceType": "github",
       "skillPath": "skills/find-skills/SKILL.md",
-      "computedHash": "b146008599c31057cef1c145774cea5d5afb30e8f43fa802e47a4b461419aaaf"
+      "computedHash": "7bc223e2aafbdbf6e50ea243ba6ef67fe432bb069ab439fea0390795dac0bf7f",
+      "commit": "6de9f49a6025650df82d05dabae7a0a5c3f254ad"
     },
     "frontend-design": {
       "source": "anthropics/skills",
       "sourceType": "github",
       "skillPath": "skills/frontend-design/SKILL.md",
-      "computedHash": "106acf230014cbb43ca34e6410371321b56ca742f9ee0442e8ec05bf02eb0384"
+      "computedHash": "83485963700bcf11d5bf78118facb301676b69d918fee2e45a95e7f1a2840f6c",
+      "commit": "e4bb5d960d87126ff3b3a8af1a104b7db67560ba"
     },
     "grill-me": {
       "source": "mattpocock/skills",
       "sourceType": "github",
       "skillPath": "skills/productivity/grill-me/SKILL.md",
-      "computedHash": "5e0c683385eafd83f106ac6c9d67dfbbfe5aa4b3fe65aad114eb1055a99c818f"
+      "computedHash": "ab1acb9fbd9eaee03da254abb8a8de228d1e7a07475fe959da4a5eefa34ea4b9",
+      "commit": "fe3b143d813e0d9f0b22531e4e4c5f239745d643"
     },
     "grill-with-docs": {
       "source": "mattpocock/skills",
       "sourceType": "github",
       "skillPath": "skills/engineering/grill-with-docs/SKILL.md",
-      "computedHash": "a610223c9796f755b603f15ec114849a4b38b9ba3006acfa9bdf3cc56dd44dad"
+      "computedHash": "02e258f41d210f9b2e7cce9faf62b3c59e8fcebe5d2736369c3cd07d471324f8",
+      "commit": "fe3b143d813e0d9f0b22531e4e4c5f239745d643"
     },
     "improve-codebase-architecture": {
       "source": "mattpocock/skills",
       "sourceType": "github",
       "skillPath": "skills/engineering/improve-codebase-architecture/SKILL.md",
-      "computedHash": "f74b0bf1be26220dd615523fc1c0562567f9c463d9e9b255d4031345ffb37cd3"
+      "computedHash": "f0820b18426a7d9a6c823a890988ba0ac70bf0fd596d30d7ef07c88558728c23",
+      "commit": "fe3b143d813e0d9f0b22531e4e4c5f239745d643"
     },
     "nitro": {
       "source": "onmax/nuxt-skills",
       "sourceType": "github",
       "skillPath": "skills/nitro/SKILL.md",
-      "computedHash": "2e7b4b75855f34ecce48492870fa9229750a3a0ec02ac21f9c0700bbcf1b17b0"
+      "computedHash": "5594bbaea6a93f1038f65267554108e4d2be4fc68f6b8523a40bc4103086efcc",
+      "commit": "c58c556bb708349857459167935fce3d01312056"
     },
     "nuxt": {
       "source": "onmax/nuxt-skills",
       "sourceType": "github",
       "skillPath": "skills/nuxt/SKILL.md",
-      "computedHash": "748962b963506cdfe0584a4d1c8324f6e3340bdb14b6c7f0921d86a1bbe20cbf"
+      "computedHash": "e5a8ab37c060456a4922dcce4b0e76a08ea32f479dcaf177f9139b4720182353",
+      "commit": "c58c556bb708349857459167935fce3d01312056"
     },
     "nuxt-better-auth": {
       "source": "onmax/nuxt-skills",
       "sourceType": "github",
       "skillPath": "skills/nuxt-better-auth/SKILL.md",
-      "computedHash": "ed93017378d835debcf933916e47274118288e7fcb20e3f67a88c8c0659532c3"
+      "computedHash": "c607dde4220f0c7a8c221b2999e69338a3bf37b4fec613f3b7c6914027841177",
+      "commit": "c58c556bb708349857459167935fce3d01312056"
     },
     "nuxt-content": {
       "source": "onmax/nuxt-skills",
       "sourceType": "github",
       "skillPath": "skills/nuxt-content/SKILL.md",
-      "computedHash": "64ff455cd74e53454f4c2c9eab857d870e3b23530c930fce9c6c24aea55b8c36"
+      "computedHash": "03cdd47746bb79f8511762181c6e2ce8b7663d42cdaf6dc7f29bbbd8219fc432",
+      "commit": "c58c556bb708349857459167935fce3d01312056"
     },
     "nuxt-i18n": {
       "source": "onmax/nuxt-skills",
       "sourceType": "github",
       "skillPath": "skills/nuxt-i18n/SKILL.md",
-      "computedHash": "7337fa28627a5a8191879bd750311c1f3e7cb9075179164f812a5851544a4d09"
+      "computedHash": "9793aaf78a1c5e03a73cb9ba89026920515a538fe3cb049b07823ca8b49ed0cf",
+      "commit": "c58c556bb708349857459167935fce3d01312056"
     },
     "nuxt-modules": {
       "source": "onmax/nuxt-skills",
       "sourceType": "github",
       "skillPath": "skills/nuxt-modules/SKILL.md",
-      "computedHash": "f7ae266745c7b11396afea8ab7d2f0443e11764c5592f0d7f6385b9249864324"
+      "computedHash": "3a7875fa212789bbcf8b75a55bb505e37666ba602589d02c21b46c77305c65cf",
+      "commit": "c58c556bb708349857459167935fce3d01312056"
     },
     "nuxt-seo": {
       "source": "onmax/nuxt-skills",
       "sourceType": "github",
       "skillPath": "skills/nuxt-seo/SKILL.md",
-      "computedHash": "73d86e3943532f91de4c583186e559a463fc572e601899fbbe7b5515eac4e0c9"
+      "computedHash": "9c765ce6c1fafa93955a8f39541a7954143dcf5118a4727e0dab48843c72ebb8",
+      "commit": "c58c556bb708349857459167935fce3d01312056"
     },
     "nuxt-studio": {
       "source": "onmax/nuxt-skills",
       "sourceType": "github",
       "skillPath": "skills/nuxt-studio/SKILL.md",
-      "computedHash": "f511599aa4d26b093425b360287db2b7066863340c7823123e109c0297dbb066"
+      "computedHash": "d9220c6c5b60ee1f7558fc7e87b658f3d0a9ed873d933e23feedabc9fb70ac6e",
+      "commit": "c58c556bb708349857459167935fce3d01312056"
     },
     "nuxt-ui": {
       "source": "onmax/nuxt-skills",
       "sourceType": "github",
       "skillPath": "skills/nuxt-ui/SKILL.md",
-      "computedHash": "c5de79a204cdba4aef14e03b8030e2652ea00165a9ee778293654856405e1faa"
+      "computedHash": "e234427f27dbd30210d55d0fa55c8f713207c1dc4f919830c18ede665828c3bd",
+      "commit": "c58c556bb708349857459167935fce3d01312056"
     },
     "nuxt-users": {
       "source": "onmax/nuxt-skills",
       "sourceType": "github",
       "skillPath": "skills/nuxt-users/SKILL.md",
-      "computedHash": "27779ecc99397f942395359c30440c90e8fd274c8695196ccae6cd130daa03de"
+      "computedHash": "32758d89e7df5438760e7b340c3e62b525ad2077c4de2fec20d3381f91c15507",
+      "commit": "c58c556bb708349857459167935fce3d01312056"
     },
     "nuxthub": {
       "source": "onmax/nuxt-skills",
       "sourceType": "github",
       "skillPath": "skills/nuxthub/SKILL.md",
-      "computedHash": "02803c96d0c62b5dbcb7dcb5ee4ab110365f0843033432f44d22681bedce110d"
+      "computedHash": "19f206e4cc0da12025e1fe5d8ba2150d92b0027aa60421e9ba83c86066313598",
+      "commit": "c58c556bb708349857459167935fce3d01312056"
+    },
+    "performance-optimization": {
+      "source": "addyosmani/agent-skills",
+      "commit": "e997ac5b9a74eab332d5e9793bb38a38c8cfdd74",
+      "sourceType": "github",
+      "skillPath": "skills/performance-optimization/SKILL.md",
+      "computedHash": "5408f84feeed8c4e5abf5ee6b557e6d4e22a838c95e9d98bf64f49f4d1d16c7e"
     },
     "pinia": {
       "source": "onmax/nuxt-skills",
       "sourceType": "github",
       "skillPath": "skills/pinia/SKILL.md",
-      "computedHash": "8b3835f284dbbec55047596b1b3bb6256752f128349865febb9540ef3948be68"
+      "computedHash": "78c3289d16c646eccc1d404cd3c2b04101715080e77d13b6910130b5fa10e20d",
+      "commit": "c58c556bb708349857459167935fce3d01312056"
+    },
+    "playwright-best-practices": {
+      "source": "currents-dev/playwright-best-practices-skill",
+      "commit": "0b75b5835a87de1fdd202ba965f3bc5a27738fdf",
+      "sourceType": "github",
+      "skillPath": "playwright-best-practices/SKILL.md",
+      "computedHash": "111e9d3e9d63dea34814120fb6583c0b28ee45371662801d8e8d8bdf4b05dcb0"
+    },
+    "ponytail": {
+      "source": "DietrichGebert/ponytail",
+      "commit": "ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10",
+      "sourceType": "github",
+      "skillPath": "skills/ponytail/SKILL.md",
+      "computedHash": "56d72677aca02689ac89bd48734e8c19b40ab86716d1257eaf5f1238b43cda6b"
     },
     "regle": {
       "source": "onmax/nuxt-skills",
       "sourceType": "github",
       "skillPath": "skills/regle/SKILL.md",
-      "computedHash": "ab4a406d2f3ccb694de9493088f3bd9c273339e5013e5eb717a3371662ee9b0e"
+      "computedHash": "ba3f95aab78e3cec2522a9bf39d4fa3224d11247789a7467b565c5ffe40d3255",
+      "commit": "c58c556bb708349857459167935fce3d01312056"
     },
     "reka-ui": {
       "source": "onmax/nuxt-skills",
       "sourceType": "github",
       "skillPath": "skills/reka-ui/SKILL.md",
-      "computedHash": "1aa186a264f788a4cb5af9c9fabadbf4ffc33af77ee4a31ccf106d36b0f38f49"
+      "computedHash": "02e2093819db111d3d87508aec62163b5fa51445dd1c8fd25a0ef62e1346d053",
+      "commit": "c58c556bb708349857459167935fce3d01312056"
     },
-    "t3-code-continue-thread": {
-      "source": "onmax/nuxt-skills",
+    "security-and-hardening": {
+      "source": "addyosmani/agent-skills",
+      "commit": "e997ac5b9a74eab332d5e9793bb38a38c8cfdd74",
       "sourceType": "github",
-      "skillPath": "skills/t3-code-continue-thread/SKILL.md",
-      "computedHash": "e4fceafef1f00f77b59e744adc6635ce97855b797903dc61ec907778efbca3b7"
+      "skillPath": "skills/security-and-hardening/SKILL.md",
+      "computedHash": "208e6266166f4a97792a391487f8df528c6a02ad70a0a86ada699836b2a70730"
+    },
+    "systematic-debugging": {
+      "source": "obra/superpowers",
+      "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+      "sourceType": "github",
+      "skillPath": "skills/systematic-debugging/SKILL.md",
+      "computedHash": "79ff0583175346e39431b0dc713b223edd1bd7a7ea2b6c8b78b2fb9a3fed6782"
     },
     "tdd": {
       "source": "mattpocock/skills",
       "sourceType": "github",
       "skillPath": "skills/engineering/tdd/SKILL.md",
-      "computedHash": "0c09a435ba032b151d6ecc042eee25d4bd9951bfd19262f9aa317c9923d99756"
+      "computedHash": "e3e0f78ff1c2d52ffefa0378baa1e80e129d359288cf9a56f4e59afcd2aac86c",
+      "commit": "fe3b143d813e0d9f0b22531e4e4c5f239745d643"
     },
     "terminal-ui": {
       "source": "pproenca/dot-skills",
       "sourceType": "github",
       "skillPath": "skills/.curated/terminal-ui/SKILL.md",
-      "computedHash": "6d92b8991dafd4f3356fa8a01d837e07ba893c657a73406d17c4a4103a16c0ab"
+      "computedHash": "b2705ee40363c9835cc6696e8f9476568bea1ba480ccdb076b50aaec7c5f053d",
+      "commit": "cf93c57cac89d6fc3e4194686000411567f5caf3"
     },
     "ui-ux-pro-max": {
       "source": "nextlevelbuilder/ui-ux-pro-max-skill",
       "sourceType": "github",
       "skillPath": ".claude/skills/ui-ux-pro-max/SKILL.md",
-      "computedHash": "b0f52ab109c122ee4de15f4880cba51a70a14fc6dca9ab63f1027b09120da0ef"
+      "computedHash": "c41b23c3e265d2331b40a33813f5fd163f4a93063d934f9adbc863874a6c141d",
+      "commit": "b9f48bb1bfda323a5fc64a9f0fdcb9870183be88"
     },
     "unocss": {
       "source": "onmax/nuxt-skills",
       "sourceType": "github",
       "skillPath": "skills/unocss/SKILL.md",
-      "computedHash": "bdbcb789b3ee9d7bf1341f19b288607617fd3f9a938eb2ef16a658293f3c731c"
+      "computedHash": "a086b13b47321179320ca19c01ff77532c415ea42cc3b54913245660b87ec613",
+      "commit": "c58c556bb708349857459167935fce3d01312056"
+    },
+    "verification-before-completion": {
+      "source": "obra/superpowers",
+      "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+      "sourceType": "github",
+      "skillPath": "skills/verification-before-completion/SKILL.md",
+      "computedHash": "09b0e3a4689c1c38a3b8fc6ef57a1d4165aa33c0013d546dbde9dd348941a319"
     },
     "vite": {
       "source": "onmax/nuxt-skills",
       "sourceType": "github",
       "skillPath": "skills/vite/SKILL.md",
-      "computedHash": "2502b777232efffbbdbf35bbed6a3da3173df360efd8170e004efd087d3b9e60"
+      "computedHash": "2bb086639544a42e1a65d75c574b9771e74b6d0d722e069138aa225d747ce857",
+      "commit": "c58c556bb708349857459167935fce3d01312056"
     },
     "vitest": {
       "source": "onmax/nuxt-skills",
       "sourceType": "github",
       "skillPath": "skills/vitest/SKILL.md",
-      "computedHash": "1c1fe0a9d5c1af7a1d033b267fe57eb892ef6cdf1a641b9c88dd35c1feb59dc0"
+      "computedHash": "9a32ac49e9abcbbf756293c47f6f75716a832b2dfd681b0bf3f44d3ed9d8629a",
+      "commit": "c58c556bb708349857459167935fce3d01312056"
     },
     "vue": {
       "source": "onmax/nuxt-skills",
       "sourceType": "github",
       "skillPath": "skills/vue/SKILL.md",
-      "computedHash": "4b223cfc438874eb1623836e290bf47f7eeddc211955ded061826f2d4fa889da"
+      "computedHash": "5133e6157dbc1a81078161932924f96dbad0213108f3b311ceb449c1efb95018",
+      "commit": "c58c556bb708349857459167935fce3d01312056"
     },
     "vue-best-practices": {
       "source": "onmax/nuxt-skills",
       "sourceType": "github",
       "skillPath": "skills/vue-best-practices/SKILL.md",
-      "computedHash": "b351805318e59615cbf4c62a457b950d5847ebc71a293fbdac87b52efca3364f"
+      "computedHash": "5aa4899782d76e4672d82ae6f6a6407e796ce76d19af5e3705268a6c64e50ffb",
+      "commit": "c58c556bb708349857459167935fce3d01312056"
     },
     "vue-debug-guides": {
       "source": "onmax/nuxt-skills",
       "sourceType": "github",
       "skillPath": "skills/vue-debug-guides/SKILL.md",
-      "computedHash": "9bad4a4edac4d038aa84dd6c44318b8eb7ef1a9a087bcfa29f9234984c147dfc"
+      "computedHash": "ede183882859cc9abf9425590a8adc66823879dd70484d0ea197cfcf6b3fbba4",
+      "commit": "c58c556bb708349857459167935fce3d01312056"
     },
     "vue-router-best-practices": {
       "source": "onmax/nuxt-skills",
       "sourceType": "github",
       "skillPath": "skills/vue-router-best-practices/SKILL.md",
-      "computedHash": "060d8314363d7fbf68d946db307b5281769634900af97b9d65445e5dd2711553"
+      "computedHash": "c3a828b0863cc153d89ca2a17ccfe34599a4a5a29ffb900504b268f1f57c3e33",
+      "commit": "c58c556bb708349857459167935fce3d01312056"
     },
     "vue-testing-best-practices": {
       "source": "onmax/nuxt-skills",
       "sourceType": "github",
       "skillPath": "skills/vue-testing-best-practices/SKILL.md",
-      "computedHash": "78896ea352ef53d021b391f5bea50f43b2111e374e91256c12c18c1cd9ffdbb3"
+      "computedHash": "ab9d620eae146fe98403d9b4f26de04b7c4b4c5a18876c52e9570e6641cfe4aa",
+      "commit": "c58c556bb708349857459167935fce3d01312056"
     },
     "vueuse-functions": {
       "source": "onmax/nuxt-skills",
       "sourceType": "github",
       "skillPath": "skills/vueuse-functions/SKILL.md",
-      "computedHash": "424230ab33853c56c08a0077f50a728dd9023422c00bdfbcf32c169d175622ff"
+      "computedHash": "360069ca3886cce547129e45eaf9a57ac566a09f2f82a02228536e682b5bc900",
+      "commit": "c58c556bb708349857459167935fce3d01312056"
     },
     "web-design-guidelines": {
       "source": "vercel-labs/agent-skills",
       "sourceType": "github",
       "skillPath": "skills/web-design-guidelines/SKILL.md",
-      "computedHash": "f3bc47f890f42a44db1007ab390709ec368e4b8c089baee6b0007182236ac474"
+      "computedHash": "5994e4cfd86144903d2ba750f862b9e36af15e3297aac983679e347b99f6cb71",
+      "commit": "5a37a6329fbad3666c3207392a6a7c0110e92efb"
     }
   }
 }
