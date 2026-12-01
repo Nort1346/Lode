@@ -70,16 +70,16 @@ The ETA is calculated once on the server and shared by every user, so opening th
 
 ## Preparation Phase (sequential bars)
 
-When a download completes, the row switches from the download bar to three separate phase bars:
+When a download completes, the row switches from the download bar to separate phase bars for the
+phases that apply:
 
 - **Download**: stays at 100% once qBittorrent reports the torrent complete.
 - **Import to library**: follows the real byte progress of the library import reported by the
-  server. A settled `done`, a clean `skipped` (organization off or a non-media category) and a
-  `failed` import count as 100%; a `pending` row without a live entry (right after a restart,
-  before the retry sweep) stays at 0%.
+  server. It is hidden when the import is skipped (organization off or a non-media category); a
+  `pending` row without a live entry (right after a restart, before the retry sweep) stays at 0%.
 - **Waiting**: a fixed delay (admin setting `prep_delay_seconds`, default 30 s, range 0-1200 s
   with a 30 s step) that starts when the import settles, giving Jellyfin time to detect and load
-  the new files. A disabled countdown counts as 100%.
+  the new files. It is hidden when the countdown is disabled or the delay is 0.
 
 The start of the wait is stored as `prep_started_at` on the download row. With media organization
 enabled it is written when the import settles (`done`/`skipped`/`failed`), so a slow copy does not

@@ -19,22 +19,30 @@ const phases = computed(() => [
     bar: 'bg-blue-500 dark:bg-blue-400',
     percent: 100
   },
-  {
-    key: 'organize',
-    label: t('downloads.prepPhaseOrganize'),
-    icon: 'i-lucide-package-open',
-    tone: 'text-amber-600 dark:text-amber-400',
-    bar: 'bg-amber-500 dark:bg-amber-400',
-    percent: computeImportPercent(props.download)
-  },
-  {
-    key: 'wait',
-    label: t('downloads.prepPhaseWait'),
-    icon: 'i-lucide-hourglass',
-    tone: 'text-sky-600 dark:text-sky-400',
-    bar: 'bg-sky-500 dark:bg-sky-400',
-    percent: computeWaitPercent(props.download, props.delaySeconds, props.countdownEnabled)
-  }
+  ...(props.download.organizeStatus === 'skipped'
+    ? []
+    : [
+        {
+          key: 'organize',
+          label: t('downloads.prepPhaseOrganize'),
+          icon: 'i-lucide-package-open',
+          tone: 'text-amber-600 dark:text-amber-400',
+          bar: 'bg-amber-500 dark:bg-amber-400',
+          percent: computeImportPercent(props.download)
+        }
+      ]),
+  ...(props.countdownEnabled && props.delaySeconds > 0
+    ? [
+        {
+          key: 'wait',
+          label: t('downloads.prepPhaseWait'),
+          icon: 'i-lucide-hourglass',
+          tone: 'text-sky-600 dark:text-sky-400',
+          bar: 'bg-sky-500 dark:bg-sky-400',
+          percent: computeWaitPercent(props.download, props.delaySeconds, props.countdownEnabled)
+        }
+      ]
+    : [])
 ])
 </script>
 
