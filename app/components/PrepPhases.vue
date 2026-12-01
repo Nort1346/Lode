@@ -49,12 +49,15 @@ const phases = computed(() => [
 <template>
   <div class="space-y-2">
     <div v-for="phase in phases" :key="phase.key" class="space-y-1">
-      <div class="flex items-center justify-between text-xs">
-        <span class="flex items-center gap-1.5 font-medium text-zinc-600 dark:text-zinc-300">
+      <div class="flex items-center justify-between text-sm">
+        <span class="flex items-center gap-2 font-medium text-zinc-600 dark:text-zinc-300">
           <UIcon :name="phase.icon" class="size-3.5" :class="phase.percent >= 100 ? 'text-green-500' : phase.tone" />
           {{ phase.label }}
         </span>
-        <span class="font-medium" :class="phase.percent >= 100 ? 'text-green-600 dark:text-green-400' : phase.tone">
+        <span
+          class="font-medium tabular-nums"
+          :class="phase.percent >= 100 ? 'text-green-600 dark:text-green-400' : phase.tone"
+        >
           {{ Math.round(phase.percent) }}%
         </span>
       </div>
@@ -64,7 +67,7 @@ const phases = computed(() => [
         aria-valuemin="0"
         aria-valuemax="100"
         :aria-label="phase.label"
-        class="w-full h-2 rounded-full bg-zinc-200 dark:bg-white/10"
+        class="w-full h-2.5 rounded-full bg-zinc-200 dark:bg-white/10"
       >
         <div
           class="h-full min-w-0.5 rounded-full transition-[width] duration-1000 ease-linear motion-reduce:transition-none"
