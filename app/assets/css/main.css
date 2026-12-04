@@ -209,6 +209,34 @@ button:not(:disabled):not([aria-disabled='true']),
   animation: fade-in-up 0.3s ease-in reverse;
 }
 
+/* Library content swap: the current grid/state fades out completely before the
+   next one (movies -> series) fades in. */
+.library-swap-enter-active {
+  transition: opacity 0.18s ease-out;
+}
+
+.library-swap-leave-active {
+  transition: opacity 0.12s ease-out;
+}
+
+.library-swap-enter-from,
+.library-swap-leave-to {
+  opacity: 0;
+}
+
+/* Reorder animation when the sort changes; cards enter/leave with the wrapper. */
+.library-card-move {
+  transition: transform 0.35s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .library-swap-enter-active,
+  .library-swap-leave-active,
+  .library-card-move {
+    transition: none;
+  }
+}
+
 /* Browse search branch crossfade */
 .search-fade-enter-active,
 .search-fade-leave-active {
