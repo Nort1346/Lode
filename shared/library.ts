@@ -14,6 +14,8 @@ export type LibrarySortDirection = (typeof LIBRARY_SORT_DIRECTIONS)[number]
 export interface LibraryItem {
   id: string
   type: LibraryMediaType
+  /** TMDB id from the media server's provider ids; null when it is missing. */
+  tmdbId: number | null
   title: string
   originalTitle: string | null
   year: number | null

@@ -1,21 +1,25 @@
 <template>
   <div
     ref="cardRef"
-    class="media-card group relative cursor-pointer overflow-hidden rounded-xl transition-transform duration-200 ease-out"
+    class="media-card group relative cursor-pointer rounded-xl transition-transform duration-200 ease-out focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 focus-visible:outline-none focus-visible:ring-offset-white motion-reduce:transition-none dark:focus-visible:ring-offset-zinc-900"
+    role="button"
+    tabindex="0"
     @mousemove="handleMouseMove"
     @mouseleave="handleMouseLeave"
     @click="$emit('click')"
+    @keydown.enter.prevent="$emit('click')"
+    @keydown.space.prevent="$emit('click')"
   >
     <div class="poster-wrapper relative aspect-2/3 overflow-hidden rounded-xl">
       <img
         v-if="posterUrl"
         :src="posterUrl"
         :alt="title"
-        class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-110"
+        class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-110 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
         loading="lazy"
       />
-      <div v-else class="flex h-full w-full items-center justify-center bg-zinc-800">
-        <UIcon name="i-lucide-film" class="size-12 text-zinc-600" />
+      <div v-else class="flex h-full w-full items-center justify-center bg-zinc-100 dark:bg-zinc-800">
+        <UIcon name="i-lucide-film" class="size-12 text-zinc-400 dark:text-zinc-600" />
       </div>
 
       <div
@@ -31,6 +35,7 @@
       </div>
 
       <span
+        v-if="showTypeBadge"
         class="absolute top-2 left-2 flex items-center rounded-md px-2 py-0.5 text-xs font-semibold backdrop-blur-sm"
         :class="type === 'movie' ? 'bg-blue-500/80 text-white' : 'bg-purple-500/80 text-white'"
       >
@@ -58,9 +63,11 @@
       </div>
     </div>
 
-    <div class="mt-2 px-1">
+    <div class="mt-2">
       <h3 class="line-clamp-1 text-sm font-semibold text-zinc-900 dark:text-white">{{ title }}</h3>
-      <p v-if="year" class="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">{{ year }}</p>
+      <p v-if="subtitle || year" class="mt-0.5 line-clamp-1 text-xs text-zinc-500 dark:text-zinc-400">
+        {{ subtitle || year }}
+      </p>
     </div>
   </div>
 </template>
@@ -68,28 +75,43 @@
 <script setup lang="ts">
 const { t } = useI18n()
 
-const props = defineProps<{
-  id: number
-  type: 'movie' | 'tv'
-  title: string
-  overview: string
-  posterUrl: string | null
-  year: string
-  rating: number
-  inLibrary: boolean
-  genres?: string[]
-}>()
+const props = withDefaults(
+  defineProps<{
+    id: number
+    type: 'movie' | 'tv'
+    title: string
+    overview: string
+    posterUrl: string | null
+    year?: string
+    subtitle?: string
+    rating?: number
+    inLibrary?: boolean
+    genres?: string[]
+    showTypeBadge?: boolean
+    tilt?: boolean
+  }>(),
+  {
+    year: '',
+    subtitle: '',
+    rating: 0,
+    inLibrary: false,
+    genres: () => [],
+    showTypeBadge: true,
+    tilt: true
+  }
+)
 
 defineEmits<{
   click: []
 }>()
 
-const topGenres = computed(() => (props.genres ?? []).slice(0, 3))
+const topGenres = computed(() => props.genres.slice(0, 3))
 const hasGenres = computed(() => topGenres.value.length > 0)
 
 const cardRef = ref<HTMLElement | null>(null)
 
 function handleMouseMove(e: MouseEvent) {
+  if (!props.tilt) return
   const card = cardRef.value
   if (card === null) return
 
@@ -106,6 +128,7 @@ function handleMouseMove(e: MouseEvent) {
 }
 
 function handleMouseLeave() {
+  if (!props.tilt) return
   const card = cardRef.value
   if (card === null) return
   card.style.transform = 'perspective(800px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)'
@@ -115,12 +138,5 @@ function handleMouseLeave() {
 <style scoped>
 .media-card {
   transform-style: preserve-3d;
-  z-index: 0;
-  transition:
-    transform 0.2s ease-out,
-    z-index 0s;
-}
-.media-card:hover {
-  z-index: 20;
 }
 </style>

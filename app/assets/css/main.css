@@ -209,34 +209,31 @@ button:not(:disabled):not([aria-disabled='true']),
   animation: fade-in-up 0.3s ease-in reverse;
 }
 
-/* Library poster grid: staggered entrance and smooth reorder when the sort
-   changes. Delays are capped so a large library never queues a long animation. */
-.library-card-enter-active {
-  transition:
-    opacity 0.35s ease-out,
-    transform 0.35s ease-out;
-  transition-delay: calc(min(var(--i, 0), 10) * 22ms);
+/* Library content swap: the current grid/state fades out completely before the
+   next one (movies -> series) fades in. */
+.library-swap-enter-active {
+  transition: opacity 0.18s ease-out;
 }
 
-.library-card-enter-from {
+.library-swap-leave-active {
+  transition: opacity 0.12s ease-out;
+}
+
+.library-swap-enter-from,
+.library-swap-leave-to {
   opacity: 0;
-  transform: translateY(14px) scale(0.985);
 }
 
+/* Reorder animation when the sort changes; cards enter/leave with the wrapper. */
 .library-card-move {
   transition: transform 0.35s ease-out;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .library-card-enter-active,
+  .library-swap-enter-active,
+  .library-swap-leave-active,
   .library-card-move {
     transition: none;
-    transition-delay: 0s;
-  }
-
-  .library-card-enter-from {
-    opacity: 1;
-    transform: none;
   }
 }
 

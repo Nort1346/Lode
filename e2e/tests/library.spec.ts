@@ -12,7 +12,7 @@ test.describe('library', () => {
     await login(page, REGULAR_USER)
     await gotoPage(page, '/library')
 
-    await expect(page.getByRole('heading', { name: 'Your library' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Media library' })).toBeVisible()
     await expect(page.getByRole('tab', { name: /Movies/ })).toBeVisible()
     await expect(page.getByRole('tab', { name: /Series/ })).toBeVisible()
     // No media server is configured in the isolated E2E environment.
@@ -24,7 +24,7 @@ test.describe('library', () => {
     await login(page, ADMIN_USER)
     await gotoPage(page, '/library')
 
-    await expect(page.getByRole('heading', { name: 'Your library' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Media library' })).toBeVisible()
     await expect(page.getByRole('link', { name: 'Open settings' })).toBeVisible()
   })
 })

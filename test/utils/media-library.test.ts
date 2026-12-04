@@ -23,6 +23,7 @@ describe('mapMediaLibraryItem', () => {
         OfficialRating: 'PG-13',
         RunTimeTicks: 93_000_000_000,
         Genres: ['Sci-Fi', ' Sci-Fi ', 'Adventure', ''],
+        ProviderIds: { Tmdb: '438631' },
         ImageTags: { Primary: 'poster-tag' },
         BackdropImageTags: ['backdrop-tag'],
         DateCreated: '2024-03-01T12:00:00.0000000Z'
@@ -32,6 +33,7 @@ describe('mapMediaLibraryItem', () => {
     expect(item).toEqual({
       id: 'movie-1',
       type: 'movie',
+      tmdbId: 438631,
       title: 'Dune',
       originalTitle: null,
       year: 2021,

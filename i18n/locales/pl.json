@@ -115,8 +115,8 @@
     }
   },
   "library": {
-    "title": "Twoja biblioteka",
-    "subtitle": "Wszystkie filmy i seriale z podłączonych serwerów multimediów w jednym miejscu, gotowe do sortowania i wyszukiwania.",
+    "title": "Biblioteka multimediów",
+    "subtitle": "Wszystkie filmy i seriale dostępne na podłączonym serwerze multimediów.",
     "eyebrow": "Biblioteka multimediów",
     "searchPlaceholder": "Szukaj po tytule, gatunku lub roku",
     "searchLabel": "Przeszukaj bibliotekę",
@@ -151,11 +151,11 @@
     "retry": "Spróbuj ponownie",
     "openSettings": "Otwórz ustawienia",
     "notConfiguredTitle": "Brak podłączonego serwera multimediów",
-    "notConfiguredDesc": "Poproś administratora o podłączenie serwera multimediów, np. Jellyfin lub Plex, aby zobaczyć tutaj swoją bibliotekę.",
+    "notConfiguredDesc": "Poproś administratora o podłączenie serwera multimediów, np. Jellyfin lub Plex, aby przeglądać bibliotekę.",
     "offlineTitle": "Biblioteka niedostępna",
     "offlineDesc": "Nie udało się połączyć z serwerem multimediów. Sprawdź, czy jest online, i spróbuj ponownie.",
     "emptyTitle": "Jeszcze nic tu nie ma",
-    "emptyDesc": "Nie zgłoszono jeszcze żadnych filmów ani seriali w tej bibliotece.",
+    "emptyDesc": "Serwer multimediów nie zgłosił jeszcze żadnych filmów ani seriali.",
     "noResultsTitle": "Brak wyników",
     "noResultsDesc": "Spróbuj innego tytułu, gatunku lub roku."
   },

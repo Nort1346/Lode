@@ -115,8 +115,8 @@
     }
   },
   "library": {
-    "title": "Your library",
-    "subtitle": "Every movie and series from your media servers, ready to sort and search.",
+    "title": "Media library",
+    "subtitle": "Everything available on the connected media server.",
     "eyebrow": "Media library",
     "searchPlaceholder": "Search by title, genre or year",
     "searchLabel": "Search the library",
@@ -151,11 +151,11 @@
     "retry": "Try again",
     "openSettings": "Open settings",
     "notConfiguredTitle": "No media server connected",
-    "notConfiguredDesc": "Ask an administrator to connect a media server such as Jellyfin or Plex to see your library here.",
+    "notConfiguredDesc": "Ask an administrator to connect a media server such as Jellyfin or Plex to browse the library here.",
     "offlineTitle": "Library unavailable",
-    "offlineDesc": "Your media server could not be reached. Check that it is online and try again.",
+    "offlineDesc": "The media server could not be reached. Check that it is online and try again.",
     "emptyTitle": "Nothing here yet",
-    "emptyDesc": "No movies or series have been reported for this library yet.",
+    "emptyDesc": "The media server has not reported any movies or series yet.",
     "noResultsTitle": "No matches",
     "noResultsDesc": "Try a different title, genre or year."
   },

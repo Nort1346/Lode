@@ -39,6 +39,13 @@ function countOf(value: number | undefined): number | null {
   return count > 0 ? count : null
 }
 
+function tmdbIdOf(item: MediaServerItemDto): number | null {
+  const raw = item.ProviderIds?.Tmdb?.trim()
+  if (raw === undefined || raw.length === 0) return null
+  const id = Number(raw)
+  return Number.isInteger(id) && id > 0 ? id : null
+}
+
 /**
  * Turns a media server item into the small, UI-ready shape the Library page uses.
  * Items that are not movies or series (folders, episodes, music) return null.
@@ -64,6 +71,7 @@ export function mapMediaLibraryItem(raw: MediaServerItemDto): LibraryItem | null
   return {
     id,
     type,
+    tmdbId: tmdbIdOf(raw),
     title,
     originalTitle: originalTitle === title ? null : originalTitle,
     year: yearOf(raw),

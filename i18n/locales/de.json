@@ -115,8 +115,8 @@
     }
   },
   "library": {
-    "title": "Deine Bibliothek",
-    "subtitle": "Alle Filme und Serien von deinen Medienservern an einem Ort, bereit zum Sortieren und Durchsuchen.",
+    "title": "Medienbibliothek",
+    "subtitle": "Alle Filme und Serien des verbundenen Medienservers an einem Ort.",
     "eyebrow": "Medienbibliothek",
     "searchPlaceholder": "Nach Titel, Genre oder Jahr suchen",
     "searchLabel": "Bibliothek durchsuchen",
@@ -151,11 +151,11 @@
     "retry": "Erneut versuchen",
     "openSettings": "Einstellungen öffnen",
     "notConfiguredTitle": "Kein Medienserver verbunden",
-    "notConfiguredDesc": "Bitte einen Administrator, einen Medienserver wie Jellyfin oder Plex zu verbinden, damit deine Bibliothek hier erscheint.",
+    "notConfiguredDesc": "Bitte einen Administrator, einen Medienserver wie Jellyfin oder Plex zu verbinden, um die Bibliothek hier zu durchsuchen.",
     "offlineTitle": "Bibliothek nicht verfügbar",
     "offlineDesc": "Der Medienserver konnte nicht erreicht werden. Prüfe, ob er online ist, und versuche es erneut.",
     "emptyTitle": "Noch nichts vorhanden",
-    "emptyDesc": "Für diese Bibliothek wurden noch keine Filme oder Serien gemeldet.",
+    "emptyDesc": "Der Medienserver hat noch keine Filme oder Serien gemeldet.",
     "noResultsTitle": "Keine Treffer",
     "noResultsDesc": "Versuche einen anderen Titel, ein anderes Genre oder Jahr."
   },

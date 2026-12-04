@@ -12,6 +12,7 @@ function item(overrides: Partial<LibraryItem> = {}): LibraryItem {
   return {
     id: 'item-1',
     type: 'movie',
+    tmdbId: null,
     title: 'Arrival',
     originalTitle: null,
     year: 2016,

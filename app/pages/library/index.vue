@@ -1,62 +1,33 @@
 <template>
   <div>
-    <section
-      v-reveal="'fade'"
-      class="relative overflow-hidden rounded-3xl border border-zinc-200/80 bg-white/70 px-5 py-6 shadow-sm backdrop-blur-sm sm:px-7 sm:py-8 dark:border-white/8 dark:bg-white/[0.03]"
-    >
-      <div
-        class="pointer-events-none absolute -top-24 -right-16 size-64 rounded-full bg-amber-400/20 blur-3xl dark:bg-amber-500/10"
-      />
-      <div
-        class="pointer-events-none absolute -bottom-32 left-1/3 size-72 rounded-full bg-orange-300/10 blur-3xl dark:bg-orange-500/5"
-      />
-      <UIcon
-        name="i-lucide-library-big"
-        class="pointer-events-none absolute -right-6 -bottom-12 size-56 text-amber-500/5 dark:text-amber-400/5"
-      />
-
-      <div class="relative flex flex-col gap-6 xl:flex-row xl:items-end xl:justify-between">
-        <div class="max-w-2xl">
-          <p
-            class="inline-flex items-center gap-2 rounded-full border border-amber-500/20 bg-amber-500/10 px-3 py-1 text-[11px] font-semibold tracking-[0.16em] text-amber-700 uppercase dark:text-amber-300"
-          >
-            <span class="size-1.5 rounded-full bg-amber-500" />
-            {{ t('library.eyebrow') }}
-          </p>
-          <h1 class="mt-4 text-3xl font-black tracking-tight text-zinc-900 sm:text-4xl dark:text-white">
-            {{ t('library.title') }}
-          </h1>
-          <p class="mt-2 max-w-xl text-sm leading-relaxed text-zinc-600 sm:text-base dark:text-zinc-400">
-            {{ t('library.subtitle') }}
-          </p>
-        </div>
-
-        <div class="grid w-full grid-cols-2 gap-2 sm:grid-cols-4 xl:mt-0 xl:max-w-xl">
-          <div
-            v-for="stat in stats"
-            :key="stat.key"
-            class="rounded-2xl border border-zinc-200/70 bg-white/70 px-3.5 py-3 backdrop-blur-sm dark:border-white/8 dark:bg-white/5"
-          >
-            <div
-              class="flex items-center gap-1.5 text-[10px] font-semibold tracking-[0.12em] text-zinc-500 uppercase dark:text-zinc-400"
-            >
-              <UIcon :name="stat.icon" class="size-3.5 text-amber-600 dark:text-amber-400" />
-              {{ stat.label }}
-            </div>
-            <USkeleton v-if="loading" class="mt-2 h-7 w-12 rounded-md" />
-            <p v-else class="mt-1 text-2xl font-bold text-zinc-900 tabular-nums dark:text-white">
-              {{ stat.value }}
-            </p>
-          </div>
-        </div>
+    <div v-reveal class="mb-1 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+      <div class="min-w-0">
+        <h1 class="text-3xl font-bold text-zinc-900 dark:text-white">
+          {{ t('library.title') }}
+        </h1>
+        <p class="mt-1 max-w-2xl text-sm text-zinc-500 dark:text-zinc-400">
+          {{ t('library.subtitle') }}
+        </p>
       </div>
-    </section>
 
-    <div ref="sentinelRef" class="mt-6 h-px" aria-hidden="true" />
+      <dl class="flex flex-wrap items-start gap-x-7 gap-y-3">
+        <div v-for="stat in stats" :key="stat.key" class="min-w-14">
+          <dd class="text-xl font-semibold text-zinc-900 tabular-nums dark:text-white">
+            <USkeleton v-if="loading" class="h-5 w-8 rounded" />
+            <template v-else>{{ stat.value }}</template>
+          </dd>
+          <dt class="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
+            {{ stat.label }}
+          </dt>
+        </div>
+      </dl>
+    </div>
+
+    <div ref="sentinelRef" class="h-px" aria-hidden="true" />
 
     <div
       v-reveal="'fade'"
-      class="sticky z-20 -mx-4 border-b border-transparent px-4 py-3 transition-[background-color,border-color,box-shadow] duration-200 motion-reduce:transition-none lg:-mx-6 lg:top-0 lg:px-6"
+      class="sticky z-20 -mx-4 border-b border-transparent px-4 pt-5 pb-3 transition-[background-color,border-color,box-shadow] duration-200 motion-reduce:transition-none lg:-mx-6 lg:top-0 lg:px-6"
       :class="
         stuck ? 'border-zinc-200/70 bg-white/85 shadow-sm backdrop-blur-md dark:border-white/8 dark:bg-zinc-900/85' : ''
       "
@@ -97,6 +68,7 @@
               :items="sortOptions"
               :aria-label="t('library.sortBy')"
               size="xl"
+              :ui="{ base: 'h-11' }"
               class="min-w-0 flex-1 sm:w-44"
               @update:model-value="onSortChange"
             />
@@ -104,7 +76,8 @@
               :icon="directionIcon"
               color="neutral"
               variant="outline"
-              size="xl"
+              size="lg"
+              class="h-11 w-11 shrink-0 justify-center p-0"
               :aria-label="t('library.sortDirection')"
               :title="directionLabel"
               @click="toggleDirection"
@@ -113,7 +86,8 @@
               icon="i-lucide-refresh-cw"
               color="neutral"
               variant="outline"
-              size="xl"
+              size="lg"
+              class="h-11 w-11 shrink-0 justify-center p-0"
               :loading="refreshing"
               :aria-label="t('library.refresh')"
               :title="t('library.refresh')"
@@ -126,11 +100,11 @@
           <div
             role="tablist"
             :aria-label="t('library.title')"
-            class="relative grid w-full grid-cols-2 rounded-xl border border-zinc-200 bg-zinc-100/80 p-1 sm:w-72 dark:border-white/10 dark:bg-white/5"
+            class="relative grid w-full grid-cols-2 rounded-lg border border-zinc-200 bg-zinc-100 p-1 sm:w-72 dark:border-white/10 dark:bg-white/5"
           >
             <span
               aria-hidden="true"
-              class="pointer-events-none absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-lg bg-white shadow-sm ring-1 ring-black/5 transition-transform duration-300 ease-out motion-reduce:transition-none dark:bg-zinc-800 dark:ring-white/10"
+              class="pointer-events-none absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-md bg-white shadow-sm ring-1 ring-black/5 transition-transform duration-300 ease-out motion-reduce:transition-none dark:bg-zinc-700 dark:ring-white/10"
               :class="activeType === 'series' ? 'translate-x-full' : ''"
             />
             <button
@@ -139,7 +113,7 @@
               type="button"
               role="tab"
               :aria-selected="activeType === tab.value"
-              class="relative z-10 flex h-9 items-center justify-center gap-2 rounded-lg text-sm transition-colors duration-200 motion-reduce:transition-none"
+              class="relative z-10 flex h-9 items-center justify-center gap-2 rounded-md text-sm transition-colors duration-200 motion-reduce:transition-none"
               :class="
                 activeType === tab.value
                   ? 'font-semibold text-zinc-900 dark:text-white'
@@ -147,15 +121,14 @@
               "
               @click="activeType = tab.value"
             >
-              <UIcon :name="tab.icon" class="size-4" />
               {{ tab.label }}
               <span
                 v-if="!loading"
-                class="rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums"
+                class="rounded px-1.5 py-0.5 text-[10px] font-bold tabular-nums"
                 :class="
                   activeType === tab.value
-                    ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
-                    : 'bg-zinc-200/70 text-zinc-500 dark:bg-white/10 dark:text-zinc-400'
+                    ? 'bg-zinc-100 text-zinc-600 dark:bg-white/10 dark:text-zinc-200'
+                    : 'bg-zinc-200/70 text-zinc-500 dark:bg-white/5 dark:text-zinc-400'
                 "
               >
                 {{ tab.count }}
@@ -170,93 +143,103 @@
       </div>
     </div>
 
-    <div class="mt-5">
-      <div
-        v-if="loading"
-        class="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6"
-        aria-busy="true"
-      >
-        <div v-for="n in 12" :key="`library-skeleton-${n}`">
-          <USkeleton class="aspect-2/3 w-full rounded-2xl" />
-          <USkeleton class="mt-3 h-4 w-3/4 rounded" />
-          <USkeleton class="mt-1.5 h-3 w-1/2 rounded" />
+    <div class="mt-3">
+      <Transition name="library-swap" mode="out-in">
+        <div :key="contentKey">
+          <div
+            v-if="loading"
+            class="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6"
+            aria-busy="true"
+          >
+            <div v-for="n in 12" :key="`library-skeleton-${n}`">
+              <USkeleton class="aspect-2/3 w-full rounded-xl" />
+              <USkeleton class="mt-2 h-4 w-3/4 rounded" />
+              <USkeleton class="mt-1 h-3 w-1/2 rounded" />
+            </div>
+          </div>
+
+          <LibraryEmptyState
+            v-else-if="showOffline"
+            icon="i-lucide-cloud-off"
+            :title="t('library.offlineTitle')"
+            :description="t('library.offlineDesc')"
+          >
+            <UButton icon="i-lucide-refresh-cw" :label="t('library.retry')" @click="loadLibrary()" />
+          </LibraryEmptyState>
+
+          <LibraryEmptyState
+            v-else-if="showUnconfigured"
+            icon="i-lucide-server-off"
+            :title="t('library.notConfiguredTitle')"
+            :description="t('library.notConfiguredDesc')"
+          >
+            <UButton
+              v-if="isAdmin"
+              to="/admin/settings"
+              icon="i-lucide-settings"
+              color="neutral"
+              variant="soft"
+              :label="t('library.openSettings')"
+            />
+          </LibraryEmptyState>
+
+          <LibraryEmptyState
+            v-else-if="showEmpty"
+            icon="i-lucide-library-big"
+            :title="t('library.emptyTitle')"
+            :description="t('library.emptyDesc')"
+          >
+            <UButton
+              icon="i-lucide-refresh-cw"
+              color="neutral"
+              variant="soft"
+              :label="t('library.refresh')"
+              :loading="refreshing"
+              @click="refreshLibrary"
+            />
+          </LibraryEmptyState>
+
+          <LibraryEmptyState
+            v-else-if="visibleItems.length === 0"
+            icon="i-lucide-search-x"
+            :title="t('library.noResultsTitle')"
+            :description="t('library.noResultsDesc')"
+          >
+            <UButton
+              v-if="query.length > 0"
+              icon="i-lucide-x"
+              color="neutral"
+              variant="soft"
+              :label="t('library.clearSearch')"
+              @click="query = ''"
+            />
+          </LibraryEmptyState>
+
+          <TransitionGroup
+            v-else
+            name="library-card"
+            tag="div"
+            class="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6"
+          >
+            <MediaCard
+              v-for="item in visibleItems"
+              :id="item.tmdbId ?? 0"
+              :key="item.id"
+              :type="cardType(item)"
+              :title="item.title"
+              :overview="item.overview"
+              :poster-url="item.posterUrl"
+              :subtitle="metaLine(item)"
+              :rating="item.rating ?? 0"
+              :genres="item.genres"
+              :show-type-badge="false"
+              :tilt="false"
+              @click="openItem(item)"
+            />
+          </TransitionGroup>
         </div>
-      </div>
-
-      <LibraryEmptyState
-        v-else-if="showOffline"
-        icon="i-lucide-cloud-off"
-        :title="t('library.offlineTitle')"
-        :description="t('library.offlineDesc')"
-      >
-        <UButton icon="i-lucide-refresh-cw" :label="t('library.retry')" @click="loadLibrary()" />
-      </LibraryEmptyState>
-
-      <LibraryEmptyState
-        v-else-if="showUnconfigured"
-        icon="i-lucide-server-off"
-        :title="t('library.notConfiguredTitle')"
-        :description="t('library.notConfiguredDesc')"
-      >
-        <UButton
-          v-if="isAdmin"
-          to="/admin/settings"
-          icon="i-lucide-settings"
-          color="neutral"
-          variant="soft"
-          :label="t('library.openSettings')"
-        />
-      </LibraryEmptyState>
-
-      <LibraryEmptyState
-        v-else-if="showEmpty"
-        icon="i-lucide-library-big"
-        :title="t('library.emptyTitle')"
-        :description="t('library.emptyDesc')"
-      >
-        <UButton
-          icon="i-lucide-refresh-cw"
-          color="neutral"
-          variant="soft"
-          :label="t('library.refresh')"
-          :loading="refreshing"
-          @click="refreshLibrary"
-        />
-      </LibraryEmptyState>
-
-      <LibraryEmptyState
-        v-else-if="visibleItems.length === 0"
-        icon="i-lucide-search-x"
-        :title="t('library.noResultsTitle')"
-        :description="t('library.noResultsDesc')"
-      >
-        <UButton
-          v-if="query.length > 0"
-          icon="i-lucide-x"
-          color="neutral"
-          variant="soft"
-          :label="t('library.clearSearch')"
-          @click="query = ''"
-        />
-      </LibraryEmptyState>
-
-      <TransitionGroup
-        v-else
-        name="library-card"
-        tag="div"
-        class="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6"
-      >
-        <LibraryCard
-          v-for="(item, index) in visibleItems"
-          :key="item.id"
-          :item="item"
-          :style="`--i: ${index}`"
-          @select="openDetails"
-        />
-      </TransitionGroup>
+      </Transition>
     </div>
-
-    <LibraryDetailsModal v-model:open="detailsOpen" :item="selected" />
   </div>
 </template>
 
@@ -271,6 +254,7 @@ import type {
 import { emptyLibraryStats, isLibrarySortKey } from '#shared/library'
 import type { LibrarySortOption, LibraryStat, LibraryTab } from '~/types/library'
 import { defaultLibraryDirection, filterLibraryItems, sortLibraryItems } from '~/utils/library'
+import { useGoToItem } from '~/composables/useNavigate'
 
 definePageMeta({
   middleware: 'auth'
@@ -280,6 +264,7 @@ const { t, locale } = useI18n()
 const { user } = useUserSession()
 const toast = useToast()
 const { smallerThan } = useBreakpoints()
+const { goToItem } = useGoToItem()
 
 useSeoMeta({
   title: () => `${t('library.title')} | ${t('seo.title')}`
@@ -311,20 +296,15 @@ const counts = computed(() => {
 })
 
 const tabs = computed<LibraryTab[]>(() => [
-  { value: 'movie', label: t('library.movies'), icon: 'i-lucide-clapperboard', count: counts.value.movie },
-  { value: 'series', label: t('library.series'), icon: 'i-lucide-tv', count: counts.value.series }
+  { value: 'movie', label: t('library.movies'), count: counts.value.movie },
+  { value: 'series', label: t('library.series'), count: counts.value.series }
 ])
 
 const stats = computed<LibraryStat[]>(() => [
-  { key: 'movies', label: t('library.stats.movies'), value: libraryStats.value.movies, icon: 'i-lucide-clapperboard' },
-  { key: 'series', label: t('library.stats.series'), value: libraryStats.value.series, icon: 'i-lucide-tv' },
-  {
-    key: 'episodes',
-    label: t('library.stats.episodes'),
-    value: libraryStats.value.episodes,
-    icon: 'i-lucide-list-video'
-  },
-  { key: 'genres', label: t('library.stats.genres'), value: libraryStats.value.genres, icon: 'i-lucide-tags' }
+  { key: 'movies', label: t('library.stats.movies'), value: libraryStats.value.movies },
+  { key: 'series', label: t('library.stats.series'), value: libraryStats.value.series },
+  { key: 'episodes', label: t('library.stats.episodes'), value: libraryStats.value.episodes },
+  { key: 'genres', label: t('library.stats.genres'), value: libraryStats.value.genres }
 ])
 
 const sortOptions = computed<LibrarySortOption[]>(() => [
@@ -369,12 +349,40 @@ const showResultsMeta = computed(
   () => !loading.value && data.value !== null && data.value.connected && items.value.length > 0
 )
 
-const selected = ref<LibraryItem | null>(null)
-const detailsOpen = ref(false)
+// Drives the out-in swap between states and between the movie/series tabs:
+// the current grid fades out fully before the next one fades in.
+const contentKey = computed(() => {
+  if (loading.value) return 'loading'
+  if (showOffline.value) return 'offline'
+  if (showUnconfigured.value) return 'unconfigured'
+  if (showEmpty.value) return 'empty'
+  if (visibleItems.value.length === 0) return `no-results-${activeType.value}`
+  return `grid-${activeType.value}`
+})
 
-function openDetails(item: LibraryItem) {
-  selected.value = item
-  detailsOpen.value = true
+function cardType(item: LibraryItem): 'movie' | 'tv' {
+  return item.type === 'movie' ? 'movie' : 'tv'
+}
+
+function metaLine(item: LibraryItem): string {
+  const parts: string[] = []
+  if (item.year !== null) parts.push(String(item.year))
+  if (item.type === 'movie' && item.runtimeMinutes !== null) {
+    parts.push(t('library.minutes', { count: item.runtimeMinutes }))
+  }
+  if (item.type === 'series' && item.episodeCount !== null) {
+    parts.push(t('library.episodeShort', { count: item.episodeCount }))
+  }
+  if (parts.length === 0) parts.push(t(item.type === 'movie' ? 'library.movies' : 'library.series'))
+  return parts.join(' · ')
+}
+
+function openItem(item: LibraryItem) {
+  if (item.tmdbId !== null) {
+    goToItem({ id: item.tmdbId, type: cardType(item) })
+    return
+  }
+  void navigateTo({ path: '/browse', query: { q: item.title, type: cardType(item) } })
 }
 
 function onSortChange(value: unknown) {
@@ -426,8 +434,9 @@ const isMobileBar = computed(() => smallerThan('lg'))
 const barTopStyle = computed(() =>
   isMobileBar.value && mobileTop.value > 0 ? { top: `${mobileTop.value}px` } : undefined
 )
-// Sentinel sits 24px above the bar plus its own 1px height.
-const TOOLBAR_REST_GAP = 25
+// The sentinel sits directly above the bar, so the observer line only needs the
+// bar's own 1px height to fire exactly when the toolbar pins.
+const TOOLBAR_REST_GAP = 1
 let observer: IntersectionObserver | null = null
 
 function measureHeader() {

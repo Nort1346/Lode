@@ -115,8 +115,8 @@
     }
   },
   "library": {
-    "title": "Votre bibliothèque",
-    "subtitle": "Tous les films et séries de vos serveurs multimédias au même endroit, prêts à être triés et recherchés.",
+    "title": "Bibliothèque multimédia",
+    "subtitle": "Tous les films et séries du serveur multimédia connecté, au même endroit.",
     "eyebrow": "Bibliothèque multimédia",
     "searchPlaceholder": "Rechercher par titre, genre ou année",
     "searchLabel": "Rechercher dans la bibliothèque",
@@ -151,11 +151,11 @@
     "retry": "Réessayer",
     "openSettings": "Ouvrir les paramètres",
     "notConfiguredTitle": "Aucun serveur multimédia connecté",
-    "notConfiguredDesc": "Demandez à un administrateur de connecter un serveur multimédia comme Jellyfin ou Plex pour afficher votre bibliothèque ici.",
+    "notConfiguredDesc": "Demandez à un administrateur de connecter un serveur multimédia comme Jellyfin ou Plex pour parcourir la bibliothèque ici.",
     "offlineTitle": "Bibliothèque indisponible",
     "offlineDesc": "Impossible de joindre le serveur multimédia. Vérifiez qu'il est en ligne, puis réessayez.",
     "emptyTitle": "Rien pour le moment",
-    "emptyDesc": "Aucun film ni série n'a encore été signalé dans cette bibliothèque.",
+    "emptyDesc": "Le serveur multimédia n'a encore signalé aucun film ni série.",
     "noResultsTitle": "Aucun résultat",
     "noResultsDesc": "Essayez un autre titre, genre ou année."
   },
