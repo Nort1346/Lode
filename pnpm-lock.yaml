@@ -209,8 +209,8 @@ importers:
         specifier: ^11.0.0
         version: 11.0.0
       '@dicebear/styles':
-        specifier: ^10.6.0
-        version: 10.6.0
+        specifier: ^11.2.0
+        version: 11.2.0
       '@discordjs/builders':
         specifier: ^1.14.1
         version: 1.14.1
@@ -985,8 +985,8 @@ packages:
     resolution: {integrity: sha512-L0k5hMkpfyukn+Me5zF69+Gvo2Pvv/z1NXnQwNPrgN2gC2DQKp/yUNVmzs0dyOYquouHKvqzYPYtK4rulTg7yQ==}
     engines: {node: '>=22.0.0'}
 
-  '@dicebear/styles@10.6.0':
-    resolution: {integrity: sha512-KhxbEVI+z8TaenX58+ZhIRFBt7adggu/F+8g6ZYLu43H2/lgLuWA3Kg8vHBrCVWdfTTTt1p2wUhQomIkkypTuQ==}
+  '@dicebear/styles@11.2.0':
+    resolution: {integrity: sha512-NNNB/pJLMZgfU6iIFed2eoPYGaAWadx3Y/ipzTEv+SKmFeQsOIoBCI2nMKM1zy6vCHIHwyeQRBNaE2xw3k5t8A==}
 
   '@discordjs/builders@1.14.1':
     resolution: {integrity: sha512-gSKkhXLqs96TCzk66VZuHHl8z2bQMJFGwrXC0f33ngK+FLNau4hU1PYny3DNJfNdSH+gVMzE85/d5FQ2BpcNwQ==}
@@ -9701,7 +9701,7 @@ snapshots:
 
   '@dicebear/core@11.0.0': {}
 
-  '@dicebear/styles@10.6.0': {}
+  '@dicebear/styles@11.2.0': {}
 
   '@discordjs/builders@1.14.1':
     dependencies:
