@@ -11,6 +11,9 @@ export type LibrarySortKey = (typeof LIBRARY_SORT_KEYS)[number]
 export const LIBRARY_SORT_DIRECTIONS = ['asc', 'desc'] as const
 export type LibrarySortDirection = (typeof LIBRARY_SORT_DIRECTIONS)[number]
 
+// Matches the grid: 6 columns on wide screens, 4 full rows per page.
+export const LIBRARY_PAGE_SIZE = 24
+
 export interface LibraryItem {
   id: string
   type: LibraryMediaType
@@ -63,4 +66,31 @@ export function isLibrarySortKey(value: unknown): value is LibrarySortKey {
 
 export function isLibrarySortDirection(value: unknown): value is LibrarySortDirection {
   return typeof value === 'string' && (LIBRARY_SORT_DIRECTIONS as readonly string[]).includes(value)
+}
+
+export function normalizeLibraryText(value: string): string {
+  return value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLocaleLowerCase()
+}
+
+// A media server can report the same title several times (multiple versions of
+// a file, items from separate libraries). TMDB id is the stable identity; fall
+// back to the normalized title + year for items without provider metadata.
+export function libraryItemKey(item: LibraryItem): string {
+  if (item.tmdbId !== null) return `${item.type}:tmdb:${item.tmdbId}`
+  return `${item.type}:${normalizeLibraryText(item.title)}:${item.year ?? ''}`
+}
+
+// Keeps the first occurrence so the order coming from the media server stays
+// deterministic.
+export function deduplicateLibraryItems(items: LibraryItem[]): LibraryItem[] {
+  const seen = new Set<string>()
+  return items.filter((item) => {
+    const key = libraryItemKey(item)
+    if (seen.has(key)) return false
+    seen.add(key)
+    return true
+  })
 }

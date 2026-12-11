@@ -33,112 +33,155 @@
       "
       :style="barTopStyle"
     >
-      <div class="flex flex-col gap-3">
+      <div class="flex flex-col sm:gap-3">
         <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
-          <UInput
-            v-model="query"
-            :placeholder="t('library.searchPlaceholder')"
-            :aria-label="t('library.searchLabel')"
-            leading-icon="i-lucide-search"
-            size="xl"
-            :ui="{ base: 'h-11' }"
-            class="w-full min-w-0 flex-1"
-            autocomplete="off"
-            spellcheck="false"
-            enterkeyhint="search"
-            @keydown.esc="query = ''"
-          >
-            <template #trailing>
-              <UButton
-                v-if="query.length > 0"
-                type="button"
-                color="neutral"
-                variant="link"
-                size="sm"
-                icon="i-lucide-x"
-                :aria-label="t('library.clearSearch')"
-                @click="query = ''"
-              />
-            </template>
-          </UInput>
-
-          <div class="flex items-center gap-2">
-            <USelect
-              :model-value="sort"
-              :items="sortOptions"
-              :aria-label="t('library.sortBy')"
+          <div class="flex min-w-0 items-center gap-2">
+            <UInput
+              v-model="query"
+              :placeholder="t('library.searchPlaceholder')"
+              :aria-label="t('library.searchLabel')"
+              leading-icon="i-lucide-search"
               size="xl"
               :ui="{ base: 'h-11' }"
-              class="min-w-0 flex-1 sm:w-44"
-              @update:model-value="onSortChange"
-            />
+              class="w-full min-w-0 flex-1"
+              autocomplete="off"
+              spellcheck="false"
+              enterkeyhint="search"
+              @keydown.esc="query = ''"
+            >
+              <template #trailing>
+                <UButton
+                  v-if="query.length > 0"
+                  type="button"
+                  color="neutral"
+                  variant="link"
+                  size="sm"
+                  icon="i-lucide-x"
+                  :aria-label="t('library.clearSearch')"
+                  @click="query = ''"
+                />
+              </template>
+            </UInput>
+
+            <!-- On phones the sort controls live in a collapsible panel so the
+                 pinned bar stays a single compact row alongside the search. -->
             <UButton
-              :icon="directionIcon"
+              v-if="isPhoneBar"
+              type="button"
               color="neutral"
               variant="outline"
               size="lg"
-              class="h-11 w-11 shrink-0 justify-center p-0"
-              :aria-label="t('library.sortDirection')"
-              :title="directionLabel"
-              @click="toggleDirection"
+              class="h-11 shrink-0 justify-center px-3"
+              :icon="filterOpen ? 'i-lucide-chevron-up' : 'i-lucide-sliders-horizontal'"
+              :aria-label="t('library.filters')"
+              :aria-expanded="filterOpen"
+              :aria-controls="libraryFilterPanelId"
+              @click="filterOpen = !filterOpen"
             />
-            <UButton
-              icon="i-lucide-refresh-cw"
-              color="neutral"
-              variant="outline"
-              size="lg"
-              class="h-11 w-11 shrink-0 justify-center p-0"
-              :loading="refreshing"
-              :aria-label="t('library.refresh')"
-              :title="t('library.refresh')"
-              @click="refreshLibrary"
-            />
+          </div>
+
+          <div
+            :id="libraryFilterPanelId"
+            class="library-filter-panel"
+            :class="[
+              panelAnimated ? 'library-filter-panel-anim' : '',
+              panelExpanded ? 'library-filter-panel-open' : ''
+            ]"
+            :inert="!panelExpanded"
+          >
+            <div class="min-h-0 overflow-hidden sm:overflow-visible">
+              <div class="flex items-center gap-2 pt-2 sm:pt-0">
+                <USelect
+                  :model-value="sort"
+                  :items="sortOptions"
+                  :aria-label="t('library.sortBy')"
+                  size="xl"
+                  :ui="{ base: 'h-11' }"
+                  class="min-w-0 flex-1 sm:w-44"
+                  @update:model-value="onSortChange"
+                />
+                <UButton
+                  :icon="directionIcon"
+                  color="neutral"
+                  variant="outline"
+                  size="lg"
+                  class="h-11 w-11 shrink-0 justify-center p-0"
+                  :aria-label="t('library.sortDirection')"
+                  :title="directionLabel"
+                  @click="toggleDirection"
+                />
+                <UButton
+                  icon="i-lucide-refresh-cw"
+                  color="neutral"
+                  variant="outline"
+                  size="lg"
+                  class="h-11 w-11 shrink-0 justify-center p-0"
+                  :loading="refreshing"
+                  :aria-label="t('library.refresh')"
+                  :title="t('library.refresh')"
+                  @click="refreshLibrary"
+                />
+              </div>
+            </div>
           </div>
         </div>
 
-        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div
-            role="tablist"
-            :aria-label="t('library.title')"
-            class="relative grid w-full grid-cols-2 rounded-lg border border-zinc-200 bg-zinc-100 p-1 sm:w-72 dark:border-white/10 dark:bg-white/5"
-          >
-            <span
-              aria-hidden="true"
-              class="pointer-events-none absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-md bg-white shadow-sm ring-1 ring-black/5 transition-transform duration-300 ease-out motion-reduce:transition-none dark:bg-zinc-700 dark:ring-white/10"
-              :class="activeType === 'series' ? 'translate-x-full' : ''"
-            />
-            <button
-              v-for="tab in tabs"
-              :key="tab.value"
-              type="button"
-              role="tab"
-              :aria-selected="activeType === tab.value"
-              class="relative z-10 flex h-9 items-center justify-center gap-2 rounded-md text-sm transition-colors duration-200 motion-reduce:transition-none"
-              :class="
-                activeType === tab.value
-                  ? 'font-semibold text-zinc-900 dark:text-white'
-                  : 'font-medium text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200'
-              "
-              @click="activeType = tab.value"
-            >
-              {{ tab.label }}
-              <span
-                v-if="!loading"
-                class="rounded px-1.5 py-0.5 text-[10px] font-bold tabular-nums"
-                :class="
-                  activeType === tab.value
-                    ? 'bg-zinc-100 text-zinc-600 dark:bg-white/10 dark:text-zinc-200'
-                    : 'bg-zinc-200/70 text-zinc-500 dark:bg-white/5 dark:text-zinc-400'
-                "
+        <!-- The type toggle collapses with the filters on phones: only the
+             search field and the Filters button stay in the pinned bar. -->
+        <div
+          class="library-filter-panel"
+          :class="[panelAnimated ? 'library-filter-panel-anim' : '', panelExpanded ? 'library-filter-panel-open' : '']"
+          :inert="!panelExpanded"
+        >
+          <div class="min-h-0 overflow-hidden sm:overflow-visible">
+            <div class="flex items-center justify-between gap-3 pt-3 sm:pt-0">
+              <div
+                role="tablist"
+                :aria-label="t('library.title')"
+                class="relative grid w-full grid-cols-2 rounded-lg border border-zinc-200 bg-zinc-100 p-1 sm:w-72 dark:border-white/10 dark:bg-white/5"
               >
-                {{ tab.count }}
-              </span>
-            </button>
-          </div>
+                <span
+                  aria-hidden="true"
+                  class="pointer-events-none absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-md bg-white shadow-sm ring-1 ring-black/5 transition-transform duration-300 ease-out motion-reduce:transition-none dark:bg-zinc-700 dark:ring-white/10"
+                  :class="activeType === 'series' ? 'translate-x-full' : ''"
+                />
+                <button
+                  v-for="tab in tabs"
+                  :key="tab.value"
+                  type="button"
+                  role="tab"
+                  :aria-selected="activeType === tab.value"
+                  class="relative z-10 flex h-9 items-center justify-center gap-2 rounded-md text-sm transition-colors duration-200 motion-reduce:transition-none"
+                  :class="
+                    activeType === tab.value
+                      ? 'font-semibold text-zinc-900 dark:text-white'
+                      : 'font-medium text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200'
+                  "
+                  @click="activeType = tab.value"
+                >
+                  {{ tab.label }}
+                  <span
+                    v-if="!loading"
+                    class="rounded px-1.5 py-0.5 text-[10px] font-bold tabular-nums"
+                    :class="
+                      activeType === tab.value
+                        ? 'bg-zinc-100 text-zinc-600 dark:bg-white/10 dark:text-zinc-200'
+                        : 'bg-zinc-200/70 text-zinc-500 dark:bg-white/5 dark:text-zinc-400'
+                    "
+                  >
+                    {{ tab.count }}
+                  </span>
+                </button>
+              </div>
 
-          <p v-if="showResultsMeta" class="text-xs font-medium text-zinc-500 tabular-nums dark:text-zinc-400">
-            {{ t('library.showing', { shown: visibleItems.length, total: activeTypeItems.length }) }}
-          </p>
+              <p
+                v-if="showResultsMeta"
+                class="hidden text-xs font-medium text-zinc-500 tabular-nums sm:block dark:text-zinc-400"
+              >
+                {{ t('library.showing', { shown: visibleOnPage.length, total: visibleItems.length }) }}
+              </p>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -146,11 +189,7 @@
     <div class="mt-3">
       <Transition name="library-swap" mode="out-in">
         <div :key="contentKey">
-          <div
-            v-if="loading"
-            class="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6"
-            aria-busy="true"
-          >
+          <div v-if="loading" :class="GRID_CLASSES" aria-busy="true">
             <div v-for="n in 12" :key="`library-skeleton-${n}`">
               <USkeleton class="aspect-2/3 w-full rounded-xl" />
               <USkeleton class="mt-2 h-4 w-3/4 rounded" />
@@ -215,14 +254,9 @@
             />
           </LibraryEmptyState>
 
-          <TransitionGroup
-            v-else
-            name="library-card"
-            tag="div"
-            class="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6"
-          >
+          <TransitionGroup v-else name="library-card" tag="div" :class="GRID_CLASSES">
             <MediaCard
-              v-for="item in visibleItems"
+              v-for="item in visibleOnPage"
               :id="item.tmdbId ?? 0"
               :key="item.id"
               :type="cardType(item)"
@@ -240,6 +274,16 @@
         </div>
       </Transition>
     </div>
+
+    <div v-if="total > PAGE_SIZE" class="flex max-w-full justify-center overflow-x-auto px-2 pt-6 pb-2 sm:px-4">
+      <UPagination
+        v-model:page="page"
+        :total="total"
+        :items-per-page="PAGE_SIZE"
+        :sibling-count="smallerThan('sm') ? 0 : 1"
+        :show-edges="!smallerThan('sm')"
+      />
+    </div>
   </div>
 </template>
 
@@ -251,7 +295,7 @@ import type {
   LibrarySortDirection,
   LibrarySortKey
 } from '#shared/library'
-import { emptyLibraryStats, isLibrarySortKey } from '#shared/library'
+import { emptyLibraryStats, isLibrarySortKey, LIBRARY_PAGE_SIZE } from '#shared/library'
 import type { LibrarySortOption, LibraryStat, LibraryTab } from '~/types/library'
 import { defaultLibraryDirection, filterLibraryItems, sortLibraryItems } from '~/utils/library'
 import { useGoToItem } from '~/composables/useNavigate'
@@ -265,6 +309,10 @@ const { user } = useUserSession()
 const toast = useToast()
 const { smallerThan } = useBreakpoints()
 const { goToItem } = useGoToItem()
+
+const PAGE_SIZE = LIBRARY_PAGE_SIZE
+const GRID_CLASSES = 'grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6'
+const libraryFilterPanelId = 'library-filter-panel'
 
 useSeoMeta({
   title: () => `${t('library.title')} | ${t('seo.title')}`
@@ -284,6 +332,12 @@ const activeType = ref<LibraryMediaType>('movie')
 const query = ref('')
 const sort = ref<LibrarySortKey>('added')
 const direction = ref<LibrarySortDirection>('desc')
+
+const page = ref(1)
+const filterOpen = ref(false)
+const panelAnimated = ref(false)
+const isPhoneBar = computed(() => smallerThan('sm'))
+const panelExpanded = computed(() => !isPhoneBar.value || filterOpen.value)
 
 const counts = computed(() => {
   let movies = 0
@@ -315,7 +369,6 @@ const sortOptions = computed<LibrarySortOption[]>(() => [
   { value: 'runtime', label: t('library.sortRuntime') }
 ])
 
-const activeTypeItems = computed(() => items.value.filter((item) => item.type === activeType.value))
 const visibleItems = computed(() =>
   sortLibraryItems(
     filterLibraryItems(items.value, activeType.value, query.value),
@@ -324,6 +377,16 @@ const visibleItems = computed(() =>
     locale.value
   )
 )
+const total = computed(() => visibleItems.value.length)
+const visibleOnPage = computed(() => visibleItems.value.slice((page.value - 1) * PAGE_SIZE, page.value * PAGE_SIZE))
+
+watch([activeType, query, sort, direction], () => {
+  page.value = 1
+})
+watch(total, (value) => {
+  const pages = Math.max(1, Math.ceil(value / PAGE_SIZE))
+  if (page.value > pages) page.value = pages
+})
 
 const directionIcon = computed(() =>
   direction.value === 'asc' ? 'i-lucide-arrow-up-narrow-wide' : 'i-lucide-arrow-down-narrow-wide'
@@ -357,7 +420,7 @@ const contentKey = computed(() => {
   if (showUnconfigured.value) return 'unconfigured'
   if (showEmpty.value) return 'empty'
   if (visibleItems.value.length === 0) return `no-results-${activeType.value}`
-  return `grid-${activeType.value}`
+  return `grid-${activeType.value}-${page.value}`
 })
 
 function cardType(item: LibraryItem): 'movie' | 'tv' {
@@ -420,10 +483,6 @@ async function refreshLibrary() {
   await loadLibrary(true)
 }
 
-onMounted(() => {
-  void loadLibrary()
-})
-
 // The toolbar pins below the mobile header and flush to the viewport on desktop.
 // Measuring the header keeps the offset correct across breakpoints and locale
 // changes instead of hard-coding the mobile header height.
@@ -461,8 +520,17 @@ function createObserver() {
 }
 
 onMounted(() => {
+  void loadLibrary()
   measureHeader()
   createObserver()
+
+  // The panel starts expanded on tablet/desktop; enable its transition only
+  // after that first paint so the breakpoint correction does not animate.
+  void nextTick(() => {
+    requestAnimationFrame(() => {
+      panelAnimated.value = true
+    })
+  })
 })
 
 watch(isMobileBar, () => {
@@ -475,3 +543,28 @@ onUnmounted(() => {
   observer?.disconnect()
 })
 </script>
+
+<style scoped>
+.library-filter-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+}
+
+.library-filter-panel-open {
+  grid-template-rows: 1fr;
+}
+
+.library-filter-panel > div {
+  min-height: 0;
+}
+
+.library-filter-panel-anim {
+  transition: grid-template-rows 0.25s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .library-filter-panel-anim {
+    transition: none;
+  }
+}
+</style>

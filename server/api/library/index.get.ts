@@ -1,7 +1,7 @@
 import type { LibraryItem, LibraryResponse } from '#shared/library'
-import { emptyLibraryStats } from '#shared/library'
+import { deduplicateLibraryItems, emptyLibraryStats } from '#shared/library'
 import { useJellyfin } from '#server/utils/clients/jellyfin'
-import { mapMediaLibraryItem, summarizeLibrary } from '#server/utils/media-library'
+import { enrichLibraryArtwork, mapMediaLibraryItem, summarizeLibrary } from '#server/utils/media-library'
 import { createLogger } from '#server/utils/logger'
 
 const log = createLogger('Library')
@@ -24,7 +24,10 @@ export default defineEventHandler(async (event): Promise<LibraryResponse> => {
 
   try {
     const rawItems = await client.getLibraryItems(force)
-    const items = rawItems.map((item) => mapMediaLibraryItem(item)).filter((item): item is LibraryItem => item !== null)
+    const mapped = rawItems
+      .map((item) => mapMediaLibraryItem(item))
+      .filter((item): item is LibraryItem => item !== null)
+    const items = await enrichLibraryArtwork(deduplicateLibraryItems(mapped))
 
     return {
       configured: true,

@@ -1,6 +1,16 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import type { MediaServerItemDto } from '#server/types/media-library'
-import { mapMediaLibraryItem, summarizeLibrary } from '#server/utils/media-library'
+import type { LibraryItem } from '#shared/library'
+
+const mockGetLibraryArtwork = vi.hoisted(() => vi.fn())
+const mockHasLibraryArtwork = vi.hoisted(() => vi.fn())
+
+vi.mock('#server/utils/tmdb', () => ({
+  getLibraryArtwork: mockGetLibraryArtwork,
+  hasLibraryArtwork: mockHasLibraryArtwork
+}))
+
+import { enrichLibraryArtwork, mapMediaLibraryItem, summarizeLibrary } from '#server/utils/media-library'
 
 function movie(overrides: Partial<MediaServerItemDto> = {}): MediaServerItemDto {
   return {
@@ -108,6 +118,75 @@ describe('mapMediaLibraryItem', () => {
   it('ignores items without an id or title', () => {
     expect(mapMediaLibraryItem({ Id: '  ', Name: 'Dune', Type: 'Movie' })).toBeNull()
     expect(mapMediaLibraryItem({ Id: 'movie-2', Name: '  ', Type: 'Movie' })).toBeNull()
+  })
+})
+
+function libraryItem(overrides: Partial<LibraryItem> = {}): LibraryItem {
+  return {
+    id: 'm1',
+    type: 'movie',
+    tmdbId: 438631,
+    title: 'Dune',
+    originalTitle: null,
+    year: 2021,
+    overview: '',
+    rating: null,
+    officialRating: null,
+    runtimeMinutes: null,
+    episodeCount: null,
+    seasonCount: null,
+    genres: [],
+    posterUrl: '/api/library/image/m1?type=Primary',
+    backdropUrl: null,
+    addedAt: null,
+    ...overrides
+  }
+}
+
+describe('enrichLibraryArtwork', () => {
+  it('prefers direct TMDB URLs over the media server image', async () => {
+    mockHasLibraryArtwork.mockReturnValue(false)
+    mockGetLibraryArtwork.mockResolvedValue({
+      posterUrl: 'https://image.tmdb.org/t/p/w500/dune.jpg',
+      backdropUrl: 'https://image.tmdb.org/t/p/w1280/dune-backdrop.jpg'
+    })
+
+    const [result] = await enrichLibraryArtwork([libraryItem()])
+
+    expect(result?.posterUrl).toBe('https://image.tmdb.org/t/p/w500/dune.jpg')
+    expect(result?.backdropUrl).toBe('https://image.tmdb.org/t/p/w1280/dune-backdrop.jpg')
+    expect(mockGetLibraryArtwork).toHaveBeenCalledWith('movie', 438631)
+  })
+
+  it('keeps the media server image when TMDB has no poster', async () => {
+    mockHasLibraryArtwork.mockReturnValue(false)
+    mockGetLibraryArtwork.mockResolvedValue({ posterUrl: null, backdropUrl: null })
+
+    const [result] = await enrichLibraryArtwork([libraryItem()])
+
+    expect(result?.posterUrl).toBe('/api/library/image/m1?type=Primary')
+  })
+
+  it('skips items without a TMDB id', async () => {
+    mockHasLibraryArtwork.mockReturnValue(false)
+    mockGetLibraryArtwork.mockReset()
+
+    const [result] = await enrichLibraryArtwork([libraryItem({ tmdbId: null })])
+
+    expect(result?.posterUrl).toBe('/api/library/image/m1?type=Primary')
+    expect(mockGetLibraryArtwork).not.toHaveBeenCalled()
+  })
+
+  it('keeps the fallback when a TMDB lookup fails', async () => {
+    mockHasLibraryArtwork.mockReturnValue(false)
+    mockGetLibraryArtwork.mockRejectedValue(new Error('offline'))
+
+    const [result] = await enrichLibraryArtwork([
+      libraryItem({ id: 'a', tmdbId: 1 }),
+      libraryItem({ id: 'b', tmdbId: 2 })
+    ])
+
+    expect(result?.posterUrl).toBe('/api/library/image/m1?type=Primary')
   })
 })
 
