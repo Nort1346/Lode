@@ -33,7 +33,7 @@
       "
       :style="barTopStyle"
     >
-      <div class="flex flex-col gap-3">
+      <div class="flex flex-col sm:gap-3">
         <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
           <div class="flex min-w-0 items-center gap-2">
             <UInput
@@ -126,52 +126,62 @@
           </div>
         </div>
 
-        <div class="flex items-center justify-between gap-3">
-          <div
-            role="tablist"
-            :aria-label="t('library.title')"
-            class="relative grid w-full grid-cols-2 rounded-lg border border-zinc-200 bg-zinc-100 p-1 sm:w-72 dark:border-white/10 dark:bg-white/5"
-          >
-            <span
-              aria-hidden="true"
-              class="pointer-events-none absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-md bg-white shadow-sm ring-1 ring-black/5 transition-transform duration-300 ease-out motion-reduce:transition-none dark:bg-zinc-700 dark:ring-white/10"
-              :class="activeType === 'series' ? 'translate-x-full' : ''"
-            />
-            <button
-              v-for="tab in tabs"
-              :key="tab.value"
-              type="button"
-              role="tab"
-              :aria-selected="activeType === tab.value"
-              class="relative z-10 flex h-9 items-center justify-center gap-2 rounded-md text-sm transition-colors duration-200 motion-reduce:transition-none"
-              :class="
-                activeType === tab.value
-                  ? 'font-semibold text-zinc-900 dark:text-white'
-                  : 'font-medium text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200'
-              "
-              @click="activeType = tab.value"
-            >
-              {{ tab.label }}
-              <span
-                v-if="!loading"
-                class="rounded px-1.5 py-0.5 text-[10px] font-bold tabular-nums"
-                :class="
-                  activeType === tab.value
-                    ? 'bg-zinc-100 text-zinc-600 dark:bg-white/10 dark:text-zinc-200'
-                    : 'bg-zinc-200/70 text-zinc-500 dark:bg-white/5 dark:text-zinc-400'
-                "
+        <!-- The type toggle collapses with the filters on phones: only the
+             search field and the Filters button stay in the pinned bar. -->
+        <div
+          class="library-filter-panel"
+          :class="[panelAnimated ? 'library-filter-panel-anim' : '', panelExpanded ? 'library-filter-panel-open' : '']"
+          :inert="!panelExpanded"
+        >
+          <div class="min-h-0 overflow-hidden sm:overflow-visible">
+            <div class="flex items-center justify-between gap-3 pt-3 sm:pt-0">
+              <div
+                role="tablist"
+                :aria-label="t('library.title')"
+                class="relative grid w-full grid-cols-2 rounded-lg border border-zinc-200 bg-zinc-100 p-1 sm:w-72 dark:border-white/10 dark:bg-white/5"
               >
-                {{ tab.count }}
-              </span>
-            </button>
-          </div>
+                <span
+                  aria-hidden="true"
+                  class="pointer-events-none absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-md bg-white shadow-sm ring-1 ring-black/5 transition-transform duration-300 ease-out motion-reduce:transition-none dark:bg-zinc-700 dark:ring-white/10"
+                  :class="activeType === 'series' ? 'translate-x-full' : ''"
+                />
+                <button
+                  v-for="tab in tabs"
+                  :key="tab.value"
+                  type="button"
+                  role="tab"
+                  :aria-selected="activeType === tab.value"
+                  class="relative z-10 flex h-9 items-center justify-center gap-2 rounded-md text-sm transition-colors duration-200 motion-reduce:transition-none"
+                  :class="
+                    activeType === tab.value
+                      ? 'font-semibold text-zinc-900 dark:text-white'
+                      : 'font-medium text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200'
+                  "
+                  @click="activeType = tab.value"
+                >
+                  {{ tab.label }}
+                  <span
+                    v-if="!loading"
+                    class="rounded px-1.5 py-0.5 text-[10px] font-bold tabular-nums"
+                    :class="
+                      activeType === tab.value
+                        ? 'bg-zinc-100 text-zinc-600 dark:bg-white/10 dark:text-zinc-200'
+                        : 'bg-zinc-200/70 text-zinc-500 dark:bg-white/5 dark:text-zinc-400'
+                    "
+                  >
+                    {{ tab.count }}
+                  </span>
+                </button>
+              </div>
 
-          <p
-            v-if="showResultsMeta"
-            class="hidden text-xs font-medium text-zinc-500 tabular-nums sm:block dark:text-zinc-400"
-          >
-            {{ t('library.showing', { shown: visibleOnPage.length, total: visibleItems.length }) }}
-          </p>
+              <p
+                v-if="showResultsMeta"
+                class="hidden text-xs font-medium text-zinc-500 tabular-nums sm:block dark:text-zinc-400"
+              >
+                {{ t('library.showing', { shown: visibleOnPage.length, total: visibleItems.length }) }}
+              </p>
+            </div>
+          </div>
         </div>
       </div>
     </div>
