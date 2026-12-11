@@ -1,6 +1,7 @@
 import { createError } from 'h3'
 import { cacheGet, cacheSet, CACHE_TTL } from './cache'
 import type {
+  LibraryArtwork,
   TmdbMovie,
   TmdbTvShow,
   TmdbSeason,
@@ -79,6 +80,52 @@ export function getImageUrl(
 ): string | null {
   if (path === null) return null
   return `${TMDB_IMAGE_BASE}/${size}${path}`
+}
+
+// Redis is optional; the in-memory layer keeps artwork lookups at zero cost
+// after the first fetch even on installs without it.
+const artworkMemory = new Map<string, { value: LibraryArtwork; expiresAt: number }>()
+const ARTWORK_MEMORY_LIMIT = 5000
+
+function artworkCacheKey(type: 'movie' | 'tv', tmdbId: number): string {
+  return `tmdb:library-artwork:${type}:${tmdbId}`
+}
+
+export function hasLibraryArtwork(type: 'movie' | 'tv', tmdbId: number): boolean {
+  const cached = artworkMemory.get(artworkCacheKey(type, tmdbId))
+  return cached !== undefined && cached.expiresAt > Date.now()
+}
+
+// Direct image.tmdb.org URLs skip the media server entirely, so they work for
+// Jellyfin, Plex or Emby alike. The path itself changes almost never, hence the
+// long TTL; a failed lookup is left uncached and falls back to the server image.
+export async function getLibraryArtwork(type: 'movie' | 'tv', tmdbId: number): Promise<LibraryArtwork> {
+  const key = artworkCacheKey(type, tmdbId)
+  const now = Date.now()
+  const memory = artworkMemory.get(key)
+  if (memory !== undefined && memory.expiresAt > now) return memory.value
+
+  const cached = await cacheGet<LibraryArtwork>(key)
+  if (cached !== null) {
+    artworkMemory.set(key, { value: cached, expiresAt: now + CACHE_TTL.TMDB_LIBRARY_ARTWORK * 1000 })
+    return cached
+  }
+
+  const url = new URL(`${resolveTmdbBase()}/${type}/${tmdbId}`)
+  url.searchParams.set('api_key', getApiKey())
+  const response = await fetch(url.toString(), { signal: AbortSignal.timeout(4000) })
+  if (!response.ok) throw new Error(`TMDB artwork error ${response.status}`)
+
+  const data = (await response.json()) as { poster_path?: string | null; backdrop_path?: string | null }
+  const artwork: LibraryArtwork = {
+    posterUrl: getImageUrl(data.poster_path ?? null, 'w500'),
+    backdropUrl: getImageUrl(data.backdrop_path ?? null, 'w1280')
+  }
+
+  if (artworkMemory.size >= ARTWORK_MEMORY_LIMIT) artworkMemory.clear()
+  artworkMemory.set(key, { value: artwork, expiresAt: now + CACHE_TTL.TMDB_LIBRARY_ARTWORK * 1000 })
+  await cacheSet(key, artwork, CACHE_TTL.TMDB_LIBRARY_ARTWORK)
+  return artwork
 }
 
 export async function searchMovies(query: string, page = 1, locale = 'en'): Promise<TmdbSearchResult<TmdbMovie>> {

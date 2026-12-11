@@ -150,6 +150,7 @@ describe('cache', () => {
       expect(cache.CACHE_TTL).toEqual({
         TMDB_SEARCH: 86400,
         TMDB_DETAILS: 604800,
+        TMDB_LIBRARY_ARTWORK: 2592000,
         PROWLARR_RESULTS: 1800,
         TMDB_POPULAR: 21600,
         TMDB_GENRE: 21600

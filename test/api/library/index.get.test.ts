@@ -13,6 +13,11 @@ vi.mock('#server/utils/clients/jellyfin', () => ({
   useJellyfin: mockUseJellyfin
 }))
 
+vi.mock('#server/utils/tmdb', () => ({
+  getLibraryArtwork: vi.fn(),
+  hasLibraryArtwork: vi.fn().mockReturnValue(true)
+}))
+
 import handler from '#server/api/library/index.get'
 
 const rawMovie = {
@@ -76,6 +81,20 @@ describe('library/index.get', () => {
     expect(result.items.map((item) => item.type)).toEqual(['movie', 'series'])
     expect(result.stats).toEqual({ movies: 1, series: 1, episodes: 19, genres: 2 })
     expect(mockGetLibraryItems).toHaveBeenCalledWith(false)
+  })
+
+  it('deduplicates items reported more than once by the media server', async () => {
+    mockGetUserSession.mockResolvedValue({ user: { id: 'u1', role: 'user' } })
+    mockGetLibraryItems.mockResolvedValue([
+      { ...rawMovie, Id: 'movie-a', ProviderIds: { Tmdb: '438631' } },
+      { ...rawMovie, Id: 'movie-b', ProviderIds: { Tmdb: '438631' } },
+      rawSeries
+    ])
+
+    const result = await handler(mockEvent)
+
+    expect(result.items.map((item) => item.id)).toEqual(['movie-a', 'series-1'])
+    expect(result.stats).toEqual({ movies: 1, series: 1, episodes: 19, genres: 2 })
   })
 
   it('returns a disconnected response instead of throwing when Jellyfin fails', async () => {

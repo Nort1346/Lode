@@ -1,11 +1,7 @@
 import type { LibraryItem, LibraryMediaType, LibrarySortDirection, LibrarySortKey } from '#shared/library'
+import { normalizeLibraryText } from '#shared/library'
 
-export function normalizeLibraryText(value: string): string {
-  return value
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLocaleLowerCase()
-}
+export { normalizeLibraryText } from '#shared/library'
 
 export function matchesLibraryQuery(item: LibraryItem, query: string): boolean {
   const terms = normalizeLibraryText(query).trim().split(/\s+/).filter(Boolean)

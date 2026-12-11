@@ -1,3 +1,10 @@
+// Poster/backdrop URLs resolved for a library item. Kept provider-agnostic so
+// Jellyfin, Plex or Emby items can all use the same TMDB artwork path.
+export interface LibraryArtwork {
+  posterUrl: string | null
+  backdropUrl: string | null
+}
+
 export interface TmdbAlternativeTitle {
   title: string
   iso_639_1: string | null

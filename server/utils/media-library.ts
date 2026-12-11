@@ -1,6 +1,14 @@
 import type { MediaServerItemDto } from '#server/types/media-library'
+import type { LibraryArtwork } from '#server/types/tmdb'
 import type { LibraryItem, LibraryStats } from '#shared/library'
 import { emptyLibraryStats } from '#shared/library'
+import { getLibraryArtwork, hasLibraryArtwork } from '#server/utils/tmdb'
+
+// Bound the work on a cold cache: cached items are skipped, so a large library
+// is enriched over the next few loads instead of blocking the first one.
+const ARTWORK_LOOKUP_LIMIT = 120
+const ARTWORK_CONCURRENCY = 12
+const ARTWORK_FAILURE_LIMIT = 8
 
 // Tick-based runtimes are converted to whole minutes for the UI.
 const TICKS_PER_MINUTE = 600_000_000
@@ -86,6 +94,50 @@ export function mapMediaLibraryItem(raw: MediaServerItemDto): LibraryItem | null
     backdropUrl: imageUrl(id, 'Backdrop', raw.BackdropImageTags?.[0]),
     addedAt: trimOrNull(raw.DateCreated)
   }
+}
+
+// Resolves TMDB artwork for items that have a TMDB id. Direct CDN URLs are
+// browser-cached and provider independent; the media server image stays as the
+// fallback for items without a TMDB id or with no TMDB artwork.
+export async function enrichLibraryArtwork(items: LibraryItem[]): Promise<LibraryItem[]> {
+  const candidates = items.filter(
+    (item) => item.tmdbId !== null && !hasLibraryArtwork(item.type === 'movie' ? 'movie' : 'tv', item.tmdbId)
+  )
+  const window = candidates.slice(0, ARTWORK_LOOKUP_LIMIT)
+  if (window.length === 0) return items
+
+  const artwork = new Map<string, LibraryArtwork | null>()
+  let failures = 0
+  let next = 0
+
+  async function worker() {
+    while (next < window.length && failures < ARTWORK_FAILURE_LIMIT) {
+      const item = window[next]
+      next += 1
+      if (item === undefined || item.tmdbId === null) continue
+
+      const key = `${item.type}:${item.tmdbId}`
+      try {
+        artwork.set(key, await getLibraryArtwork(item.type === 'movie' ? 'movie' : 'tv', item.tmdbId))
+      } catch {
+        failures += 1
+        artwork.set(key, null)
+      }
+    }
+  }
+
+  await Promise.all(Array.from({ length: Math.min(ARTWORK_CONCURRENCY, window.length) }, () => worker()))
+
+  return items.map((item) => {
+    if (item.tmdbId === null) return item
+    const resolved = artwork.get(`${item.type}:${item.tmdbId}`)
+    if (resolved === undefined || resolved === null) return item
+    return {
+      ...item,
+      posterUrl: resolved.posterUrl ?? item.posterUrl,
+      backdropUrl: resolved.backdropUrl ?? item.backdropUrl
+    }
+  })
 }
 
 export function summarizeLibrary(items: LibraryItem[]): LibraryStats {
