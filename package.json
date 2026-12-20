@@ -64,7 +64,7 @@
     "@iconify-json/lucide": "^1.2.165",
     "@iconify-json/simple-icons": "^1.2.104",
     "@node-rs/bcrypt": "^2.0.0",
-    "@nuxt/hints": "1.1.4",
+    "@nuxt/hints": "1.1.7",
     "@nuxt/image": "2.2.1",
     "@nuxt/ui": "^4.13.1",
     "@nuxtjs/i18n": "^10.6.0",
