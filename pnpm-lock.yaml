@@ -163,6 +163,7 @@ settings:
   excludeLinksFromLockfile: false
 
 overrides:
+  discord-api-types: 0.38.64
   esbuild: '>=0.28.0'
   http-cache-semantics: '>=4.3.0'
   simple-git: '>=4.0.2'
@@ -312,8 +313,8 @@ importers:
         specifier: 5.0.3
         version: 5.0.3(vitest@5.0.3)
       discord-api-types:
-        specifier: ^0.38.60
-        version: 0.38.60
+        specifier: 0.38.64
+        version: 0.38.64
       drizzle-kit:
         specifier: ^0.31.11
         version: 0.31.11
@@ -5032,9 +5033,6 @@ packages:
     resolution: {integrity: sha512-svtcdpS8CgJyqAjEQIXdb3OjhFVVYjzGAPO8WGCmRbrml64SPw/jJD4GoE98aR7r25A0XcgrK3F02yw9R/vhQw==}
     engines: {node: '>=0.3.1'}
 
-  discord-api-types@0.38.60:
-    resolution: {integrity: sha512-2xPScuQP3WOf3H4EKWLzvnhlfNl8sBMD+krT8CcjMVJa6o9D/6ssOSgKPTvHyIhQDKUX+gvUJZ43U4HqE+6tsA==}
-
   discord-api-types@0.38.64:
     resolution: {integrity: sha512-86cY141WU4rnn8sa0wBrfth/p3k5fIxUSu4qAMD1R0gzDWlBfDGEhxT/mk7x4HXQ0SLSp8qpuYebbP6rUgydGg==}
 
@@ -9615,7 +9613,7 @@ snapshots:
 
   '@discordjs/formatters@0.6.2':
     dependencies:
-      discord-api-types: 0.38.60
+      discord-api-types: 0.38.64
 
   '@discordjs/rest@2.6.3':
     dependencies:
@@ -9624,14 +9622,14 @@ snapshots:
       '@sapphire/async-queue': 1.5.5
       '@sapphire/snowflake': 3.5.5
       '@vladfrangu/async_event_emitter': 2.4.7
-      discord-api-types: 0.38.60
+      discord-api-types: 0.38.64
       magic-bytes.js: 1.13.1
       tslib: 2.8.1
       undici: 6.29.1
 
   '@discordjs/util@1.2.0':
     dependencies:
-      discord-api-types: 0.38.60
+      discord-api-types: 0.38.64
 
   '@drizzle-team/brocli@0.10.2': {}
 
@@ -14127,8 +14125,6 @@ snapshots:
 
   diff@9.0.0:
     optional: true
-
-  discord-api-types@0.38.60: {}
 
   discord-api-types@0.38.64: {}
 
