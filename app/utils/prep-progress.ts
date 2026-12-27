@@ -19,6 +19,10 @@ export function computeImportPercent(dl: Download): number {
   return 100
 }
 
+export function isWaitBlockedByImport(dl: Download): boolean {
+  return dl.organizeStatus === 'pending' && dl.prepStartedAt === null
+}
+
 // Percent of the fixed wait. The countdown starts when the import settles
 // (prepStartedAt), not when the download finishes, so the wait bar fills only
 // after the import bar is full. Older rows fall back to completedAt.
@@ -29,10 +33,13 @@ export function computeWaitPercent(
   now = Date.now()
 ): number {
   if (!countdownEnabled) return 100
+  if (delaySeconds <= 0) return 100
+  // Falling back to completedAt while an import is running would start the
+  // wait bar during the import instead of after it settles.
+  if (isWaitBlockedByImport(dl)) return 0
 
   const startedAt = dl.prepStartedAt ?? dl.completedAt
   if (startedAt === null || startedAt === '') return 0
-  if (delaySeconds <= 0) return 100
 
   const elapsed = (now - new Date(startedAt).getTime()) / 1000
   const percent = Math.min(100, Math.max(0, (elapsed / delaySeconds) * 100))
