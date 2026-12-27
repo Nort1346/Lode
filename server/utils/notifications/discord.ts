@@ -108,7 +108,9 @@ export function formatEpisodeSuffix(info: EpisodeInfo, t: TextTranslator): strin
       const from = info.seasons[0]
       const to = info.seasons[info.seasons.length - 1]
       if (from === undefined || to === undefined) return null
-      return fillTemplate(t('discord.seasonsPack'), { from, to })
+      return from === to
+        ? fillTemplate(t('discord.seasonPack'), { season: from })
+        : fillTemplate(t('discord.seasonsPack'), { from, to })
     }
     case 'episode-pack': {
       const seasonFrom = info.seasons[0]
@@ -118,12 +120,18 @@ export function formatEpisodeSuffix(info: EpisodeInfo, t: TextTranslator): strin
       if (seasonFrom === undefined || seasonTo === undefined || episodeFrom === undefined || episodeTo === undefined) {
         return null
       }
-      return fillTemplate(t('discord.episodesPack'), {
-        from: seasonFrom,
-        to: seasonTo,
-        episodeFrom,
-        episodeTo
-      })
+      return seasonFrom === seasonTo
+        ? fillTemplate(t('discord.episodesPackSingleSeason'), {
+            season: seasonFrom,
+            episodeFrom,
+            episodeTo
+          })
+        : fillTemplate(t('discord.episodesPack'), {
+            from: seasonFrom,
+            to: seasonTo,
+            episodeFrom,
+            episodeTo
+          })
     }
     case 'complete-series':
       return t('discord.completeSeries')

@@ -395,7 +395,7 @@ import type { EpisodeTorrent } from '~/types/media'
 import type { RequestStatus } from '~/types/requests'
 import type { AddTorrentResponse } from '~/types/downloads'
 import { emptyFilters, hasActiveFilters, matchesFilters, torrentKey } from '#shared/torrent-filters'
-import { episodePackLabelParts, seasonPackDownloadLabel } from '~/utils/season-label'
+import { episodePackLabelKey, episodePackLabelParts, seasonPackDownloadLabel } from '~/utils/season-label'
 import type { TorrentFilterItem, TorrentFiltersState } from '#shared/torrent-filters'
 
 const route = useRoute()
@@ -567,7 +567,7 @@ function seasonPackLabel(pack: { seasons: number[] }): string {
 
 function episodePackLabel(pack: { seasons: number[]; episodes: number[] }): string {
   const parts = episodePackLabelParts(pack.seasons ?? [], pack.episodes ?? [], selectedSeason.value)
-  return `${show.value?.name ?? ''} ${t('discord.episodesPack', parts)}`
+  return `${show.value?.name ?? ''} ${t(episodePackLabelKey(parts), parts)}`
 }
 
 function isPrivateLimitExceeded(isPrivate: boolean): boolean {
