@@ -4,6 +4,7 @@ import {
   buildExtraFileRelativePath,
   buildMovieFileName,
   buildMovieRelativePath,
+  getBaseName,
   getExtensionLower,
   planExtraFileImports,
   sanitizeFileSegment,
@@ -27,6 +28,16 @@ describe('sanitizeFileSegment', () => {
 
   it('truncates long segments', () => {
     expect(sanitizeFileSegment('a'.repeat(200)).length).toBeLessThanOrEqual(120)
+  })
+})
+
+describe('getBaseName', () => {
+  it('returns the last segment of a torrent path', () => {
+    expect(getBaseName('Release.S01E01-E02/Episode.S01E01.mkv')).toBe('Episode.S01E01.mkv')
+  })
+
+  it('returns plain file names unchanged', () => {
+    expect(getBaseName('Episode.S01E01.mkv')).toBe('Episode.S01E01.mkv')
   })
 })
 
