@@ -58,7 +58,7 @@
   "dependencies": {
     "@dicebear/core": "^11.0.0",
     "@dicebear/styles": "^11.2.0",
-    "@discordjs/builders": "^1.15.0",
+    "@discordjs/builders": "^1.16.0",
     "@discordjs/formatters": "^0.6.2",
     "@discordjs/rest": "^2.6.3",
     "@iconify-json/lucide": "^1.2.165",
@@ -93,7 +93,7 @@
     "@vite-pwa/assets-generator": "^2.0.0",
     "@vite-pwa/nuxt": "^2.0.4",
     "@vitest/coverage-v8": "5.0.3",
-    "discord-api-types": "^0.38.60",
+    "discord-api-types": "^0.38.64",
     "drizzle-kit": "^0.31.11",
     "eslint": "^10.16.0",
     "eslint-config-prettier": "^10.2.0",
