@@ -85,6 +85,7 @@ onMounted(() => {
 watch(
   () => props.tmdbId,
   () => {
+    payload.value = null
     if (import.meta.client && props.inLibrary) {
       void loadLinks()
     }

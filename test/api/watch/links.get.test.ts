@@ -64,7 +64,7 @@ describe('watch/links.get', () => {
     const result = await handler(event)
     expect(result.available).toBe(true)
     const urls = result.targets.map((target) => target.url)
-    expect(urls).toContain('moonfin://item?id=item-1')
+    expect(urls).toContain('moonfin://item?id=item-1&userId=user-1')
     expect(urls).toContain('jellyfin://server-1/user-1/item/item-1')
     expect(urls).toContain(
       'https://jellyfin.example.com/web/index.html#!/details?id=item-1&context=home&serverId=server-1'

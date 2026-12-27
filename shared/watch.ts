@@ -65,11 +65,15 @@ export function buildWatchTargets(source: WatchSource): WatchTarget[] {
 
   const jellyfin = source.jellyfin
   if (jellyfin) {
+    // Moonfin accepts an optional Jellyfin user id to skip the profile picker
+    // on devices where that user is already signed in (iOS, Android, desktop).
+    const moonfinParams = new URLSearchParams({ id: jellyfin.itemId })
+    if (jellyfin.userId !== undefined) moonfinParams.set('userId', jellyfin.userId)
     targets.push({
       id: 'moonfin',
       server: 'jellyfin',
       kind: 'native',
-      url: `moonfin://item?id=${encodeURIComponent(jellyfin.itemId)}`
+      url: `moonfin://item?${moonfinParams.toString()}`
     })
     targets.push({
       id: 'findroid',

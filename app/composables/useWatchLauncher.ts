@@ -11,18 +11,24 @@ export function useWatchLauncher() {
     }
   }
 
+  // Custom URL schemes must be triggered from a real user gesture: WebKit and
+  // Chrome block iframe navigation to `moonfin://`, `jellyfin://`, etc. A hidden
+  // anchor clicked synchronously from the button handler works on iOS, Android
+  // and desktop (where the OS may ask to confirm opening the app).
   function requestNative(url: string): Promise<boolean> {
     return new Promise((resolve) => {
       let settled = false
-      const iframe = document.createElement('iframe')
-      iframe.hidden = true
-      iframe.src = url
+      const link = document.createElement('a')
+      link.href = url
+      link.rel = 'noopener noreferrer'
+      link.hidden = true
 
       const cleanup = (): void => {
         document.removeEventListener('visibilitychange', onVisibilityChange)
         window.removeEventListener('blur', onAppOpened)
+        window.removeEventListener('pagehide', onAppOpened)
         window.clearTimeout(timer)
-        iframe.remove()
+        link.remove()
       }
       const finish = (opened: boolean): void => {
         if (settled) return
@@ -40,7 +46,9 @@ export function useWatchLauncher() {
       const timer = window.setTimeout(() => finish(false), NATIVE_OPEN_TIMEOUT_MS)
       document.addEventListener('visibilitychange', onVisibilityChange)
       window.addEventListener('blur', onAppOpened)
-      document.body.appendChild(iframe)
+      window.addEventListener('pagehide', onAppOpened)
+      document.body.appendChild(link)
+      link.click()
     })
   }
 
@@ -49,19 +57,23 @@ export function useWatchLauncher() {
     return findWebFallback(webTargets, server) ?? webTargets[0]
   }
 
+  // Probe only the highest-priority native target for the device: trying every
+  // scheme in a row stacks OS confirmation dialogs and 1.2s timeouts on mobile
+  // devices that have none of them installed. The dropdown offers all players.
   async function launchNativeThenWeb(
     nativeTargets: WatchTarget[],
     webTargets: WatchTarget[],
     platform: WatchPlatform
   ): Promise<boolean> {
-    for (const target of nativeTargets) {
-      const url = resolveWatchUrl(target, platform)
+    const nativeTarget = nativeTargets.find((target) => resolveWatchUrl(target, platform) !== null)
+    if (nativeTarget !== undefined) {
+      const url = resolveWatchUrl(nativeTarget, platform)
       if (url !== null && (await requestNative(url))) {
         return true
       }
     }
 
-    const webTarget = pickWebTarget(webTargets, nativeTargets[0]?.server)
+    const webTarget = pickWebTarget(webTargets, (nativeTarget ?? nativeTargets[0])?.server)
     const webUrl = webTarget === undefined ? null : resolveWatchUrl(webTarget, platform)
     if (webUrl !== null) {
       openInBrowser(webUrl)

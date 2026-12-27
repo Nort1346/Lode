@@ -21,14 +21,14 @@ Titles already in the library show a **Watch** button on their movie/TV detail p
 
 | Player | Link | Platforms |
 |--------|------|-----------|
-| Moonfin | `moonfin://item?id=<itemId>` | Android, iOS, macOS, Windows, Linux |
+| Moonfin | `moonfin://item?id=<itemId>[&userId=<jellyfinUserId>]` | Android (phone/tablet/TV), iOS, macOS, Windows, Linux - not Apple TV or Moonfin web |
 | Swiftfin | `jellyfin://<serverId>/<userId>/item/<itemId>` | iOS |
 | Findroid | `jellyfin://item/<itemId>` | Android |
 | Jellyfin web | `<externalUrl>/web/index.html#!/details?id=<itemId>&serverId=<id>` | Browser / PWA |
 | Plex (native/web) | `plex://…` / `https://app.plex.tv/desktop#!/server/<id>/details?key=…` | Android, iOS / browser |
 | Emby (native/web) | `emby://…` / `<externalUrl>/web/index.html#!/item?id=…` | Android, iOS / browser |
 
-Every media server contributes both native players and its own web client. The native app is attempted first; if none opens, the fallback is the **web client of the same server** (Jellyfin web for Jellyfin titles, Plex Web for Plex titles, Emby Web for Emby titles). Browsers cannot reliably detect installed apps, so a failed native attempt falls back to that web UI; the dropdown next to the button lets users pick a specific player. `NUXT_JELLYFIN_EXTERNAL_URL` must be reachable from the user's device, not just from Lode (e.g. not a Docker-internal hostname).
+Every media server contributes both native players and its own web client. The top native player for the detected platform is attempted first from a user-gesture link (Moonfin on every platform it supports, Swiftfin on iOS, Findroid on Android); if it does not open, the fallback is the **web client of the same server** (Jellyfin web for Jellyfin titles, Plex Web for Plex titles, Emby Web for Emby titles). Browsers cannot reliably detect installed apps, so a failed native attempt falls back to that web UI; the dropdown next to the button lets users pick a specific player. On Windows/macOS the OS may show a confirmation dialog before launching the native app. `NUXT_JELLYFIN_EXTERNAL_URL` must be reachable from the user's device, not just from Lode (e.g. not a Docker-internal hostname).
 
 The API is server-agnostic: `GET /api/watch/links` asks every active sync provider for a `WatchSource` and merges the results. Builders for all three servers live in `shared/watch.ts`; Plex and Emby links appear automatically once those providers are integrated.
 

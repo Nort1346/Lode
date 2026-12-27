@@ -21,7 +21,7 @@ describe('buildWatchTargets', () => {
     const targets = buildWatchTargets(source)
     const byId = Object.fromEntries(targets.map((target) => [target.id, target]))
 
-    expect(byId.moonfin?.url).toBe('moonfin://item?id=abc-123')
+    expect(byId.moonfin?.url).toBe('moonfin://item?id=abc-123&userId=user-1')
     expect(byId.findroid?.url).toBe('jellyfin://item/abc-123')
     expect(byId.swiftfin?.url).toBe('jellyfin://server-1/user-1/item/abc-123')
     expect(byId['jellyfin-web']?.url).toBe(
@@ -29,9 +29,10 @@ describe('buildWatchTargets', () => {
     )
   })
 
-  it('omits Swiftfin without a server/user id and web links without an external URL', () => {
+  it('omits optional user params and Swiftfin without a server/user id', () => {
     const targets = buildWatchTargets({ jellyfin: { itemId: 'abc-123' } })
     expect(targets.map((target) => target.id)).toEqual(['moonfin', 'findroid'])
+    expect(targets[0]?.url).toBe('moonfin://item?id=abc-123')
   })
 
   it('builds platform-specific Plex and Emby item links', () => {
@@ -91,9 +92,18 @@ describe('rankWatchTargets', () => {
     expect(ranked.at(-1)?.kind).toBe('web')
   })
 
-  it('prioritises Swiftfin on iOS and Findroid on Android', () => {
+  it('prioritises Moonfin on every supported platform and Swiftfin/Findroid on mobile', () => {
+    for (const platform of ['ios', 'android', 'macos', 'windows', 'linux', 'other'] as const) {
+      expect(rankWatchTargets(targets, platform)[0]?.id).toBe('moonfin')
+    }
     expect(rankWatchTargets(targets, 'ios')[1]?.id).toBe('swiftfin')
     expect(rankWatchTargets(targets, 'android')[1]?.id).toBe('findroid')
+    expect(rankWatchTargets(targets, 'macos').findIndex((t) => t.id === 'moonfin')).toBeLessThan(
+      rankWatchTargets(targets, 'macos').findIndex((t) => t.id === 'findroid')
+    )
+    expect(rankWatchTargets(targets, 'windows').findIndex((t) => t.id === 'moonfin')).toBeLessThan(
+      rankWatchTargets(targets, 'windows').findIndex((t) => t.id === 'swiftfin')
+    )
   })
 
   it('resolves platform-specific URLs with a universal fallback', () => {
@@ -101,7 +111,7 @@ describe('rankWatchTargets', () => {
     expect(emby && resolveWatchUrl(emby, 'ios')).toBe('emby://items?serverId=s2&itemId=i2')
     expect(emby && resolveWatchUrl(emby, 'windows')).toBeNull()
     const moonfin = targets.find((target) => target.id === 'moonfin')
-    expect(moonfin && resolveWatchUrl(moonfin, 'windows')).toBe('moonfin://item?id=abc')
+    expect(moonfin && resolveWatchUrl(moonfin, 'windows')).toBe('moonfin://item?id=abc&userId=u1')
   })
 
   it('labels every target with the media server it belongs to', () => {
