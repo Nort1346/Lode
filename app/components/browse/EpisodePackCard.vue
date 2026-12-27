@@ -18,9 +18,10 @@
       </span>
       <p class="mt-1 text-xs text-indigo-600 dark:text-indigo-300">
         {{
-          t('tv.episodePackRange', {
-            seasons: seasonRangeLabel(pack.seasons),
-            episodes: seasonRangeLabel(pack.seasonEpisodes)
+          t(episodePackRangeKey(props.pack.seasons), {
+            season: uniqueSeasons[0],
+            seasons: seasonRangeLabel(props.pack.seasons),
+            episodes: seasonRangeLabel(props.pack.seasonEpisodes)
           })
         }}
       </p>
@@ -51,9 +52,9 @@
 
 <script setup lang="ts">
 import type { EpisodePack } from '~/types/media'
-import { seasonRangeLabel } from '~/utils/season-label'
+import { episodePackRangeKey, seasonRangeLabel } from '~/utils/season-label'
 
-defineProps<{
+const props = defineProps<{
   pack: EpisodePack
   loading: boolean
   disabled: boolean
@@ -65,4 +66,5 @@ defineEmits<{
 }>()
 
 const { t } = useI18n()
+const uniqueSeasons = computed(() => [...new Set(props.pack.seasons ?? [])].sort((a, b) => a - b))
 </script>

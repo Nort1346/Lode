@@ -33,6 +33,16 @@ export function episodePackLabelParts(
   return { from, to, episodeFrom, episodeTo }
 }
 
+/** Singular/plural i18n key for an episode-pack download label. */
+export function episodePackLabelKey(parts: { from: number; to: number }): string {
+  return parts.from === parts.to ? 'discord.episodesPackSingleSeason' : 'discord.episodesPack'
+}
+
+/** Singular/plural i18n key for the episode-pack season range shown on cards. */
+export function episodePackRangeKey(seasons: number[]): string {
+  return cleanSeasons(seasons).length === 1 ? 'tv.episodePackRangeSingleSeason' : 'tv.episodePackRange'
+}
+
 /** Download label for a pack, using the selected season when none is named. */
 export function seasonPackDownloadLabel(name: string, seasons: number[], fallbackSeason: number): string {
   const list = cleanSeasons(seasons)

@@ -181,6 +181,7 @@
     "episodePacks": "Pakiety odcinków",
     "episodePack": "Pakiet odcinków",
     "episodePackRange": "Sezony {seasons} · Odcinki {episodes}",
+    "episodePackRangeSingleSeason": "Sezon {season} · Odcinki {episodes}",
     "downloadEpisodePack": "Dodaj pakiet",
     "multiseasonPack": "Sezony {seasons}",
     "downloadSeasonsRange": "Dodaj sezony {seasons}",
@@ -731,7 +732,9 @@
     "seasonFull": "Sezon {season} (cały sezon)",
     "fullSeason": "cały sezon",
     "seasonsPack": "Sezony {from}-{to} (pakiet)",
+    "seasonPack": "Sezon {season} (pakiet)",
     "episodesPack": "Sezony {from}-{to}, odcinki {episodeFrom}-{episodeTo} (pakiet)",
+    "episodesPackSingleSeason": "Sezon {season}, odcinki {episodeFrom}-{episodeTo} (pakiet)",
     "completeSeries": "(cały serial)",
     "airedOn": "emisja {date}",
     "episodeN": "Odcinek {n}"
