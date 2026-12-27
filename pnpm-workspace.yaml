@@ -6,7 +6,7 @@
 overrides:
   # @discordjs/builders 1.16 pins discord-api-types 0.38.64; duplicate copies of
   # the enum types break typecheck against the direct discord-api-types import.
-  discord-api-types: '0.38.64'
+  discord-api-types: '>=0.38.64'
   esbuild: '>=0.28.0'
   http-cache-semantics: '>=4.3.0'
   simple-git: '>=4.0.2'

@@ -163,7 +163,7 @@ settings:
   excludeLinksFromLockfile: false
 
 overrides:
-  discord-api-types: 0.38.64
+  discord-api-types: '>=0.38.64'
   esbuild: '>=0.28.0'
   http-cache-semantics: '>=4.3.0'
   simple-git: '>=4.0.2'
@@ -313,7 +313,7 @@ importers:
         specifier: 5.0.3
         version: 5.0.3(vitest@5.0.3)
       discord-api-types:
-        specifier: 0.38.64
+        specifier: '>=0.38.64'
         version: 0.38.64
       drizzle-kit:
         specifier: ^0.31.11
