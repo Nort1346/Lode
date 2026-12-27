@@ -276,6 +276,49 @@ describe('organizeCompletedDownload', () => {
     expect(result.targetRelativePath).toBe('Show/Season 01/Show - S01E01-E03 1080p web-dl.mkv')
   })
 
+  it('imports every file of an episode pack whose folder name carries the episode range', async () => {
+    const folder = '[BEST-TORRENTS.COM] Harry.Potter.S01E01-E02.MULTI.1080p.HMAX.WEB-DL.H264.DD5.1.Atmos-K83'
+    const names = [
+      `${folder}/Harry.Potter.S01E01.MULTI.1080p.HMAX.WEB-DL.H265.DD5.1.Atmos-K83.mkv`,
+      `${folder}/Harry.Potter.S01E02.MULTI.1080p.HMAX.WEB-DL.H265.DD5.1.Atmos-K83.mkv`
+    ]
+    for (const name of names) await seedStaging(name)
+    const qbit = makeQbit([makeFile(names[0]!, 1660), makeFile(names[1]!, 1690)], stagingDir)
+    const result = await organizeCompletedDownload(
+      'h',
+      makeJob({ savePath: 'series', torrentName: folder, label: 'Harry Potter', mediaType: 'tv' }),
+      makeDeps(qbit)
+    )
+
+    expect(result.status).toBe('done')
+    expect(result.importedFiles).toBe(2)
+    expect(result.skippedFiles).toBe(0)
+    expect(
+      (await stat(join(libraryDir, 'Harry Potter/Season 01/Harry Potter - S01E01 1080p web-dl.mkv'))).isFile()
+    ).toBe(true)
+    expect(
+      (await stat(join(libraryDir, 'Harry Potter/Season 01/Harry Potter - S01E02 1080p web-dl.mkv'))).isFile()
+    ).toBe(true)
+    await expect(
+      stat(join(libraryDir, 'Harry Potter/Season 01/Harry Potter - S01E01-E02 1080p web-dl.mkv'))
+    ).rejects.toThrow()
+  })
+
+  it('falls back to the release path when a video file has no episode number', async () => {
+    const folder = 'Show.S01E01.1080p.WEB-DL'
+    const name = `${folder}/Show.mkv`
+    await seedStaging(name)
+    const qbit = makeQbit([makeFile(name, 50)], stagingDir)
+    const result = await organizeCompletedDownload(
+      'h',
+      makeJob({ savePath: 'series', torrentName: folder, label: 'Show', mediaType: 'tv' }),
+      makeDeps(qbit)
+    )
+
+    expect(result.status).toBe('done')
+    expect(result.targetRelativePath).toBe('Show/Season 01/Show - S01E01 1080p web-dl.mkv')
+  })
+
   it('imports subtitles next to the video when extra files are enabled', async () => {
     await seedStaging('Dune.2021.1080p.WEB-DL.mkv')
     await seedStaging('Dune.2021.1080p.WEB-DL.en.srt', 'subs')

@@ -8,6 +8,7 @@ import {
   buildEpisodeRelativePath,
   buildExtraFileRelativePath,
   buildMovieRelativePath,
+  getBaseName,
   getExtensionLower,
   planExtraFileImports,
   sanitizeFileSegment,
@@ -35,6 +36,7 @@ import type {
   OrganizeResult,
   OrganizeStatus
 } from '#server/types/media-organize'
+import type { EpisodeInfo } from '#server/types/release-episode'
 import type { TorrentFile } from '#server/types/torrent'
 import type { QBittorrentClient } from '#server/utils/clients/qbittorrent'
 
@@ -176,6 +178,16 @@ function buildSeriesRootRelativePath(input: {
   return `${series}/${series} - ${input.suffix}${qualityPart}.${extension}`
 }
 
+// qBittorrent reports paths including the release folder, whose name often
+// carries a pack range (`Show.S01E01-E02/Show.S01E01.mkv`). Parsing the full
+// path lets the folder's range win over each file's own episode number and
+// collapses every episode onto one `S01E01-E02` target, dropping the rest.
+// Prefer the file name; use the path only for files without episode info.
+function parseFileEpisodeInfo(path: string): EpisodeInfo {
+  const fromFileName = parseEpisodeInfo(getBaseName(path))
+  return fromFileName.kind === 'unknown' ? parseEpisodeInfo(path) : fromFileName
+}
+
 // Series import every video file, so season packs and multi-episode releases
 // land in the library episode by episode instead of only the largest file.
 async function buildSeriesTargets(job: OrganizeJobInput, files: TorrentFile[]): Promise<BuildTargets> {
@@ -189,7 +201,7 @@ async function buildSeriesTargets(job: OrganizeJobInput, files: TorrentFile[]): 
   for (const video of videos) {
     const parsed = parseTorrentTitle(video.name)
     const extension = getExtensionLower(video.name) === '' ? 'mkv' : getExtensionLower(video.name)
-    const info = parseEpisodeInfo(video.name)
+    const info = parseFileEpisodeInfo(video.name)
     const base = {
       seriesTitle,
       resolution: job.resolution ?? parsed.resolution,

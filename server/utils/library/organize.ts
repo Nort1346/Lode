@@ -27,8 +27,13 @@ export function sanitizeFileSegment(input: string): string {
   return cleaned.length > MAX_SEGMENT_LENGTH ? cleaned.slice(0, MAX_SEGMENT_LENGTH).trim() : cleaned
 }
 
+// Torrent paths always use forward slashes.
+export function getBaseName(name: string): string {
+  return name.split('/').pop() ?? name
+}
+
 export function getExtensionLower(filename: string): string {
-  const base = filename.split('/').pop() ?? filename
+  const base = getBaseName(filename)
   const dot = base.lastIndexOf('.')
   if (dot < 0 || dot === base.length - 1) return ''
   return base.slice(dot + 1).toLowerCase()

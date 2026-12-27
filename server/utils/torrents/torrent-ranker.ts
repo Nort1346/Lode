@@ -20,7 +20,7 @@ function getConfig(overrides?: RankingConfig): RankingConfig {
 // tc, scr) only ever match whole tokens - never inside longer words like
 // "DTS", "camera" or "webster".
 
-const TOKEN_SPLIT = /[._:\-\s[\]()]+/
+const TOKEN_SPLIT = /[._:\-\s[\]()/\\]+/
 
 const YEAR_TOKEN = /^\d{4}$/
 
