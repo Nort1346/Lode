@@ -3,7 +3,8 @@ import {
   computeImportPercent,
   computeWaitPercent,
   hasImportPhase,
-  hasWaitPhase
+  hasWaitPhase,
+  isWaitBlockedByImport
 } from '~/utils/prep-progress'
 import type { Download } from '~/types/downloads'
 
@@ -86,6 +87,23 @@ describe('computeWaitPercent', () => {
     expect(computeWaitPercent(makeDownload(), 0, true, COMPLETED_AT)).toBe(100)
   })
 
+  it('stays at 0 while the import is still pending, even after completedAt', () => {
+    const download = makeDownload({
+      organizeStatus: 'pending',
+      organizeProgress: makeProgress(40),
+      prepStartedAt: null
+    })
+    expect(computeWaitPercent(download, 100, true, COMPLETED_AT + 50_000)).toBe(0)
+  })
+
+  it('starts counting once the import settles and prepStartedAt is set', () => {
+    const download = makeDownload({
+      organizeStatus: 'done',
+      prepStartedAt: new Date(COMPLETED_AT + 90_000).toISOString()
+    })
+    expect(computeWaitPercent(download, 100, true, COMPLETED_AT + 100_000)).toBe(10)
+  })
+
   it('counts from the import settle time, not the download completion', () => {
     const download = makeDownload({
       prepStartedAt: new Date(COMPLETED_AT + 90_000).toISOString()
@@ -119,5 +137,16 @@ describe('visible prep phases', () => {
     expect(hasWaitPhase(true, 30)).toBe(true)
     expect(hasWaitPhase(false, 30)).toBe(false)
     expect(hasWaitPhase(true, 0)).toBe(false)
+  })
+
+  it('marks the wait phase as blocked only while an import is pending without a start marker', () => {
+    expect(isWaitBlockedByImport(makeDownload({ organizeStatus: 'pending' }))).toBe(true)
+    expect(isWaitBlockedByImport(makeDownload({ organizeStatus: 'done' }))).toBe(false)
+    expect(isWaitBlockedByImport(makeDownload({ organizeStatus: 'skipped' }))).toBe(false)
+    expect(
+      isWaitBlockedByImport(
+        makeDownload({ organizeStatus: 'pending', prepStartedAt: new Date(COMPLETED_AT).toISOString() })
+      )
+    ).toBe(false)
   })
 })
