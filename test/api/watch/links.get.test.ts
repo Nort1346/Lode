@@ -34,6 +34,7 @@ describe('watch/links.get', () => {
     mockGetWatchSource.mockResolvedValue({
       jellyfin: {
         itemId: 'item-1',
+        mediaType: 'movie',
         serverId: 'server-1',
         userId: 'user-1',
         externalUrl: 'https://jellyfin.example.com'
@@ -76,6 +77,7 @@ describe('watch/links.get', () => {
       'https://jellyfin.example.com/web/index.html#!/details?id=item-1&context=home&serverId=server-1'
     )
     expect(result.targets.every((target) => target.server === 'jellyfin')).toBe(true)
+    expect(result.targets.find((target) => target.id === 'infuse')?.urls?.ios).toBe('infuse://movie/123')
   })
 
   it('combines sources from multiple media servers', async () => {

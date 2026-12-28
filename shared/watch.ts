@@ -5,7 +5,7 @@ export type WatchPlatform = 'android' | 'ios' | 'windows' | 'macos' | 'linux' | 
 export type WatchServer = 'jellyfin' | 'plex' | 'emby'
 
 export type WatchTargetId =
-  'moonfin' | 'swiftfin' | 'findroid' | 'jellyfin-web' | 'plex' | 'plex-web' | 'emby' | 'emby-web'
+  'moonfin' | 'swiftfin' | 'findroid' | 'infuse' | 'jellyfin-web' | 'plex' | 'plex-web' | 'emby' | 'emby-web'
 
 export type WatchPreference = 'auto' | WatchTargetId
 
@@ -14,6 +14,7 @@ export const WATCH_PREFERENCES: readonly WatchPreference[] = [
   'moonfin',
   'swiftfin',
   'findroid',
+  'infuse',
   'jellyfin-web',
   'plex',
   'plex-web',
@@ -29,6 +30,7 @@ export interface WatchTarget {
   id: WatchTargetId
   server: WatchServer
   kind: 'native' | 'web'
+  platforms?: readonly WatchPlatform[]
   url?: string
   urls?: Partial<Record<WatchPlatform, string>>
 }
@@ -36,6 +38,7 @@ export interface WatchTarget {
 export interface WatchSource {
   jellyfin?: {
     itemId: string
+    mediaType?: 'movie' | 'tv'
     serverId?: string
     userId?: string
     externalUrl?: string
@@ -61,8 +64,8 @@ export interface WatchLinksPayload {
 
 export const WATCH_NATIVE_PRIORITY: Record<WatchPlatform, WatchTargetId[]> = {
   android: ['moonfin', 'findroid', 'plex', 'emby'],
-  ios: ['moonfin', 'swiftfin', 'plex', 'emby'],
-  macos: ['moonfin', 'emby'],
+  ios: ['moonfin', 'swiftfin', 'infuse', 'plex', 'emby'],
+  macos: ['moonfin', 'infuse', 'emby'],
   windows: ['moonfin'],
   linux: ['moonfin'],
   other: ['moonfin']
@@ -79,7 +82,7 @@ function jellyfinWebUrl(externalUrl: string | undefined, itemId: string, serverI
   return `${base}/web/index.html#!/details?${params.toString()}`
 }
 
-export function buildWatchTargets(source: WatchSource): WatchTarget[] {
+export function buildWatchTargets(source: WatchSource, tmdbId?: number): WatchTarget[] {
   const targets: WatchTarget[] = []
 
   const jellyfin = source.jellyfin
@@ -98,6 +101,7 @@ export function buildWatchTargets(source: WatchSource): WatchTarget[] {
       id: 'findroid',
       server: 'jellyfin',
       kind: 'native',
+      platforms: ['android'],
       url: `jellyfin://item/${encodeURIComponent(jellyfin.itemId)}`
     })
     if (jellyfin.serverId !== undefined && jellyfin.userId !== undefined) {
@@ -105,7 +109,19 @@ export function buildWatchTargets(source: WatchSource): WatchTarget[] {
         id: 'swiftfin',
         server: 'jellyfin',
         kind: 'native',
+        platforms: ['ios'],
         url: `jellyfin://${encodeURIComponent(jellyfin.serverId)}/${encodeURIComponent(jellyfin.userId)}/item/${encodeURIComponent(jellyfin.itemId)}`
+      })
+    }
+    if (tmdbId !== undefined && jellyfin.mediaType !== undefined) {
+      // Infuse deep links use TMDB IDs rather than Jellyfin item IDs.
+      const infuseUrl = `infuse://${jellyfin.mediaType === 'tv' ? 'series' : 'movie'}/${tmdbId}`
+      targets.push({
+        id: 'infuse',
+        server: 'jellyfin',
+        kind: 'native',
+        platforms: ['ios', 'macos'],
+        urls: { ios: infuseUrl, macos: infuseUrl }
       })
     }
     if (jellyfin.externalUrl !== undefined) {
@@ -193,7 +209,12 @@ export function rankWatchTargets(
     return index === -1 ? priority.length : index
   }
 
-  const ranked = [...targets].sort((a, b) => {
+  const available = targets.filter(
+    (target) =>
+      (target.platforms === undefined || target.platforms.includes(platform)) &&
+      resolveWatchUrl(target, platform) !== null
+  )
+  const ranked = [...available].sort((a, b) => {
     if (a.kind !== b.kind) return a.kind === 'native' ? -1 : 1
     return rank(a.id) - rank(b.id)
   })
