@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { WatchPreference } from '#shared/watch'
 import type { UserProfile } from '~/types/user'
 
 definePageMeta({
@@ -9,6 +10,7 @@ const { user } = useUserSession()
 const { t } = useI18n()
 const toast = useToast()
 const { generatePreviews, getAvailableStyles } = useDicebear()
+const { options: playerOptions } = useWatchPreferences()
 
 useSeoMeta({
   title: () => `${t('profile.title')} | ${t('seo.title')}`
@@ -44,6 +46,34 @@ const styleSections = computed(() =>
     previews: generatePreviews(name)
   }))
 )
+
+const savingPlayer = ref(false)
+
+const selectedPlayer = computed<WatchPreference>({
+  get: () => profile.value?.watchPreferredTarget ?? 'auto',
+  set: (value) => {
+    void savePlayerPreference(value)
+  }
+})
+
+async function savePlayerPreference(target: WatchPreference): Promise<void> {
+  if (savingPlayer.value) return
+  const current = profile.value
+  if (!current) return
+  savingPlayer.value = true
+  try {
+    await $fetch('/api/user/watch-preference', {
+      method: 'PUT',
+      body: { target }
+    })
+    profile.value = { ...current, watchPreferredTarget: target === 'auto' ? null : target }
+    toast.add({ title: t('watch.defaultSaved'), color: 'success' })
+  } catch (e: unknown) {
+    toast.add({ title: t('watch.defaultError'), description: describeApiError(e, t).description, color: 'error' })
+  } finally {
+    savingPlayer.value = false
+  }
+}
 
 const currentAvatarSrc = computed(() => {
   const url = profile.value?.avatarUrl
@@ -197,6 +227,17 @@ async function changePassword() {
             :disabled="!!passwordError || !currentPassword || !newPassword || !confirmPassword"
           />
         </form>
+      </div>
+
+      <div v-reveal="2" class="border-y border-zinc-200 dark:border-white/10 py-6">
+        <h2 class="text-lg font-semibold text-zinc-900 dark:text-white mb-1">{{ t('watch.defaultPlayer') }}</h2>
+        <p class="text-sm text-zinc-500 dark:text-zinc-400 mb-4">{{ t('watch.defaultPlayerDesc') }}</p>
+        <USelect
+          v-model="selectedPlayer"
+          :items="playerOptions"
+          :disabled="savingPlayer"
+          class="max-w-xs w-full"
+        />
       </div>
 
       <div v-reveal>

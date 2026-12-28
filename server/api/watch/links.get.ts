@@ -2,6 +2,7 @@ import type { WatchLinksPayload, WatchSource } from '#shared/watch'
 import { buildWatchTargets } from '#shared/watch'
 import type { SyncProvider } from '#server/utils/sync/types'
 import { getActiveSyncProviders } from '#server/utils/sync'
+import { resolveWatchPreference } from '#server/utils/watch-preference'
 
 type WatchProvider = SyncProvider & { getWatchSource: NonNullable<SyncProvider['getWatchSource']> }
 
@@ -32,5 +33,6 @@ export default defineEventHandler(async (event): Promise<WatchLinksPayload> => {
   }
 
   const targets = buildWatchTargets(source)
-  return { available: targets.length > 0, targets }
+  const preferredTarget = await resolveWatchPreference(session.user.id)
+  return { available: targets.length > 0, targets, preferredTarget }
 })

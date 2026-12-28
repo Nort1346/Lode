@@ -31,31 +31,31 @@ describe('useWatchLauncher', () => {
     const assign = vi.spyOn(window.location, 'assign').mockImplementation(() => {})
 
     const { launch } = useWatchLauncher()
-    const opened = await launch(targets, 'android')
+    const result = await launch(targets, 'android')
 
     expect(clicked).toEqual(['moonfin://item?id=abc-123'])
-    expect(opened).toBe(true)
+    expect(result).toBe('native')
     expect(open).not.toHaveBeenCalled()
     expect(assign).not.toHaveBeenCalled()
     expect(document.querySelector('a')).toBeNull()
   })
 
-  it('falls back to the web client of the same native server when the app does not open', async () => {
+  it('falls back to the web client in a new tab when the app does not open', async () => {
     vi.useFakeTimers()
     vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
-    const open = vi.spyOn(window, 'open').mockReturnValue({} as Window)
+    const openedTab = { opener: window } as unknown as Window
+    const open = vi.spyOn(window, 'open').mockReturnValue(openedTab)
+    const assign = vi.spyOn(window.location, 'assign').mockImplementation(() => {})
 
     const { launch } = useWatchLauncher()
     const promise = launch(targets, 'ios')
     await vi.advanceTimersByTimeAsync(1300)
-    const opened = await promise
+    const result = await promise
 
-    expect(opened).toBe(false)
-    expect(open).toHaveBeenCalledWith(
-      'https://jellyfin.example.com/web/index.html#!/details?id=abc-123',
-      '_blank',
-      'noopener,noreferrer'
-    )
+    expect(result).toBe('web')
+    expect(open).toHaveBeenCalledWith('https://jellyfin.example.com/web/index.html#!/details?id=abc-123', '_blank')
+    expect(openedTab.opener).toBeNull()
+    expect(assign).not.toHaveBeenCalled()
     vi.useRealTimers()
   })
 
@@ -65,15 +65,11 @@ describe('useWatchLauncher', () => {
     const selected = targets.find((target) => target.id === 'plex-web')
 
     const { launch } = useWatchLauncher()
-    const opened = await launch(targets, 'windows', selected)
+    const result = await launch(targets, 'windows', selected)
 
-    expect(opened).toBe(false)
+    expect(result).toBe('web')
     expect(click).not.toHaveBeenCalled()
-    expect(open).toHaveBeenCalledWith(
-      'https://app.plex.tv/desktop#!/server/m1/details?key=42',
-      '_blank',
-      'noopener,noreferrer'
-    )
+    expect(open).toHaveBeenCalledWith('https://app.plex.tv/desktop#!/server/m1/details?key=42', '_blank')
   })
 
   it('uses the preferred native server web fallback when that app is unavailable on the platform', async () => {
@@ -96,13 +92,22 @@ describe('useWatchLauncher', () => {
     const { launch } = useWatchLauncher()
     const promise = launch([...targets, embyNative, embyWeb], 'macos', embyNative)
     await vi.advanceTimersByTimeAsync(1300)
-    await promise
+    const result = await promise
 
-    expect(open).toHaveBeenCalledWith(
-      'https://emby.example.com/web/index.html#!/item?id=77&serverId=s2',
-      '_blank',
-      'noopener,noreferrer'
-    )
+    expect(result).toBe('web')
+    expect(open).toHaveBeenCalledWith('https://emby.example.com/web/index.html#!/item?id=77&serverId=s2', '_blank')
     vi.useRealTimers()
+  })
+
+  it('never navigates the current tab when the popup is blocked', async () => {
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+    vi.spyOn(window, 'open').mockReturnValue(null)
+    const assign = vi.spyOn(window.location, 'assign').mockImplementation(() => {})
+
+    const { launch } = useWatchLauncher()
+    const result = await launch(targets, 'windows', targets[2])
+
+    expect(result).toBe('blocked')
+    expect(assign).not.toHaveBeenCalled()
   })
 })

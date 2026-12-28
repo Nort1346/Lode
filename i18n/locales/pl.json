@@ -434,6 +434,8 @@
     "defaultMaxSessionsDesc": "0 = brak limitu",
     "defaultCanSubmit": "Dostęp do przesyłania",
     "defaultCanSubmitDesc": "Pozwól użytkownikom przesyłać torrenty",
+    "defaultWatchPlayer": "Domyślny odtwarzacz do oglądania",
+    "defaultWatchPlayerDesc": "Używany, gdy użytkownik nie wybrał własnego odtwarzacza",
     "jellyfinDisableWarning": "Dezaktywacja natychmiast przerwie wszystkie aktywne sesje streamingowe w Jellyfin.",
     "syncStatus": "Status sync",
     "syncSynced": "Zsynchronizowano",
@@ -566,6 +568,7 @@
     "watch": "Oglądaj",
     "openIn": "Otwórz w {app}",
     "openInBrowser": "Otwarto w przeglądarce",
+    "popupBlocked": "Zezwól na wyskakujące okienka, aby otworzyć odtwarzacz w nowej karcie",
     "choosePlayer": "Wybierz odtwarzacz",
     "moonfin": "Moonfin",
     "swiftfin": "Swiftfin",
@@ -574,7 +577,12 @@
     "plex": "Plex",
     "plexWeb": "Plex (www)",
     "emby": "Emby",
-    "embyWeb": "Emby (www)"
+    "embyWeb": "Emby (www)",
+    "defaultAuto": "Automatycznie (domyślnie dla urządzenia)",
+    "defaultPlayer": "Domyślny odtwarzacz",
+    "defaultPlayerDesc": "Preferowana aplikacja dla przycisku Oglądaj.",
+    "defaultSaved": "Zapisano domyślny odtwarzacz",
+    "defaultError": "Błąd zapisu domyślnego odtwarzacza"
   },
   "requests": {
     "title": "Żądania",

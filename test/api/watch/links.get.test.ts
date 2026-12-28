@@ -4,12 +4,17 @@ const mockGetUserSession = vi.fn()
 const mockGetQuery = vi.fn()
 const mockGetWatchSource = vi.fn()
 const mockGetActiveSyncProviders = vi.hoisted(() => vi.fn())
+const mockResolveWatchPreference = vi.hoisted(() => vi.fn())
 
 vi.stubGlobal('getUserSession', mockGetUserSession)
 vi.stubGlobal('getQuery', mockGetQuery)
 
 vi.mock('#server/utils/sync', () => ({
   getActiveSyncProviders: mockGetActiveSyncProviders
+}))
+
+vi.mock('#server/utils/watch-preference', () => ({
+  resolveWatchPreference: mockResolveWatchPreference
 }))
 
 import handler from '#server/api/watch/links.get'
@@ -25,6 +30,7 @@ describe('watch/links.get', () => {
     mockGetUserSession.mockResolvedValue({ user: { id: 'u1', username: 'alice' } })
     mockGetQuery.mockReturnValue({ tmdbId: '123' })
     mockGetActiveSyncProviders.mockResolvedValue([jellyfinProvider])
+    mockResolveWatchPreference.mockResolvedValue('auto')
     mockGetWatchSource.mockResolvedValue({
       jellyfin: {
         itemId: 'item-1',
@@ -47,12 +53,12 @@ describe('watch/links.get', () => {
 
   it('returns no targets when no provider can resolve watch links', async () => {
     mockGetActiveSyncProviders.mockResolvedValue([plainProvider])
-    await expect(handler(event)).resolves.toEqual({ available: false, targets: [] })
+    await expect(handler(event)).resolves.toEqual({ available: false, targets: [], preferredTarget: 'auto' })
   })
 
   it('returns no targets when the item is not in any library', async () => {
     mockGetWatchSource.mockResolvedValue(null)
-    await expect(handler(event)).resolves.toEqual({ available: false, targets: [] })
+    await expect(handler(event)).resolves.toEqual({ available: false, targets: [], preferredTarget: 'auto' })
   })
 
   it('passes the TMDB id and username to each watch provider', async () => {
@@ -89,6 +95,13 @@ describe('watch/links.get', () => {
 
   it('ignores providers that throw while resolving watch links', async () => {
     mockGetWatchSource.mockRejectedValue(new Error('offline'))
-    await expect(handler(event)).resolves.toEqual({ available: false, targets: [] })
+    await expect(handler(event)).resolves.toEqual({ available: false, targets: [], preferredTarget: 'auto' })
+  })
+
+  it('includes the effective preferred player for the signed-in user', async () => {
+    mockResolveWatchPreference.mockResolvedValue('jellyfin-web')
+    const result = await handler(event)
+    expect(mockResolveWatchPreference).toHaveBeenCalledWith('u1')
+    expect(result.preferredTarget).toBe('jellyfin-web')
   })
 })

@@ -40,9 +40,10 @@ describe('admin/defaults.get', () => {
       maxTorrentSizeGb: 20,
       privateTrackerLimit: 5,
       maxSessions: 0,
-      canSubmit: false
+      canSubmit: false,
+      watchDefaultPlayer: 'auto'
     })
-    expect(mockGetSetting).toHaveBeenCalledTimes(6)
+    expect(mockGetSetting).toHaveBeenCalledTimes(7)
   })
 
   it('returns stored values when settings exist', async () => {
@@ -53,7 +54,8 @@ describe('admin/defaults.get', () => {
         user_default_max_torrent_size_gb: '5',
         user_default_private_tracker_limit: '2',
         user_default_max_sessions: '7',
-        user_default_can_submit: 'true'
+        user_default_can_submit: 'true',
+        watch_default_player: 'moonfin'
       }
       return values[key]
     })
@@ -66,7 +68,8 @@ describe('admin/defaults.get', () => {
       maxTorrentSizeGb: 5,
       privateTrackerLimit: 2,
       maxSessions: 7,
-      canSubmit: true
+      canSubmit: true,
+      watchDefaultPlayer: 'moonfin'
     })
   })
 })

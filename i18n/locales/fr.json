@@ -434,6 +434,8 @@
     "defaultMaxSessionsDesc": "0 = pas de limite",
     "defaultCanSubmit": "Accès à la soumission",
     "defaultCanSubmitDesc": "Autoriser les utilisateurs à soumettre des torrents",
+    "defaultWatchPlayer": "Lecteur de visionnage par défaut",
+    "defaultWatchPlayerDesc": "Utilisé lorsqu'un utilisateur n'a pas choisi son propre lecteur",
     "jellyfinDisableWarning": "La désactivation interrompt immédiatement toutes les sessions de streaming actives dans Jellyfin.",
     "syncStatus": "Statut sync",
     "syncSynced": "Synchronisé",
@@ -566,6 +568,7 @@
     "watch": "Regarder",
     "openIn": "Ouvrir dans {app}",
     "openInBrowser": "Ouvert dans votre navigateur",
+    "popupBlocked": "Autorisez les fenêtres contextuelles pour ouvrir le lecteur dans un nouvel onglet",
     "choosePlayer": "Choisir un lecteur",
     "moonfin": "Moonfin",
     "swiftfin": "Swiftfin",
@@ -574,7 +577,12 @@
     "plex": "Plex",
     "plexWeb": "Plex (web)",
     "emby": "Emby",
-    "embyWeb": "Emby (web)"
+    "embyWeb": "Emby (web)",
+    "defaultAuto": "Auto (par défaut de l'appareil)",
+    "defaultPlayer": "Lecteur par défaut",
+    "defaultPlayerDesc": "Application préférée pour le bouton Regarder.",
+    "defaultSaved": "Lecteur par défaut enregistré",
+    "defaultError": "Échec de l'enregistrement du lecteur par défaut"
   },
   "requests": {
     "title": "Demandes",

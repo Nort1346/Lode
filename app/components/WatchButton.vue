@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { WatchLinksPayload, WatchPlatform, WatchTarget, WatchTargetId } from '#shared/watch'
+import type { WatchLinksPayload, WatchPlatform, WatchPreference, WatchTarget } from '#shared/watch'
 import { detectWatchPlatform, rankWatchTargets } from '#shared/watch'
 
 const props = defineProps<{
@@ -10,13 +10,17 @@ const props = defineProps<{
 const { t } = useI18n()
 const toast = useToast()
 const { launch } = useWatchLauncher()
+const { labelFor } = useWatchPreferences()
 
 const payload = ref<WatchLinksPayload | null>(null)
 const platform = ref<WatchPlatform>('other')
+const preferredTarget = ref<WatchPreference>('auto')
 const loading = ref(false)
 const launching = ref(false)
 
-const orderedTargets = computed(() => (payload.value ? rankWatchTargets(payload.value.targets, platform.value) : []))
+const orderedTargets = computed(() =>
+  payload.value ? rankWatchTargets(payload.value.targets, platform.value, preferredTarget.value) : []
+)
 
 async function loadLinks(): Promise<void> {
   loading.value = true
@@ -24,25 +28,12 @@ async function loadLinks(): Promise<void> {
     payload.value = await $fetch<WatchLinksPayload>('/api/watch/links', {
       query: { tmdbId: props.tmdbId }
     })
+    preferredTarget.value = payload.value.preferredTarget
   } catch {
-    payload.value = { available: false, targets: [] }
+    payload.value = { available: false, targets: [], preferredTarget: 'auto' }
   } finally {
     loading.value = false
   }
-}
-
-function labelFor(target: WatchTarget): string {
-  const labels: Record<WatchTargetId, string> = {
-    moonfin: t('watch.moonfin'),
-    swiftfin: t('watch.swiftfin'),
-    findroid: t('watch.findroid'),
-    'jellyfin-web': t('watch.jellyfinWeb'),
-    plex: t('watch.plex'),
-    'plex-web': t('watch.plexWeb'),
-    emby: t('watch.emby'),
-    'emby-web': t('watch.embyWeb')
-  }
-  return labels[target.id]
 }
 
 function iconFor(target: WatchTarget): string {
@@ -53,9 +44,11 @@ async function open(target?: WatchTarget): Promise<void> {
   if (launching.value || orderedTargets.value.length === 0) return
   launching.value = true
   try {
-    const opened = await launch(orderedTargets.value, platform.value, target)
-    if (!opened && !target && orderedTargets.value.some((item) => item.kind === 'web')) {
+    const result = await launch(orderedTargets.value, platform.value, target)
+    if (result === 'web') {
       toast.add({ title: t('watch.openInBrowser'), color: 'info' })
+    } else if (result === 'blocked') {
+      toast.add({ title: t('watch.popupBlocked'), color: 'warning' })
     }
   } finally {
     launching.value = false
@@ -64,7 +57,7 @@ async function open(target?: WatchTarget): Promise<void> {
 
 const dropdownItems = computed(() =>
   orderedTargets.value.map((target) => ({
-    label: t('watch.openIn', { app: labelFor(target) }),
+    label: t('watch.openIn', { app: labelFor(target.id) }),
     icon: iconFor(target),
     onSelect: () => {
       void open(target)

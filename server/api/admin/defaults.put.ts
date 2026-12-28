@@ -1,6 +1,7 @@
 import { putSetting } from '#server/utils/settings'
 import { SETTINGS } from '#server/types/settings'
 import type { DefaultsBody } from '#server/types/admin'
+import { isWatchPreference } from '#shared/watch'
 
 export default defineEventHandler(async (event) => {
   await requireAdmin(event)
@@ -24,6 +25,12 @@ export default defineEventHandler(async (event) => {
   }
   if (body.canSubmit !== undefined) {
     await putSetting(SETTINGS.USER_DEFAULT_CAN_SUBMIT, String(body.canSubmit))
+  }
+  if (body.watchDefaultPlayer !== undefined) {
+    if (!isWatchPreference(body.watchDefaultPlayer)) {
+      throw createError({ statusCode: 400, statusMessage: 'Invalid watch default player' })
+    }
+    await putSetting(SETTINGS.WATCH_DEFAULT_PLAYER, body.watchDefaultPlayer)
   }
 
   return { success: true }

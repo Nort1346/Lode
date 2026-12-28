@@ -434,6 +434,8 @@
     "defaultMaxSessionsDesc": "0 = sin límite",
     "defaultCanSubmit": "Acceso de envío",
     "defaultCanSubmitDesc": "Permitir a los usuarios enviar torrents",
+    "defaultWatchPlayer": "Reproductor de visualización predeterminado",
+    "defaultWatchPlayerDesc": "Se usa cuando un usuario no ha elegido su propio reproductor",
     "jellyfinDisableWarning": "La desactivación interrumpirá inmediatamente todas las sesiones de streaming activas en Jellyfin.",
     "syncStatus": "Estado sync",
     "syncSynced": "Sincronizado",
@@ -566,6 +568,7 @@
     "watch": "Ver",
     "openIn": "Abrir en {app}",
     "openInBrowser": "Abierto en tu navegador",
+    "popupBlocked": "Permite ventanas emergentes para abrir el reproductor en una pestaña nueva",
     "choosePlayer": "Elegir un reproductor",
     "moonfin": "Moonfin",
     "swiftfin": "Swiftfin",
@@ -574,7 +577,12 @@
     "plex": "Plex",
     "plexWeb": "Plex (web)",
     "emby": "Emby",
-    "embyWeb": "Emby (web)"
+    "embyWeb": "Emby (web)",
+    "defaultAuto": "Automático (predeterminado del dispositivo)",
+    "defaultPlayer": "Reproductor predeterminado",
+    "defaultPlayerDesc": "Aplicación preferida para el botón Ver.",
+    "defaultSaved": "Reproductor predeterminado guardado",
+    "defaultError": "No se pudo guardar el reproductor predeterminado"
   },
   "requests": {
     "title": "Solicitudes",

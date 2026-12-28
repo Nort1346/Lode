@@ -20,6 +20,7 @@ export const users = sqliteTable('users', {
   mustChangePassword: integer('must_change_password', { mode: 'boolean' }).notNull().default(false),
   maxSessions: integer('max_sessions').notNull().default(0),
   avatarUrl: text('avatar_url'),
+  watchPreferredTarget: text('watch_preferred_target'),
   expiresAt: text('expires_at'),
   syncStatus: text('sync_status', { enum: ['synced', 'pending', 'failed'] })
     .notNull()

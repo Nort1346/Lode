@@ -30,7 +30,9 @@ Titles already in the library show a **Watch** button on their movie/TV detail p
 
 Every media server contributes both native players and its own web client. The top native player for the detected platform is attempted first from a user-gesture link (Moonfin on every platform it supports, Swiftfin on iOS, Findroid on Android); if it does not open, the fallback is the **web client of the same server** (Jellyfin web for Jellyfin titles, Plex Web for Plex titles, Emby Web for Emby titles). Browsers cannot reliably detect installed apps, so a failed native attempt falls back to that web UI; the dropdown next to the button lets users pick a specific player. On Windows/macOS the OS may show a confirmation dialog before launching the native app. `NUXT_JELLYFIN_EXTERNAL_URL` must be reachable from the user's device, not just from Lode (e.g. not a Docker-internal hostname).
 
-The API is server-agnostic: `GET /api/watch/links` asks every active sync provider for a `WatchSource` and merges the results. Builders for all three servers live in `shared/watch.ts`; Plex and Emby links appear automatically once those providers are integrated.
+Users can set a **default player** in their profile (`/user`), and admins can set a global default in **Settings > Default user limits** (`WATCH_DEFAULT_PLAYER` setting). A user choice overrides the admin default; `auto` keeps the platform-based ranking. If the preferred app is unavailable on the device, the launcher falls back to the web client of the same server.
+
+The API is server-agnostic: `GET /api/watch/links` asks every active sync provider for a `WatchSource` and merges the results, returning the effective `preferredTarget` for the signed-in user. Builders for all three servers live in `shared/watch.ts`; Plex and Emby links appear automatically once those providers are integrated.
 
 ## Library Detection
 

@@ -3,6 +3,7 @@ import {
   buildWatchTargets,
   detectWatchPlatform,
   findWebFallback,
+  isWatchPreference,
   rankWatchTargets,
   resolveWatchUrl
 } from '#shared/watch'
@@ -120,6 +121,13 @@ describe('rankWatchTargets', () => {
     expect(targets.find((target) => target.id === 'emby-web')?.server).toBe('emby')
   })
 
+  it('puts the preferred player first, including web clients', () => {
+    expect(rankWatchTargets(targets, 'windows', 'jellyfin-web')[0]?.id).toBe('jellyfin-web')
+    expect(rankWatchTargets(targets, 'android', 'findroid')[0]?.id).toBe('findroid')
+    expect(rankWatchTargets(targets, 'windows', 'auto')[0]?.id).toBe('moonfin')
+    expect(rankWatchTargets(targets, 'windows', 'plex-web')[0]?.id).toBe('moonfin')
+  })
+
   it('falls back to the web client of the same media server', () => {
     const allTargets = buildWatchTargets({
       jellyfin: { itemId: 'abc', externalUrl: 'https://jf.example.com' },
@@ -129,5 +137,16 @@ describe('rankWatchTargets', () => {
     expect(findWebFallback(allTargets, 'plex')?.id).toBe('plex-web')
     expect(findWebFallback(allTargets, 'emby')?.id).toBe('emby-web')
     expect(findWebFallback(allTargets, 'jellyfin')?.id).toBe('jellyfin-web')
+  })
+})
+
+describe('isWatchPreference', () => {
+  it('accepts auto and known target ids only', () => {
+    expect(isWatchPreference('auto')).toBe(true)
+    expect(isWatchPreference('moonfin')).toBe(true)
+    expect(isWatchPreference('jellyfin-web')).toBe(true)
+    expect(isWatchPreference('unknown')).toBe(false)
+    expect(isWatchPreference(null)).toBe(false)
+    expect(isWatchPreference(undefined)).toBe(false)
   })
 })

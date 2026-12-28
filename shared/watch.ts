@@ -7,6 +7,24 @@ export type WatchServer = 'jellyfin' | 'plex' | 'emby'
 export type WatchTargetId =
   'moonfin' | 'swiftfin' | 'findroid' | 'jellyfin-web' | 'plex' | 'plex-web' | 'emby' | 'emby-web'
 
+export type WatchPreference = 'auto' | WatchTargetId
+
+export const WATCH_PREFERENCES: readonly WatchPreference[] = [
+  'auto',
+  'moonfin',
+  'swiftfin',
+  'findroid',
+  'jellyfin-web',
+  'plex',
+  'plex-web',
+  'emby',
+  'emby-web'
+]
+
+export function isWatchPreference(value: unknown): value is WatchPreference {
+  return typeof value === 'string' && (WATCH_PREFERENCES as readonly string[]).includes(value)
+}
+
 export interface WatchTarget {
   id: WatchTargetId
   server: WatchServer
@@ -38,6 +56,7 @@ export interface WatchSource {
 export interface WatchLinksPayload {
   available: boolean
   targets: WatchTarget[]
+  preferredTarget: WatchPreference
 }
 
 export const WATCH_NATIVE_PRIORITY: Record<WatchPlatform, WatchTargetId[]> = {
@@ -163,15 +182,25 @@ export function findWebFallback(targets: WatchTarget[], server: WatchServer): Wa
   return targets.find((target) => target.kind === 'web' && target.server === server)
 }
 
-export function rankWatchTargets(targets: WatchTarget[], platform: WatchPlatform): WatchTarget[] {
+export function rankWatchTargets(
+  targets: WatchTarget[],
+  platform: WatchPlatform,
+  preferred: WatchPreference = 'auto'
+): WatchTarget[] {
   const priority = WATCH_NATIVE_PRIORITY[platform]
   const rank = (id: WatchTargetId): number => {
     const index = priority.indexOf(id)
     return index === -1 ? priority.length : index
   }
 
-  return [...targets].sort((a, b) => {
+  const ranked = [...targets].sort((a, b) => {
     if (a.kind !== b.kind) return a.kind === 'native' ? -1 : 1
     return rank(a.id) - rank(b.id)
   })
+
+  if (preferred === 'auto') return ranked
+  const index = ranked.findIndex((target) => target.id === preferred)
+  const chosen = ranked[index]
+  if (chosen === undefined) return ranked
+  return [chosen, ...ranked.slice(0, index), ...ranked.slice(index + 1)]
 }
