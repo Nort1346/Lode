@@ -1,3 +1,5 @@
+import type { WatchPreference } from '#shared/watch'
+
 export interface UserProfile {
   id: string
   username: string
@@ -11,6 +13,7 @@ export interface UserProfile {
   privateTrackerLimit: number
   downloadsToday: number
   avatarUrl: string | null
+  watchPreferredTarget: WatchPreference | null
 }
 
 export interface AvatarStyleOption {

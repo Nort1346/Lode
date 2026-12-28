@@ -16,6 +16,7 @@ export interface User {
   mustChangePassword: boolean
   maxSessions: number
   avatarUrl: string | null
+  watchPreferredTarget: string | null
   expiresAt: string | null
   syncStatus: 'synced' | 'pending' | 'failed'
 }

@@ -55,7 +55,8 @@ describe('user/me.get', () => {
       maxTorrentSizeGb: 20,
       privateTrackerLimit: 5,
       downloadsToday: 0,
-      avatarUrl: null
+      avatarUrl: null,
+      watchPreferredTarget: 'jellyfin-web'
     })
 
     const result = await handler(mockEvent)
@@ -71,7 +72,8 @@ describe('user/me.get', () => {
       maxTorrentSizeGb: 20,
       privateTrackerLimit: 5,
       downloadsToday: 0,
-      avatarUrl: null
+      avatarUrl: null,
+      watchPreferredTarget: 'jellyfin-web'
     })
   })
 

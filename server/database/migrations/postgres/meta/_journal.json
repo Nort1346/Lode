@@ -64,6 +64,13 @@
       "when": 1795616462222,
       "tag": "0008_prep_delay_seconds",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798425600001,
+      "tag": "0009_watch_preferred_target",
+      "breakpoints": true
     }
   ]
 }

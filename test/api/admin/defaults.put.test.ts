@@ -45,20 +45,22 @@ describe('admin/defaults.put', () => {
         maxTorrentSizeGb: 50,
         privateTrackerLimit: 1,
         maxSessions: 8,
-        canSubmit: false
+        canSubmit: false,
+        watchDefaultPlayer: 'jellyfin-web'
       }))
     )
 
     const result = await handler(mockEvent)
 
     expect(result).toEqual({ success: true })
-    expect(mockPutSetting).toHaveBeenCalledTimes(6)
+    expect(mockPutSetting).toHaveBeenCalledTimes(7)
     expect(mockPutSetting).toHaveBeenCalledWith('user_default_daily_download_limit', '10')
     expect(mockPutSetting).toHaveBeenCalledWith('user_default_active_torrent_limit', '2')
     expect(mockPutSetting).toHaveBeenCalledWith('user_default_max_torrent_size_gb', '50')
     expect(mockPutSetting).toHaveBeenCalledWith('user_default_private_tracker_limit', '1')
     expect(mockPutSetting).toHaveBeenCalledWith('user_default_max_sessions', '8')
     expect(mockPutSetting).toHaveBeenCalledWith('user_default_can_submit', 'false')
+    expect(mockPutSetting).toHaveBeenCalledWith('watch_default_player', 'jellyfin-web')
   })
 
   it('only saves the fields that are provided', async () => {
@@ -84,6 +86,16 @@ describe('admin/defaults.put', () => {
 
     expect(mockPutSetting).toHaveBeenCalledWith('user_default_daily_download_limit', '0')
     expect(mockPutSetting).toHaveBeenCalledWith('user_default_max_sessions', '0')
+  })
+
+  it('rejects an invalid default watch player', async () => {
+    vi.stubGlobal(
+      'readBody',
+      vi.fn(async () => ({ watchDefaultPlayer: 'unknown-player' }))
+    )
+
+    await expect(handler(mockEvent)).rejects.toThrow('400: Invalid watch default player')
+    expect(mockPutSetting).not.toHaveBeenCalled()
   })
 
   it('does nothing when the body is empty', async () => {

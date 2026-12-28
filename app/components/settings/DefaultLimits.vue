@@ -1,6 +1,9 @@
 <script setup lang="ts">
+import type { WatchPreference } from '#shared/watch'
+
 const { t } = useI18n()
 const toast = useToast()
+const { options: playerOptions } = useWatchPreferences()
 
 const loading = ref(true)
 const saving = ref(false)
@@ -11,7 +14,8 @@ const defaults = reactive({
   maxTorrentSizeGb: 20,
   privateTrackerLimit: 5,
   maxSessions: 0,
-  canSubmit: false
+  canSubmit: false,
+  watchDefaultPlayer: 'auto' as WatchPreference
 })
 
 async function fetchDefaults() {
@@ -118,6 +122,11 @@ onMounted(() => {
             <USwitch v-model="defaults.canSubmit" />
           </div>
           <p class="text-xs text-zinc-400">{{ t('admin.defaultCanSubmitDesc') }}</p>
+        </div>
+        <div class="p-3 rounded-lg bg-zinc-50 dark:bg-white/5 border border-zinc-200 dark:border-white/10 space-y-1">
+          <span class="text-sm font-medium text-zinc-700 dark:text-zinc-300">{{ t('admin.defaultWatchPlayer') }}</span>
+          <USelect v-model="defaults.watchDefaultPlayer" :items="playerOptions" class="mt-1 w-full" />
+          <p class="text-xs text-zinc-400">{{ t('admin.defaultWatchPlayerDesc') }}</p>
         </div>
       </div>
 

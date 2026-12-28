@@ -1,12 +1,10 @@
 import type { ServiceStatus } from '#server/types/admin'
-import type { JellyfinItemDto } from '#server/types/jellyfin'
 import type { MediaServerItemDto } from '#server/types/media-library'
 import { createLogger } from '#server/utils/logger'
 import { normalizeUrl } from '#server/utils/url'
 
 const log = createLogger('Jellyfin')
 const JELLYFIN_AUTH_HEADER_PREFIX = 'MediaBrowser Token'
-const LIBRARY_CACHE_TTL = 5 * 60 * 1000
 const LIBRARY_ITEMS_CACHE_TTL = 60 * 1000
 const LIBRARY_PAGE_SIZE = 500
 // Stops a misbehaving server from keeping the paging loop alive forever.
@@ -17,9 +15,6 @@ const IMAGE_REQUEST_TIMEOUT_MS = 10_000
 export class JellyfinClient {
   private baseUrl: string
   private apiKey: string
-  private tmdbIdSet: Set<number> | null = null
-  private tmdbIdSetTs = 0
-  private tmdbIdPromise: Promise<Set<number>> | null = null
   private libraryItems: MediaServerItemDto[] | null = null
   private libraryItemsTs = 0
   private libraryItemsPromise: Promise<MediaServerItemDto[]> | null = null
@@ -175,71 +170,50 @@ export class JellyfinClient {
     return { data: Buffer.from(arrayBuffer), contentType }
   }
 
-  private async fetchAllTmdbIds(): Promise<Set<number>> {
-    const now = Date.now()
-    if (this.tmdbIdSet && now - this.tmdbIdSetTs < LIBRARY_CACHE_TTL) {
-      return this.tmdbIdSet
-    }
-    if (this.tmdbIdPromise) return this.tmdbIdPromise
-
-    this.tmdbIdPromise = this.doFetchAllTmdbIds()
-    try {
-      return await this.tmdbIdPromise
-    } finally {
-      this.tmdbIdPromise = null
-    }
-  }
-
-  private async doFetchAllTmdbIds(): Promise<Set<number>> {
+  // Shares the cached, paginated library listing with the Library page so
+  // browse badges and Watch links never need a second set of /Items requests.
+  private async fetchLibraryIndex(): Promise<{ tmdbIds: Set<number>; itemIds: Map<number, string> }> {
+    const items = await this.getLibraryItems()
     const tmdbIds = new Set<number>()
-    const includeItemTypes = ['Movie', 'Series']
-    const fields = ['ProviderIds']
-    const limit = 500
-
-    for (const itemType of includeItemTypes) {
-      let startIndex = 0
-      let hasMore = true
-
-      while (hasMore) {
-        const path = `/Items?includeItemTypes=${itemType}&fields=${fields.join(',')}&recursive=true&limit=${limit}&startIndex=${startIndex}&enableTotalRecordCount=false`
-        const res = await this.request(path)
-        const data = (await res.json()) as {
-          Items: JellyfinItemDto[]
+    const itemIds = new Map<number, string>()
+    for (const item of items) {
+      const tmdbStr = item.ProviderIds?.Tmdb
+      if (tmdbStr !== undefined && tmdbStr !== null && tmdbStr.length > 0) {
+        const id = Number(tmdbStr)
+        if (Number.isInteger(id) && id > 0) {
+          tmdbIds.add(id)
+          itemIds.set(id, item.Id)
         }
-
-        for (const item of data.Items) {
-          const tmdbStr = item.ProviderIds?.Tmdb
-          if (tmdbStr !== undefined && tmdbStr !== null && tmdbStr.length > 0) {
-            const id = Number(tmdbStr)
-            if (!Number.isNaN(id)) {
-              tmdbIds.add(id)
-            }
-          }
-        }
-
-        hasMore = data.Items.length === limit
-        startIndex += limit
       }
     }
-
-    this.tmdbIdSet = tmdbIds
-    this.tmdbIdSetTs = Date.now()
-    return tmdbIds
+    return { tmdbIds, itemIds }
   }
 
   async isItemInLibrary(tmdbId: number): Promise<boolean> {
     try {
-      const tmdbIds = await this.fetchAllTmdbIds()
-      return tmdbIds.has(tmdbId)
+      const index = await this.fetchLibraryIndex()
+      return index.tmdbIds.has(tmdbId)
     } catch {
       return false
     }
   }
 
+  async getItemIdByTmdbId(tmdbId: number): Promise<string | null> {
+    try {
+      const index = await this.fetchLibraryIndex()
+      return index.itemIds.get(tmdbId) ?? null
+    } catch {
+      return null
+    }
+  }
+
+  async getServerId(): Promise<string | null> {
+    const res = await this.request('/System/Info')
+    const data = (await res.json()) as { Id?: string }
+    return data.Id ?? null
+  }
+
   invalidateLibraryCache() {
-    this.tmdbIdSet = null
-    this.tmdbIdSetTs = 0
-    this.tmdbIdPromise = null
     this.libraryItems = null
     this.libraryItemsTs = 0
     this.libraryItemsPromise = null

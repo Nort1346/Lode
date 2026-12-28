@@ -27,6 +27,7 @@ export default defineEventHandler(async (event) => {
     maxTorrentSizeGb: user.maxTorrentSizeGb,
     privateTrackerLimit: user.privateTrackerLimit,
     downloadsToday: user.downloadsToday,
-    avatarUrl: user.avatarUrl
+    avatarUrl: user.avatarUrl,
+    watchPreferredTarget: user.watchPreferredTarget
   }
 })

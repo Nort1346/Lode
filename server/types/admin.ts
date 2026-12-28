@@ -1,3 +1,5 @@
+import type { WatchPreference } from '#shared/watch'
+
 export interface CreateUserBody {
   username: string
   password: string
@@ -49,6 +51,7 @@ export interface DefaultsBody {
   privateTrackerLimit?: number
   maxSessions?: number
   canSubmit?: boolean
+  watchDefaultPlayer?: WatchPreference
 }
 
 export interface ServiceStatus {

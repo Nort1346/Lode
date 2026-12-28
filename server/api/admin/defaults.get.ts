@@ -1,8 +1,11 @@
 import { getSetting } from '#server/utils/settings'
 import { SETTINGS } from '#server/types/settings'
+import { isWatchPreference } from '#shared/watch'
 
 export default defineEventHandler(async (event) => {
   await requireAdmin(event)
+
+  const watchDefaultPlayer = await getSetting(SETTINGS.WATCH_DEFAULT_PLAYER)
 
   return {
     dailyDownloadLimit: Number((await getSetting(SETTINGS.USER_DEFAULT_DAILY_DOWNLOAD_LIMIT)) ?? '5') || 5,
@@ -10,6 +13,7 @@ export default defineEventHandler(async (event) => {
     maxTorrentSizeGb: Number((await getSetting(SETTINGS.USER_DEFAULT_MAX_TORRENT_SIZE_GB)) ?? '20') || 20,
     privateTrackerLimit: Number((await getSetting(SETTINGS.USER_DEFAULT_PRIVATE_TRACKER_LIMIT)) ?? '5') || 5,
     maxSessions: Number((await getSetting(SETTINGS.USER_DEFAULT_MAX_SESSIONS)) ?? '0') || 0,
-    canSubmit: (await getSetting(SETTINGS.USER_DEFAULT_CAN_SUBMIT)) === 'true'
+    canSubmit: (await getSetting(SETTINGS.USER_DEFAULT_CAN_SUBMIT)) === 'true',
+    watchDefaultPlayer: isWatchPreference(watchDefaultPlayer) ? watchDefaultPlayer : 'auto'
   }
 })
