@@ -239,7 +239,7 @@ const savePathLabels = computed<Record<string, string>>(() => ({
   <div>
     <h1 class="sr-only">{{ t('dashboard.title') }}</h1>
 
-    <div v-reveal class="relative -mx-4 -mt-4 lg:-mx-6 lg:-mt-6">
+    <div v-reveal class="relative block -mx-4 -mt-4 w-[calc(100%+2rem)] max-w-none lg:-mx-6 lg:-mt-6 lg:w-[calc(100%+3rem)]">
       <HeroSection :trending-items="trendingItems" />
       <div
         class="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-center justify-end gap-2 p-4 lg:p-6"
@@ -269,7 +269,7 @@ const savePathLabels = computed<Record<string, string>>(() => ({
 
     <div
       v-reveal
-      class="mt-6 grid grid-cols-3 overflow-hidden rounded-2xl border border-zinc-200/80 bg-white shadow-xl shadow-black/5 dark:border-white/10 dark:bg-zinc-900"
+      class="mt-6 mb-8 grid grid-cols-3 overflow-hidden rounded-2xl border border-zinc-200/80 bg-white shadow-xl shadow-black/5 dark:border-white/10 dark:bg-zinc-900 sm:mb-10"
     >
       <button
         type="button"
