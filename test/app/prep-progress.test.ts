@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 import {
   computeImportPercent,
   computeWaitPercent,
-  hasImportPhase,
+  getActivePrepPhase,
   hasWaitPhase,
   isWaitBlockedByImport
 } from '~/utils/prep-progress'
@@ -129,12 +129,6 @@ describe('computeWaitPercent', () => {
 })
 
 describe('visible prep phases', () => {
-  it('hides the import phase when the import is skipped', () => {
-    expect(hasImportPhase(makeDownload({ organizeStatus: 'skipped' }))).toBe(false)
-    expect(hasImportPhase(makeDownload({ organizeStatus: 'pending' }))).toBe(true)
-    expect(hasImportPhase(makeDownload({ organizeStatus: 'done' }))).toBe(true)
-  })
-
   it('shows the wait phase only when the countdown has a positive delay', () => {
     expect(hasWaitPhase(true, 30)).toBe(true)
     expect(hasWaitPhase(false, 30)).toBe(false)
@@ -150,5 +144,42 @@ describe('visible prep phases', () => {
         makeDownload({ organizeStatus: 'pending', prepStartedAt: new Date(COMPLETED_AT).toISOString() })
       )
     ).toBe(false)
+  })
+})
+
+describe('getActivePrepPhase', () => {
+  it('shows the import while it is pending, even when a wait is configured', () => {
+    const download = makeDownload({
+      organizeStatus: 'pending',
+      organizeProgress: makeProgress(40)
+    })
+    expect(getActivePrepPhase(download, true, 30, COMPLETED_AT)).toEqual({ kind: 'import', percent: 40 })
+  })
+
+  it('shows the wait once the import has settled', () => {
+    const download = makeDownload({
+      organizeStatus: 'done',
+      prepStartedAt: new Date(COMPLETED_AT + 90_000).toISOString()
+    })
+    expect(getActivePrepPhase(download, true, 100, COMPLETED_AT + 100_000)).toEqual({
+      kind: 'wait',
+      percent: 10
+    })
+  })
+
+  it('shows the wait for a skipped import with a positive delay', () => {
+    expect(getActivePrepPhase(makeDownload(), true, 100, COMPLETED_AT + 50_000)).toEqual({
+      kind: 'wait',
+      percent: 50
+    })
+  })
+
+  it('shows nothing when the import settled and the countdown is off', () => {
+    expect(getActivePrepPhase(makeDownload({ organizeStatus: 'done' }), false, 30)).toBeNull()
+    expect(getActivePrepPhase(makeDownload(), true, 0)).toBeNull()
+  })
+
+  it('shows nothing for a failed import without a countdown', () => {
+    expect(getActivePrepPhase(makeDownload({ organizeStatus: 'failed' }), false, 30)).toBeNull()
   })
 })

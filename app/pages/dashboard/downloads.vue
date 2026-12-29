@@ -424,9 +424,7 @@ const savePathLabels = computed<Record<string, string>>(() => ({
                 <span :title="dl.organizeError">{{ t('download.organizeFailed') }}: {{ dl.organizeError }}</span>
               </div>
               <template v-else>
-                <!-- Download, import and wait are separate sequential bars: the
-                     wait bar only starts once the import has settled. -->
-                <PrepPhases
+                <PrepProgress
                   :download="dl"
                   :delay-seconds="prepDelaySeconds"
                   :countdown-enabled="prepCountdownEnabled"
