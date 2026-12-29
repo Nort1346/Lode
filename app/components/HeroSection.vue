@@ -271,7 +271,7 @@ onUnmounted(() => {
 <template>
   <div
     v-if="heroVisible"
-    class="relative w-full max-w-none h-[80svh] min-h-[520px] max-h-[900px] overflow-hidden"
+    class="relative w-full max-w-none h-[54svh] min-h-[380px] overflow-hidden sm:h-[64svh] sm:min-h-[440px] lg:h-[80svh] lg:min-h-[520px] lg:max-h-[900px]"
     :class="navigable ? 'cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500' : ''"
     :role="navigable ? 'button' : undefined"
     :tabindex="navigable ? 0 : undefined"
