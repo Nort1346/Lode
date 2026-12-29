@@ -215,21 +215,23 @@ watch(
             :ui="{
               base: 'w-full rounded-xl px-2 py-2.5 text-sm font-medium text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-white/5',
               leading: 'ps-2',
-              value: 'ps-8',
-              placeholder: 'ps-8',
+              leadingIcon: 'size-5 text-zinc-600 dark:text-zinc-400',
+              value: 'ps-10 text-sm font-medium leading-5 text-zinc-600 dark:text-zinc-400',
+              placeholder: 'ps-10 text-sm font-medium leading-5 text-zinc-600 dark:text-zinc-400',
+              item: 'text-sm font-medium',
               trailing: 'pe-2',
               content: 'rounded-xl border border-zinc-200 bg-white shadow-lg dark:border-white/10 dark:bg-zinc-900'
             }"
             @update:model-value="setLocale($event as 'pl' | 'en' | 'de' | 'fr' | 'es' | 'pt-BR')"
           />
-          <UButton
-            variant="ghost"
-            color="neutral"
-            icon="i-lucide-log-out"
-            :label="t('auth.signOut')"
-            class="w-full justify-start"
+          <button
+            type="button"
+            class="flex w-full items-center gap-3 rounded-xl px-2 py-2.5 text-sm font-medium text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-white/5 dark:hover:text-white"
             @click="handleLogout"
-          />
+          >
+            <UIcon name="i-lucide-log-out" class="size-5 shrink-0" />
+            {{ t('auth.signOut') }}
+          </button>
         </div>
       </div>
     </div>
@@ -302,21 +304,23 @@ watch(
           :ui="{
             base: 'w-full rounded-xl px-2 py-2.5 text-sm font-medium text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-white/5',
             leading: 'ps-2',
-            value: 'ps-8',
-            placeholder: 'ps-8',
+            leadingIcon: 'size-5 text-zinc-600 dark:text-zinc-400',
+            value: 'ps-10 text-sm font-medium leading-5 text-zinc-600 dark:text-zinc-400',
+            placeholder: 'ps-10 text-sm font-medium leading-5 text-zinc-600 dark:text-zinc-400',
+            item: 'text-sm font-medium',
             trailing: 'pe-2',
             content: 'rounded-xl border border-zinc-200 bg-white shadow-lg dark:border-white/10 dark:bg-zinc-900'
           }"
           @update:model-value="setLocale($event as 'pl' | 'en' | 'de' | 'fr' | 'es' | 'pt-BR')"
         />
-        <UButton
-          variant="ghost"
-          color="neutral"
-          icon="i-lucide-log-out"
-          :label="t('auth.signOut')"
-          class="w-full justify-start"
+        <button
+          type="button"
+          class="flex w-full items-center gap-3 rounded-xl px-2 py-2.5 text-sm font-medium text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-white/5 dark:hover:text-white"
           @click="handleLogout"
-        />
+        >
+          <UIcon name="i-lucide-log-out" class="size-5 shrink-0" />
+          {{ t('auth.signOut') }}
+        </button>
       </div>
     </aside>
 
