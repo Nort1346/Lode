@@ -16,6 +16,7 @@ The download management system tracks torrent progress from qBittorrent, provide
 - Quality badges (dead/poor/slow/ok)
 - Progress bars with ETA and speed
 - Delete control (removes from qBittorrent and marks the record `removed`; pause/resume is managed in qBittorrent itself)
+- Rows added from Browse are clickable (poster, title, or anywhere on the row, including via keyboard) and navigate to the movie/TV detail page (`/browse/movie/:id` or `/browse/tv/:id`) using the `tmdbId`/`mediaType` recorded on the row. Manual adds and non-media categories have no TMDB identity and stay non-navigable; the delete control stops propagation so it never triggers navigation.
 
 ## Download Statuses
 

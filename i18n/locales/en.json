@@ -285,6 +285,7 @@
     "error": "Download error",
     "errorDesc": "Failed to add download.",
     "delete": "Delete",
+    "viewDetails": "View details for {title}",
     "confirmDelete": "Are you sure you want to delete this download? You will lose all download progress.",
     "confirmTitle": "Confirm deletion",
     "adding": "Adding torrent...",

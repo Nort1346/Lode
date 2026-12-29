@@ -285,6 +285,7 @@
     "error": "Erreur de téléchargement",
     "errorDesc": "Impossible d'ajouter le téléchargement.",
     "delete": "Supprimer",
+    "viewDetails": "Voir les détails de {title}",
     "confirmDelete": "Êtes-vous sûr de vouloir supprimer ce téléchargement ? Vous perdrez toute la progression.",
     "confirmTitle": "Confirmer la suppression",
     "adding": "Ajout du torrent...",
