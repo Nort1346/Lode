@@ -69,18 +69,24 @@ The ETA is calculated once on the server and shared by every user, so opening th
   (`collecting`, `waiting-seeders`, `calculating`, `ready`). Only `ready` carries a number.
 - The client (`useEtaTracker`) just formats `etaState` / `etaSeconds`; it no longer samples speed itself.
 
-## Preparation Phase (sequential bars)
+## Preparation Phase (single active-phase bar)
 
-When a download completes, the row switches from the download bar to separate phase bars for the
-phases that apply:
+When a download completes, the row switches from the download bar to a single bar for the
+preparation phase that is running right now (`PrepProgress`, via `getActivePrepPhase`). Phases
+run sequentially and only one is active at a time, so finished phases get no bar: the status
+badge and the detail line below the bar already say they are done. Three stacked bars
+(Download 100%, Import, Waiting) made finished work look like a second, competing progress
+scale, which is especially noisy on phones.
 
-- **Download**: stays at 100% once qBittorrent reports the torrent complete.
 - **Import to library**: follows the real byte progress of the library import reported by the
-  server. It is hidden when the import is skipped (organization off or a non-media category); a
-  `pending` row without a live entry (right after a restart, before the retry sweep) stays at 0%.
+  server. A `pending` row without a live entry (right after a restart, before the retry sweep)
+  stays at 0%.
 - **Waiting**: a fixed delay (admin setting `prep_delay_seconds`, default 30 s, range 0-1200 s
   with a 30 s step) that starts when the import settles, giving Jellyfin time to detect and load
-  the new files. It is hidden when the countdown is disabled or the delay is 0.
+  the new files. It is hidden when the countdown is disabled or the delay is 0, and never shown
+  while an import is still running.
+- When no phase is active (import settled, countdown off or elapsed), no bar is rendered at
+  all; the detail line shows "Ready".
 
 The start of the wait is stored as `prep_started_at` on the download row. With media organization
 enabled it is written when the import settles (`done`/`skipped`/`failed`), so a slow copy does not

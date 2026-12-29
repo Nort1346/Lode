@@ -421,10 +421,9 @@ const savePathLabels = computed<Record<string, string>>(() => ({
             </div>
 
             <!-- A completed row stays here until the import and the fixed wait
-                 have settled. Each phase gets its own bar so the wait never
-                 appears to run before the files reached the library. -->
+                 have settled. -->
             <div v-if="dl.status === 'completed'" class="space-y-2">
-              <PrepPhases :download="dl" :delay-seconds="prepDelaySeconds" :countdown-enabled="prepCountdownEnabled" />
+              <PrepProgress :download="dl" :delay-seconds="prepDelaySeconds" :countdown-enabled="prepCountdownEnabled" />
               <div class="flex items-center justify-between text-xs text-zinc-400 dark:text-zinc-500">
                 <span>{{ prepDetail(dl) }}</span>
                 <span v-if="dl.organizeProgress"

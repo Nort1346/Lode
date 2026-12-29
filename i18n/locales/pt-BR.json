@@ -338,7 +338,6 @@
     "prepRemainingMin": "~{m}min restantes",
     "prepTitle": "Preparação",
     "prepCopying": "Importando para a biblioteca",
-    "prepPhaseDownload": "Download",
     "prepPhaseOrganize": "Importação para a biblioteca",
     "prepPhaseWait": "Aguardando"
   },
