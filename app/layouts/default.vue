@@ -213,7 +213,7 @@ watch(
             leading-icon="i-lucide-globe"
             class="w-full"
             :ui="{
-              base: 'w-full rounded-xl px-2 py-2.5 text-sm font-medium text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-white/5',
+              base: 'w-full rounded-xl px-0 py-2.5 text-sm font-medium text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-white/5',
               leading: 'ps-2',
               leadingIcon: 'size-5 text-zinc-600 dark:text-zinc-400',
               value: 'ps-10 text-sm font-medium leading-5 text-zinc-600 dark:text-zinc-400',
@@ -302,7 +302,7 @@ watch(
           leading-icon="i-lucide-globe"
           class="w-full"
           :ui="{
-            base: 'w-full rounded-xl px-2 py-2.5 text-sm font-medium text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-white/5',
+            base: 'w-full rounded-xl px-0 py-2.5 text-sm font-medium text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-white/5',
             leading: 'ps-2',
             leadingIcon: 'size-5 text-zinc-600 dark:text-zinc-400',
             value: 'ps-10 text-sm font-medium leading-5 text-zinc-600 dark:text-zinc-400',
