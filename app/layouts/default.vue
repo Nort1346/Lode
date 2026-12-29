@@ -127,8 +127,8 @@ watch(
         <UIcon name="i-lucide-menu" class="size-5" />
       </button>
 
-      <NuxtLink to="/home" class="flex items-center gap-2 text-2xl font-black text-gradient">
-        <img src="/logo.svg" alt="" class="size-8" />
+      <NuxtLink to="/home" class="flex items-center gap-2 text-3xl font-black text-gradient">
+        <img src="/logo.svg" alt="" class="size-9" />
         Lode
       </NuxtLink>
 
@@ -151,8 +151,8 @@ watch(
     <!-- Mobile sidebar -->
     <div class="mobile-sidebar sidebar lg:hidden" :class="{ open: mobileOpen }">
       <div class="flex h-full flex-col p-4">
-        <div class="mb-6 flex items-center justify-between">
-          <NuxtLink to="/home" class="flex items-center gap-2.5 text-3xl font-black text-gradient">
+        <div class="mb-4 flex items-center justify-between">
+          <NuxtLink to="/home" class="flex items-center gap-2.5 text-4xl font-black text-gradient">
             <img src="/logo.svg" alt="" class="size-10" />
             Lode
           </NuxtLink>
@@ -215,6 +215,8 @@ watch(
             :ui="{
               base: 'w-full rounded-xl px-2 py-2.5 text-sm font-medium text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-white/5',
               leading: 'ps-2',
+              value: 'ps-8',
+              placeholder: 'ps-8',
               trailing: 'pe-2',
               content: 'rounded-xl border border-zinc-200 bg-white shadow-lg dark:border-white/10 dark:bg-zinc-900'
             }"
@@ -234,7 +236,7 @@ watch(
 
     <!-- Desktop sidebar -->
     <aside class="sidebar fixed z-20 hidden h-full w-64 flex-col overflow-y-auto p-5 lg:flex">
-      <NuxtLink to="/home" class="mb-8 flex items-center gap-2.5 px-1 text-3xl font-black text-gradient">
+      <NuxtLink to="/home" class="mb-5 flex items-center gap-2.5 px-1 text-4xl font-black text-gradient">
         <img src="/logo.svg" alt="" class="size-10" />
         Lode
       </NuxtLink>
@@ -300,6 +302,8 @@ watch(
           :ui="{
             base: 'w-full rounded-xl px-2 py-2.5 text-sm font-medium text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-white/5',
             leading: 'ps-2',
+            value: 'ps-8',
+            placeholder: 'ps-8',
             trailing: 'pe-2',
             content: 'rounded-xl border border-zinc-200 bg-white shadow-lg dark:border-white/10 dark:bg-zinc-900'
           }"

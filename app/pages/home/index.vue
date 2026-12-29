@@ -269,7 +269,7 @@ const savePathLabels = computed<Record<string, string>>(() => ({
 
     <div
       v-reveal
-      class="relative z-10 -mt-12 grid grid-cols-3 overflow-hidden rounded-2xl border border-zinc-200/80 bg-white/85 shadow-xl shadow-black/5 backdrop-blur-xl sm:-mt-14 dark:border-white/10 dark:bg-zinc-900/80"
+      class="mt-6 grid grid-cols-3 overflow-hidden rounded-2xl border border-zinc-200/80 bg-white shadow-xl shadow-black/5 dark:border-white/10 dark:bg-zinc-900"
     >
       <button
         type="button"
