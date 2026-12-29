@@ -28,6 +28,9 @@ export interface Download {
   completedAt: string | null
   notifiedAt: string | null
   prepStartedAt?: string | null
+  // TMDB identity from Browse; null for manual adds and non-media categories.
+  tmdbId: number | null
+  mediaType: 'movie' | 'tv' | null
   posterUrl: string | null
   indexerName: string | null
   resolution: string | null

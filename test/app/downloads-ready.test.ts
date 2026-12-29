@@ -25,6 +25,8 @@ function makeDownload(overrides: Partial<Download> = {}): Download {
     createdAt: '2026-01-01T00:00:00.000Z',
     completedAt: '2026-01-01T00:00:10.000Z',
     notifiedAt: null,
+    tmdbId: null,
+    mediaType: null,
     posterUrl: null,
     indexerName: null,
     resolution: null,

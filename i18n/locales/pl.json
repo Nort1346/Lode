@@ -285,6 +285,7 @@
     "error": "Błąd pobierania",
     "errorDesc": "Nie udało się dodać pobrania.",
     "delete": "Usuń",
+    "viewDetails": "Zobacz szczegóły: {title}",
     "confirmDelete": "Czy na pewno chcesz usunąć to pobranie? Stracisz cały postęp pobierania.",
     "confirmTitle": "Potwierdź usunięcie",
     "adding": "Dodawanie torrenta...",

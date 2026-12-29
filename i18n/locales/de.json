@@ -285,6 +285,7 @@
     "error": "Download-Fehler",
     "errorDesc": "Download konnte nicht hinzugefügt werden.",
     "delete": "Löschen",
+    "viewDetails": "Details zu {title} ansehen",
     "confirmDelete": "Möchten Sie diesen Download wirklich löschen? Den gesamten Fortschritt verlieren.",
     "confirmTitle": "Löschung bestätigen",
     "adding": "Torrent wird hinzugefügt...",

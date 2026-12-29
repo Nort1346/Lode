@@ -8,6 +8,7 @@ import {
   useQualityConfig
 } from '~/composables/useTorrentUtils'
 import { useEtaTracker } from '~/composables/useEtaTracker'
+import { getDownloadBrowsePath } from '~/utils/download-route'
 
 definePageMeta({
   middleware: 'auth',
@@ -115,6 +116,12 @@ async function cancelTorrent(dl: Download) {
 
 function getDisplayName(dl: Download): string {
   return dl.label || dl.torrentName || dl.magnetLink.substring(0, 80) + '...'
+}
+
+// Whole-row navigation: on phones there is no hover or separate details link.
+function openDownload(dl: Download) {
+  const path = getDownloadBrowsePath(dl)
+  if (path !== null) void navigateTo(path)
 }
 
 const { qualityConfig } = useQualityConfig()
@@ -230,8 +237,23 @@ const savePathLabels = computed<Record<string, string>>(() => ({
         v-for="dl in downloads"
         :key="dl.id"
         v-reveal
-        class="flex gap-3 p-3 rounded-xl border transition-all bg-zinc-50 dark:bg-white/2 sm:gap-4 sm:p-5"
-        :class="cardBorderClass(dl)"
+        class="group flex gap-3 p-3 rounded-xl border transition-all bg-zinc-50 dark:bg-white/2 sm:gap-4 sm:p-5"
+        :class="[
+          cardBorderClass(dl),
+          getDownloadBrowsePath(dl) !== null
+            ? 'cursor-pointer hover:border-zinc-300 dark:hover:border-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-zinc-900'
+            : ''
+        ]"
+        :role="getDownloadBrowsePath(dl) !== null ? 'link' : undefined"
+        :tabindex="getDownloadBrowsePath(dl) !== null ? 0 : undefined"
+        :aria-label="
+          getDownloadBrowsePath(dl) !== null
+            ? t('download.viewDetails', { title: getDisplayName(dl) })
+            : undefined
+        "
+        @click="openDownload(dl)"
+        @keydown.enter.prevent="openDownload(dl)"
+        @keydown.space.prevent="openDownload(dl)"
       >
         <div
           class="shrink-0 w-12 h-18 rounded-lg overflow-hidden bg-zinc-200 dark:bg-white/5 shadow-sm dark:shadow-black/20 sm:w-20 sm:h-30"
@@ -253,8 +275,16 @@ const savePathLabels = computed<Record<string, string>>(() => ({
         <div class="flex-1 min-w-0">
           <div class="flex items-start justify-between mb-3">
             <div class="flex-1 min-w-0">
-              <p class="font-medium text-zinc-900 dark:text-white truncate">
-                {{ getDisplayName(dl) }}
+              <p
+                class="flex min-w-0 items-center gap-1 font-medium text-zinc-900 dark:text-white"
+                :class="getDownloadBrowsePath(dl) !== null ? 'group-hover:underline group-focus-visible:underline' : ''"
+              >
+                <span class="truncate">{{ getDisplayName(dl) }}</span>
+                <UIcon
+                  v-if="getDownloadBrowsePath(dl) !== null"
+                  name="i-lucide-chevron-right"
+                  class="size-4 shrink-0 text-zinc-400 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-zinc-600 dark:text-zinc-500 dark:group-hover:text-zinc-300"
+                />
               </p>
               <p
                 v-if="dl.torrentName && dl.torrentName !== dl.label"
@@ -323,7 +353,8 @@ const savePathLabels = computed<Record<string, string>>(() => ({
               :label="getTorrentQuality(dl) !== 'ok' ? t('common.deleteBad') : t('common.delete')"
               :loading="cancelling === dl.id"
               class="hidden sm:inline-flex"
-              @click="cancelTorrent(dl)"
+              @click.stop="cancelTorrent(dl)"
+              @keydown.stop
             />
             <UButton
               v-if="
@@ -338,7 +369,8 @@ const savePathLabels = computed<Record<string, string>>(() => ({
               size="xs"
               :loading="cancelling === dl.id"
               class="sm:hidden"
-              @click="cancelTorrent(dl)"
+              @click.stop="cancelTorrent(dl)"
+              @keydown.stop
             />
           </div>
 

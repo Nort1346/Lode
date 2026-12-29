@@ -32,6 +32,8 @@ function makeDownload(overrides: Partial<Download> = {}): Download {
     completedAt: new Date(COMPLETED_AT).toISOString(),
     notifiedAt: null,
     prepStartedAt: null,
+    tmdbId: null,
+    mediaType: null,
     posterUrl: null,
     indexerName: null,
     resolution: null,

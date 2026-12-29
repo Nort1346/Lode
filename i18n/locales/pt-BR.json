@@ -285,6 +285,7 @@
     "error": "Erro no download",
     "errorDesc": "Falha ao adicionar o download.",
     "delete": "Excluir",
+    "viewDetails": "Ver detalhes de {title}",
     "confirmDelete": "Tem certeza de que deseja excluir este download? Todo o progresso será perdido.",
     "confirmTitle": "Confirmar exclusão",
     "adding": "Adicionando torrent...",
