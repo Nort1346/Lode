@@ -298,8 +298,10 @@ onUnmounted(() => {
       :alt="heroNext.title"
       class="absolute inset-0 w-full h-full object-cover hero-zoom-next"
     />
-    <div class="absolute inset-0 bg-linear-to-t from-black/55 via-black/10 to-transparent dark:from-black/85 dark:via-black/20" />
+    <div class="absolute inset-0 bg-linear-to-t from-black/65 via-black/15 to-transparent dark:from-black/85 dark:via-black/20" />
     <div class="absolute inset-0 bg-linear-to-r from-black/35 to-transparent dark:from-black/50" />
+    <!-- Bottom edge melts into the page background instead of ending hard. -->
+    <div class="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-linear-to-t from-[#fafaf9] via-[#fafaf9]/50 to-transparent dark:from-[#0f172a] dark:via-[#0f172a]/50" />
 
     <div
       class="absolute inset-0 flex items-end p-6 sm:p-8 md:p-10 hero-text"
