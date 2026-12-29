@@ -266,7 +266,7 @@ onUnmounted(() => {
 <template>
   <div
     v-if="heroVisible"
-    class="relative w-full max-w-none min-h-[440px] aspect-[4/3] overflow-hidden sm:min-h-[480px] sm:aspect-[16/9] lg:aspect-[21/9] lg:max-h-[640px]"
+    class="relative w-full max-w-none min-h-[520px] aspect-[4/3] overflow-hidden sm:min-h-[560px] sm:aspect-[16/9] lg:min-h-[600px] lg:aspect-[21/9] lg:max-h-[720px]"
     :class="navigable ? 'cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500' : ''"
     :role="navigable ? 'button' : undefined"
     :tabindex="navigable ? 0 : undefined"
@@ -293,8 +293,8 @@ onUnmounted(() => {
       :alt="heroNext.title"
       class="absolute inset-0 w-full h-full object-cover hero-zoom-next"
     />
-    <div class="absolute inset-0 bg-linear-to-t from-black/90 via-black/40 to-transparent" />
-    <div class="absolute inset-0 bg-linear-to-r from-black/60 to-transparent" />
+    <div class="absolute inset-0 bg-linear-to-t from-black/85 via-black/20 to-transparent" />
+    <div class="absolute inset-0 bg-linear-to-r from-black/50 to-transparent" />
 
     <div
       class="absolute inset-0 flex items-end p-6 sm:p-8 md:p-10 hero-text"
@@ -360,8 +360,8 @@ onUnmounted(() => {
         @click="selectHero(index)"
       >
         <span
-          class="size-2.5 shrink-0 rounded-full transition-colors duration-300"
-          :class="index === heroIndex ? 'bg-amber-400' : 'bg-white/40 hover:bg-white/70'"
+          class="h-2.5 shrink-0 rounded-full transition-all duration-500 ease-out"
+          :class="index === heroIndex ? 'w-7 bg-amber-400' : 'w-2.5 bg-white/40 hover:bg-white/70'"
         />
       </button>
     </div>
