@@ -28,8 +28,7 @@ export interface Download {
   completedAt: string | null
   notifiedAt: string | null
   prepStartedAt?: string | null
-  // TMDB identity recorded when the download was added from Browse. Both are
-  // null for manual adds and non-media categories, which have no detail page.
+  // TMDB identity from Browse; null for manual adds and non-media categories.
   tmdbId: number | null
   mediaType: 'movie' | 'tv' | null
   posterUrl: string | null

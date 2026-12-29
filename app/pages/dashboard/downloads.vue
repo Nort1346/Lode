@@ -118,10 +118,7 @@ function getDisplayName(dl: Download): string {
   return dl.label || dl.torrentName || dl.magnetLink.substring(0, 80) + '...'
 }
 
-// Rows added from Browse carry a TMDB identity; tapping anywhere on the row
-// (poster, title, progress area) jumps to the movie/TV page, which matters
-// most on phones where there is no hover and no separate details link.
-// Rows without one stay inert, and the delete buttons stop propagation.
+// Whole-row navigation: on phones there is no hover or separate details link.
 function openDownload(dl: Download) {
   const path = getDownloadBrowsePath(dl)
   if (path !== null) void navigateTo(path)
@@ -357,6 +354,7 @@ const savePathLabels = computed<Record<string, string>>(() => ({
               :loading="cancelling === dl.id"
               class="hidden sm:inline-flex"
               @click.stop="cancelTorrent(dl)"
+              @keydown.stop
             />
             <UButton
               v-if="
@@ -372,6 +370,7 @@ const savePathLabels = computed<Record<string, string>>(() => ({
               :loading="cancelling === dl.id"
               class="sm:hidden"
               @click.stop="cancelTorrent(dl)"
+              @keydown.stop
             />
           </div>
 
