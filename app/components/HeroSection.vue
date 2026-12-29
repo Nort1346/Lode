@@ -298,14 +298,14 @@ onUnmounted(() => {
       :alt="heroNext.title"
       class="absolute inset-0 w-full h-full object-cover hero-zoom-next"
     />
-    <div class="absolute inset-0 bg-linear-to-t from-black/85 via-black/20 to-transparent" />
-    <div class="absolute inset-0 bg-linear-to-r from-black/50 to-transparent" />
+    <div class="absolute inset-0 bg-linear-to-t from-black/55 via-black/10 to-transparent dark:from-black/85 dark:via-black/20" />
+    <div class="absolute inset-0 bg-linear-to-r from-black/35 to-transparent dark:from-black/50" />
 
     <div
       class="absolute inset-0 flex items-end p-6 sm:p-8 md:p-10 hero-text"
       :class="textVisible ? 'hero-text-visible' : 'hero-text-hidden'"
     >
-      <div class="max-w-xl">
+      <div class="max-w-xl drop-shadow-[0_2px_12px_rgba(0,0,0,0.45)]">
         <img
           v-if="displayLogo"
           :src="displayLogo"
