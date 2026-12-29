@@ -31,7 +31,9 @@ const mockClient = {
   setUserImage: vi.fn(),
   deleteUserImage: vi.fn(),
   getLibraries: vi.fn(),
-  isItemInLibrary: vi.fn()
+  isItemInLibrary: vi.fn(),
+  getWatchItemByTmdbId: vi.fn(),
+  getServerId: vi.fn()
 }
 
 function settings(over: Partial<SyncUserSettings> = {}): SyncUserSettings {
@@ -160,5 +162,58 @@ describe('JellyfinSyncProvider', () => {
     await provider.setAvatar('jf-1', Buffer.from([1, 2, 3]))
 
     expect(mockClient.setUserImage).toHaveBeenCalledWith('jf-1', Buffer.from([1, 2, 3]), 'image/jpeg')
+  })
+
+  it('getWatchSource resolves the item, media type, user and external url', async () => {
+    vi.stubGlobal(
+      'useRuntimeConfig',
+      vi.fn(() => ({ jellyfinUrl: 'http://jellyfin:8096', jellyfinExternalUrl: 'https://jellyfin.example.com' }))
+    )
+    mockUseJellyfin.mockReturnValue(mockClient)
+    mockClient.getWatchItemByTmdbId.mockResolvedValue({ itemId: 'item-1', mediaType: 'tv' })
+    mockClient.getServerId.mockResolvedValue('server-1')
+    mockClient.getUserByName.mockResolvedValue({ Id: 'user-1' })
+
+    await expect(provider.getWatchSource?.(123, 'bob')).resolves.toEqual({
+      jellyfin: {
+        itemId: 'item-1',
+        mediaType: 'tv',
+        serverId: 'server-1',
+        userId: 'user-1',
+        externalUrl: 'https://jellyfin.example.com'
+      }
+    })
+    vi.unstubAllGlobals()
+  })
+
+  it('getWatchSource skips server and user lookups when the item is not in the library', async () => {
+    mockUseJellyfin.mockReturnValue(mockClient)
+    mockClient.getWatchItemByTmdbId.mockResolvedValue(null)
+
+    await expect(provider.getWatchSource?.(123, 'bob')).resolves.toBeNull()
+    expect(mockClient.getServerId).not.toHaveBeenCalled()
+    expect(mockClient.getUserByName).not.toHaveBeenCalled()
+  })
+
+  it('getWatchSource tolerates failed server and user lookups', async () => {
+    vi.stubGlobal(
+      'useRuntimeConfig',
+      vi.fn(() => ({ jellyfinUrl: 'http://jellyfin:8096', jellyfinExternalUrl: '' }))
+    )
+    mockUseJellyfin.mockReturnValue(mockClient)
+    mockClient.getWatchItemByTmdbId.mockResolvedValue({ itemId: 'item-1', mediaType: 'movie' })
+    mockClient.getServerId.mockRejectedValue(new Error('down'))
+    mockClient.getUserByName.mockRejectedValue(new Error('down'))
+
+    await expect(provider.getWatchSource?.(123, 'bob')).resolves.toEqual({
+      jellyfin: {
+        itemId: 'item-1',
+        mediaType: 'movie',
+        serverId: undefined,
+        userId: undefined,
+        externalUrl: 'http://jellyfin:8096'
+      }
+    })
+    vi.unstubAllGlobals()
   })
 })

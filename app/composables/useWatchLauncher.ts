@@ -5,9 +5,26 @@ import { findWebFallback, rankWatchTargets, resolveWatchUrl } from '#shared/watc
 const NATIVE_OPEN_TIMEOUT_MS = 1200
 
 export function useWatchLauncher() {
+  function isStandalonePwa(): boolean {
+    if ('standalone' in navigator && navigator.standalone === true) return true
+    return typeof window.matchMedia === 'function' && window.matchMedia('(display-mode: standalone)').matches
+  }
+
   function openInBrowser(url: string): boolean {
     // Web clients always open in a new tab so Lode stays open. `noopener` would make
     // window.open() return null on success, so sever the opener explicitly instead.
+    // Standalone PWAs on iOS need a real anchor click to hand off to Safari.
+    if (isStandalonePwa()) {
+      const link = document.createElement('a')
+      link.href = url
+      link.target = '_blank'
+      link.rel = 'noopener noreferrer'
+      link.hidden = true
+      document.body.appendChild(link)
+      link.click()
+      link.remove()
+      return true
+    }
     const opened = window.open(url, '_blank')
     if (opened === null) return false
     opened.opener = null

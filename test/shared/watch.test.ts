@@ -30,6 +30,20 @@ describe('buildWatchTargets', () => {
     )
   })
 
+  it('builds Infuse links from the TMDB id for movies and series', () => {
+    const movie = buildWatchTargets({ jellyfin: { itemId: 'abc-123', mediaType: 'movie' } }, 123)
+    const series = buildWatchTargets({ jellyfin: { itemId: 'abc-123', mediaType: 'tv' } }, 456)
+    const byId = Object.fromEntries(movie.map((target) => [target.id, target]))
+
+    expect(byId.infuse?.platforms).toEqual(['ios', 'macos'])
+    expect(byId.infuse?.urls?.ios).toBe('infuse://movie/123')
+    expect(byId.infuse?.urls?.macos).toBe('infuse://movie/123')
+    expect(series.find((target) => target.id === 'infuse')?.urls?.ios).toBe('infuse://series/456')
+    expect(buildWatchTargets({ jellyfin: { itemId: 'abc-123', mediaType: 'movie' } })).not.toContainEqual(
+      expect.objectContaining({ id: 'infuse' })
+    )
+  })
+
   it('omits optional user params and Swiftfin without a server/user id', () => {
     const targets = buildWatchTargets({ jellyfin: { itemId: 'abc-123' } })
     expect(targets.map((target) => target.id)).toEqual(['moonfin', 'findroid'])
@@ -87,9 +101,7 @@ describe('rankWatchTargets', () => {
   it('puts native apps before web clients', () => {
     const ranked = rankWatchTargets(targets, 'android')
     expect(ranked[0]?.id).toBe('moonfin')
-    expect(ranked.filter((target) => target.kind === 'native').length).toBe(
-      targets.filter((target) => target.kind === 'native').length
-    )
+    expect(ranked.map((target) => target.id)).toEqual(['moonfin', 'findroid', 'emby', 'jellyfin-web', 'emby-web'])
     expect(ranked.at(-1)?.kind).toBe('web')
   })
 
@@ -99,12 +111,16 @@ describe('rankWatchTargets', () => {
     }
     expect(rankWatchTargets(targets, 'ios')[1]?.id).toBe('swiftfin')
     expect(rankWatchTargets(targets, 'android')[1]?.id).toBe('findroid')
-    expect(rankWatchTargets(targets, 'macos').findIndex((t) => t.id === 'moonfin')).toBeLessThan(
-      rankWatchTargets(targets, 'macos').findIndex((t) => t.id === 'findroid')
-    )
-    expect(rankWatchTargets(targets, 'windows').findIndex((t) => t.id === 'moonfin')).toBeLessThan(
-      rankWatchTargets(targets, 'windows').findIndex((t) => t.id === 'swiftfin')
-    )
+    expect(rankWatchTargets(targets, 'macos').map((target) => target.id)).toEqual([
+      'moonfin',
+      'jellyfin-web',
+      'emby-web'
+    ])
+    expect(rankWatchTargets(targets, 'windows').map((target) => target.id)).toEqual([
+      'moonfin',
+      'jellyfin-web',
+      'emby-web'
+    ])
   })
 
   it('resolves platform-specific URLs with a universal fallback', () => {
@@ -119,6 +135,19 @@ describe('rankWatchTargets', () => {
     expect(targets.every((target) => ['jellyfin', 'plex', 'emby'].includes(target.server))).toBe(true)
     expect(targets.find((target) => target.id === 'moonfin')?.server).toBe('jellyfin')
     expect(targets.find((target) => target.id === 'emby-web')?.server).toBe('emby')
+  })
+
+  it('excludes native players that are unavailable on the platform', () => {
+    const ios = rankWatchTargets(targets, 'ios').map((target) => target.id)
+    const android = rankWatchTargets(targets, 'android').map((target) => target.id)
+    const windows = rankWatchTargets(targets, 'windows').map((target) => target.id)
+
+    expect(ios).not.toContain('findroid')
+    expect(ios[0]).toBe('moonfin')
+    expect(ios[1]).toBe('swiftfin')
+    expect(android).not.toContain('swiftfin')
+    expect(android[1]).toBe('findroid')
+    expect(windows).toEqual(['moonfin', 'jellyfin-web', 'emby-web'])
   })
 
   it('puts the preferred player first, including web clients', () => {

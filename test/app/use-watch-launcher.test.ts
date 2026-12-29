@@ -110,4 +110,46 @@ describe('useWatchLauncher', () => {
     expect(result).toBe('blocked')
     expect(assign).not.toHaveBeenCalled()
   })
+
+  it('hands web targets to Safari via an anchor in a standalone PWA', async () => {
+    const clicked: string[] = []
+    vi.spyOn(window, 'matchMedia').mockReturnValue({ matches: true } as MediaQueryList)
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
+      clicked.push(`${this.target} ${this.rel} ${this.href}`)
+    })
+    const open = vi.spyOn(window, 'open').mockReturnValue(null)
+    const assign = vi.spyOn(window.location, 'assign').mockImplementation(() => {})
+
+    const { launch } = useWatchLauncher()
+    const result = await launch(targets, 'ios', targets[2])
+
+    expect(result).toBe('web')
+    expect(clicked).toEqual([
+      '_blank noopener noreferrer https://jellyfin.example.com/web/index.html#!/details?id=abc-123'
+    ])
+    expect(open).not.toHaveBeenCalled()
+    expect(assign).not.toHaveBeenCalled()
+    expect(document.querySelector('a')).toBeNull()
+  })
+
+  it('launches a preferred native player instead of the default top app', async () => {
+    const clicked: string[] = []
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
+      clicked.push(this.href)
+      window.dispatchEvent(new Event('blur'))
+    })
+    const infuse: WatchTarget = {
+      id: 'infuse',
+      server: 'jellyfin',
+      kind: 'native',
+      platforms: ['ios', 'macos'],
+      urls: { ios: 'infuse://movie/123', macos: 'infuse://movie/123' }
+    }
+
+    const { launch } = useWatchLauncher()
+    const result = await launch([...targets, infuse], 'ios', infuse)
+
+    expect(clicked).toEqual(['infuse://movie/123'])
+    expect(result).toBe('native')
+  })
 })

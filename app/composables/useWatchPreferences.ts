@@ -10,6 +10,7 @@ export function useWatchPreferences() {
       moonfin: t('watch.moonfin'),
       swiftfin: t('watch.swiftfin'),
       findroid: t('watch.findroid'),
+      infuse: t('watch.infuse'),
       'jellyfin-web': t('watch.jellyfinWeb'),
       plex: t('watch.plex'),
       'plex-web': t('watch.plexWeb'),

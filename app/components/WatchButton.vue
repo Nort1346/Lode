@@ -44,7 +44,7 @@ async function open(target?: WatchTarget): Promise<void> {
   if (launching.value || orderedTargets.value.length === 0) return
   launching.value = true
   try {
-    const result = await launch(orderedTargets.value, platform.value, target)
+    const result = await launch(orderedTargets.value, platform.value, target ?? orderedTargets.value[0])
     if (result === 'web') {
       toast.add({ title: t('watch.openInBrowser'), color: 'info' })
     } else if (result === 'blocked') {

@@ -172,10 +172,15 @@ export class JellyfinClient {
 
   // Shares the cached, paginated library listing with the Library page so
   // browse badges and Watch links never need a second set of /Items requests.
-  private async fetchLibraryIndex(): Promise<{ tmdbIds: Set<number>; itemIds: Map<number, string> }> {
+  private async fetchLibraryIndex(): Promise<{
+    tmdbIds: Set<number>
+    itemIds: Map<number, string>
+    mediaTypes: Map<number, 'movie' | 'tv'>
+  }> {
     const items = await this.getLibraryItems()
     const tmdbIds = new Set<number>()
     const itemIds = new Map<number, string>()
+    const mediaTypes = new Map<number, 'movie' | 'tv'>()
     for (const item of items) {
       const tmdbStr = item.ProviderIds?.Tmdb
       if (tmdbStr !== undefined && tmdbStr !== null && tmdbStr.length > 0) {
@@ -183,10 +188,13 @@ export class JellyfinClient {
         if (Number.isInteger(id) && id > 0) {
           tmdbIds.add(id)
           itemIds.set(id, item.Id)
+          if (item.Type === 'Movie' || item.Type === 'Series') {
+            mediaTypes.set(id, item.Type === 'Series' ? 'tv' : 'movie')
+          }
         }
       }
     }
-    return { tmdbIds, itemIds }
+    return { tmdbIds, itemIds, mediaTypes }
   }
 
   async isItemInLibrary(tmdbId: number): Promise<boolean> {
@@ -198,10 +206,13 @@ export class JellyfinClient {
     }
   }
 
-  async getItemIdByTmdbId(tmdbId: number): Promise<string | null> {
+  async getWatchItemByTmdbId(tmdbId: number): Promise<{ itemId: string; mediaType: 'movie' | 'tv' } | null> {
     try {
       const index = await this.fetchLibraryIndex()
-      return index.itemIds.get(tmdbId) ?? null
+      const itemId = index.itemIds.get(tmdbId)
+      const mediaType = index.mediaTypes.get(tmdbId)
+      if (itemId === undefined || mediaType === undefined) return null
+      return { itemId, mediaType }
     } catch {
       return null
     }

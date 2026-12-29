@@ -32,7 +32,7 @@ export default defineEventHandler(async (event): Promise<WatchLinksPayload> => {
     if (result !== null) Object.assign(source, result)
   }
 
-  const targets = buildWatchTargets(source)
+  const targets = buildWatchTargets(source, tmdbId)
   const preferredTarget = await resolveWatchPreference(session.user.id)
   return { available: targets.length > 0, targets, preferredTarget }
 })
