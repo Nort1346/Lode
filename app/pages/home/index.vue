@@ -253,14 +253,14 @@ const savePathLabels = computed<Record<string, string>>(() => ({
           size="sm"
           color="neutral"
           variant="solid"
-          class="pointer-events-auto bg-black/40 text-white backdrop-blur-md hover:bg-black/60"
+          class="pointer-events-auto bg-black/40 text-white backdrop-blur-md hover:bg-black/60 active:bg-black/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
         />
         <UButton
           to="/browse"
           icon="i-lucide-search"
           :label="t('dashboard.browse')"
           size="sm"
-          class="pointer-events-auto bg-black/40 text-white backdrop-blur-md hover:bg-black/60"
+          class="pointer-events-auto bg-black/40 text-white backdrop-blur-md hover:bg-black/60 active:bg-black/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
         />
       </div>
     </div>
