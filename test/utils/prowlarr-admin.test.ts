@@ -5,6 +5,7 @@ import {
   buildIndexerResource,
   clearProwlarrIndexerSchemaCache,
   getProwlarrIndexerSchema,
+  isIndexerBlocked,
   normalizePrivacy,
   parseIndexerId,
   parseIndexerIds,
@@ -135,6 +136,46 @@ describe('prowlarr-admin client', () => {
     ])
   })
 
+  it('returns test-all results on a 400 response instead of throwing', async () => {
+    // Prowlarr answers 400 with the results array when any indexer fails.
+    fetchMock.mockResolvedValue(
+      jsonResponse(
+        [
+          { id: 1, isValid: true, validationFailures: [] },
+          {
+            id: 2,
+            isValid: false,
+            validationFailures: [{ propertyName: 'baseUrl', errorMessage: 'Unable to connect to indexer' }]
+          }
+        ],
+        400
+      )
+    )
+
+    const client = new ProwlarrAdminClient('http://prowlarr.test', 'secret-key')
+    const results = await client.testAllIndexers()
+
+    expect(results).toHaveLength(2)
+    expect(results[0]).toEqual({ id: 1, isValid: true, validationFailures: [] })
+    expect(results[1]?.isValid).toBe(false)
+    expect(results[1]?.validationFailures).toHaveLength(1)
+  })
+
+  it('returns test-all results on a 200 response', async () => {
+    fetchMock.mockResolvedValue(jsonResponse([{ id: 1, isValid: true, validationFailures: [] }]))
+
+    const client = new ProwlarrAdminClient('http://prowlarr.test', 'secret-key')
+    await expect(client.testAllIndexers()).resolves.toHaveLength(1)
+  })
+
+  it('derives test-all validity from failures when isValid is omitted', async () => {
+    fetchMock.mockResolvedValue(jsonResponse([{ id: 3, validationFailures: [{ errorMessage: 'boom' }] }]))
+
+    const client = new ProwlarrAdminClient('http://prowlarr.test', 'secret-key')
+    const results = await client.testAllIndexers()
+    expect(results[0]?.isValid).toBe(false)
+  })
+
   it('sends bulk update and delete payloads', async () => {
     fetchMock.mockImplementation(async () => emptyResponse(202))
 
@@ -198,6 +239,15 @@ describe('prowlarr-admin client', () => {
 })
 
 describe('prowlarr-admin helpers', () => {
+  it('blocks an indexer only while disabledTill is in the future', () => {
+    const now = Date.UTC(2026, 0, 1)
+    expect(isIndexerBlocked({ indexerId: 1, disabledTill: '2026-01-01T01:00:00.000Z' }, now)).toBe(true)
+    expect(isIndexerBlocked({ indexerId: 1, disabledTill: '2025-12-31T23:00:00.000Z' }, now)).toBe(false)
+    expect(isIndexerBlocked({ indexerId: 1, disabledTill: null }, now)).toBe(false)
+    expect(isIndexerBlocked({ indexerId: 1 }, now)).toBe(false)
+    expect(isIndexerBlocked({ indexerId: 1, disabledTill: 'not-a-date' }, now)).toBe(false)
+  })
+
   it('normalizes privacy values', () => {
     expect(normalizePrivacy('public')).toBe('public')
     expect(normalizePrivacy('semiPrivate')).toBe('semiPrivate')

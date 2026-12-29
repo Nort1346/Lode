@@ -14,7 +14,10 @@ export interface IndexerField {
   name: string
   label?: string
   helpText?: string
+  helpTextWarning?: string
   helpLink?: string
+  section?: string
+  placeholder?: string
   value?: string | number | boolean | null
   type: string
   advanced?: boolean

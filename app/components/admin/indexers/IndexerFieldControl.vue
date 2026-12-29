@@ -23,6 +23,7 @@ const emit = defineEmits<{
 const { t } = useI18n()
 
 const label = computed(() => props.field.label ?? props.field.name)
+const help = computed(() => props.field.helpTextWarning ?? props.field.helpText)
 
 const selectItems = computed(() =>
   (props.field.selectOptions ?? []).map((option) => ({ label: option.name, value: option.value }))
@@ -91,15 +92,15 @@ function onCheckbox(value: boolean | 'indeterminate') {
     {{ field.helpText ?? label }}
   </div>
 
-  <UFormField v-else-if="field.type === 'checkbox'" :help="field.helpText">
+  <UFormField v-else-if="field.type === 'checkbox'" :help="help">
     <UCheckbox :model-value="booleanValue" :label="label" @update:model-value="onCheckbox" />
   </UFormField>
 
-  <UFormField v-else-if="field.type === 'select' && selectItems.length > 0" :label="label" :help="field.helpText">
+  <UFormField v-else-if="field.type === 'select' && selectItems.length > 0" :label="label" :help="help">
     <USelect :model-value="selectValue" :items="selectItems" class="w-full" @update:model-value="onSelect" />
   </UFormField>
 
-  <UFormField v-else-if="field.type === 'number'" :label="label" :help="field.helpText" :ui="{ label: 'text-xs' }">
+  <UFormField v-else-if="field.type === 'number'" :label="label" :help="help" :ui="{ label: 'text-xs' }">
     <UInput
       :model-value="numberValue"
       type="number"
@@ -109,7 +110,7 @@ function onCheckbox(value: boolean | 'indeterminate') {
     />
   </UFormField>
 
-  <UFormField v-else-if="field.type === 'cardigannCaptcha'" :label="label" :help="field.helpText" class="sm:col-span-2">
+  <UFormField v-else-if="field.type === 'cardigannCaptcha'" :label="label" :help="help" class="sm:col-span-2">
     <div class="space-y-2">
       <div class="flex items-center gap-2">
         <UButton
@@ -135,13 +136,14 @@ function onCheckbox(value: boolean | 'indeterminate') {
         :alt="t('indexers.captchaAlt')"
         class="rounded-lg border border-zinc-200 dark:border-white/10 bg-white max-h-28"
       />
-      <UInput :model-value="textValue" class="w-full" @update:model-value="onTextInput" />
+      <UInput :model-value="textValue" :placeholder="field.placeholder" class="w-full" @update:model-value="onTextInput" />
     </div>
   </UFormField>
 
-  <UFormField v-else :label="label" :help="field.helpText">
+  <UFormField v-else :label="label" :help="help">
     <UInput
       :model-value="textValue"
+      :placeholder="field.placeholder"
       :type="field.type === 'password' ? 'password' : 'text'"
       autocomplete="off"
       class="w-full"

@@ -92,7 +92,9 @@ describe('admin/indexers/index.get', () => {
         }
       ]
     })
-    mocks.client.getIndexerStatuses.mockResolvedValue([{ indexerId: 3 }])
+    mocks.client.getIndexerStatuses.mockResolvedValue([
+      { indexerId: 3, disabledTill: new Date(Date.now() + 60 * 60 * 1000).toISOString() }
+    ])
     mocks.findAll.mockResolvedValue([
       {
         id: 'tracker-1',
@@ -140,7 +142,9 @@ describe('admin/indexers/index.get', () => {
 
   it('does not flag disabled indexers as blocked', async () => {
     mocks.client.listIndexers.mockResolvedValue([resource({ id: 2, name: 'Disabled', enable: false })])
-    mocks.client.getIndexerStatuses.mockResolvedValue([{ indexerId: 2 }])
+    mocks.client.getIndexerStatuses.mockResolvedValue([
+      { indexerId: 2, disabledTill: new Date(Date.now() + 60 * 60 * 1000).toISOString() }
+    ])
 
     const result = await handler(mockEvent)
 

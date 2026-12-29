@@ -74,7 +74,6 @@ export interface ProwlarrIndexerStatusItem {
   disabledTill?: string | null
   mostRecentFailure?: string | null
   initialFailure?: string | null
-  escalationLevel?: number
 }
 
 export interface ProwlarrAppProfile {

@@ -115,7 +115,10 @@ function toField(value: unknown): IndexerField | null {
 
   if (typeof value.label === 'string') field.label = value.label
   if (typeof value.helpText === 'string') field.helpText = value.helpText
+  if (typeof value.helpTextWarning === 'string') field.helpTextWarning = value.helpTextWarning
   if (typeof value.helpLink === 'string') field.helpLink = value.helpLink
+  if (typeof value.section === 'string') field.section = value.section
+  if (typeof value.placeholder === 'string') field.placeholder = value.placeholder
   if (
     value.value === null ||
     typeof value.value === 'string' ||
@@ -245,20 +248,29 @@ function toStatusItem(value: unknown): ProwlarrIndexerStatusItem | null {
   }
   if (typeof value.initialFailure === 'string' || value.initialFailure === null)
     item.initialFailure = value.initialFailure
-  if (typeof value.escalationLevel === 'number') item.escalationLevel = value.escalationLevel
   return item
 }
 
+// Mirrors Prowlarr's IndexerStatus.IsDisabled(): blocked only while
+// disabledTill is in the future. A status row can outlive its block (after a
+// success clears disabledTill), so presence of a row alone is not enough.
+export function isIndexerBlocked(status: ProwlarrIndexerStatusItem, now = Date.now()): boolean {
+  if (typeof status.disabledTill !== 'string') return false
+  const until = Date.parse(status.disabledTill)
+  return Number.isFinite(until) && until > now
+}
+
 function toTestResult(value: unknown): IndexerTestResult | null {
-  if (!isRecord(value) || typeof value.isValid !== 'boolean') return null
+  if (!isRecord(value) || typeof value.id !== 'number') return null
   const failures = Array.isArray(value.validationFailures)
     ? value.validationFailures
         .map((failure) => toValidationFailure(failure))
         .filter((failure): failure is IndexerValidationFailure => failure !== null)
     : []
-  const result: IndexerTestResult = { isValid: value.isValid, validationFailures: failures }
-  if (typeof value.id === 'number') result.id = value.id
-  return result
+  // IsValid is derived upstream from an empty failure list; fall back to
+  // that when a Prowlarr build omits it.
+  const isValid = typeof value.isValid === 'boolean' ? value.isValid : failures.length === 0
+  return { id: value.id, isValid, validationFailures: failures }
 }
 
 export class ProwlarrAdminClient {
@@ -270,7 +282,7 @@ export class ProwlarrAdminClient {
     this.apiKey = apiKey
   }
 
-  private async request<T>(path: string, options: AdminRequestOptions = {}): Promise<T> {
+  private async requestRaw(path: string, options: AdminRequestOptions = {}): Promise<{ status: number; text: string }> {
     const method = options.method ?? 'GET'
     const timeoutMs = options.timeoutMs ?? ADMIN_REQUEST_TIMEOUT_MS
     const headers: Record<string, string> = {
@@ -294,20 +306,24 @@ export class ProwlarrAdminClient {
       const message = isAbortError(err) ? `Prowlarr request timed out after ${timeoutMs}ms` : 'Prowlarr is unreachable'
       throw new ProwlarrAdminError(message, isAbortError(err) ? 504 : 502)
     }
+    return { status: response.status, text: await response.text() }
+  }
 
-    const text = await response.text()
-    if (!response.ok) {
-      const failures = parseValidationFailures(text)
-      const message =
-        failures.length > 0
-          ? failures.map((failure) => failure.errorMessage).join('; ')
-          : text.trim().slice(0, 300) || `Prowlarr HTTP ${response.status}`
-      if (response.status === 401 || response.status === 403) {
-        throw new ProwlarrAdminError('Prowlarr rejected the API key', 502)
-      }
-      throw new ProwlarrAdminError(message, response.status, failures)
+  private toRequestError(status: number, text: string): ProwlarrAdminError {
+    if (status === 401 || status === 403) {
+      return new ProwlarrAdminError('Prowlarr rejected the API key', 502)
     }
+    const failures = parseValidationFailures(text)
+    const message =
+      failures.length > 0
+        ? failures.map((failure) => failure.errorMessage).join('; ')
+        : text.trim().slice(0, 300) || `Prowlarr HTTP ${status}`
+    return new ProwlarrAdminError(message, status, failures)
+  }
 
+  private async request<T>(path: string, options: AdminRequestOptions = {}): Promise<T> {
+    const { status, text } = await this.requestRaw(path, options)
+    if (status < 200 || status >= 300) throw this.toRequestError(status, text)
     if (text.trim().length === 0) return undefined as T
     try {
       return JSON.parse(text) as T
@@ -382,13 +398,22 @@ export class ProwlarrAdminClient {
   }
 
   async testAllIndexers(): Promise<IndexerTestResult[]> {
-    const raw = await this.request<unknown>('/api/v1/indexer/testall', {
+    // Prowlarr returns 400 (not 200) when any indexer fails, with the same
+    // results array in the body - a 400 here is a report, not an error.
+    const { status, text } = await this.requestRaw('/api/v1/indexer/testall', {
       method: 'POST',
       body: {},
       timeoutMs: ADMIN_TEST_TIMEOUT_MS
     })
-    if (!Array.isArray(raw)) return []
-    return raw.map((item) => toTestResult(item)).filter((item): item is IndexerTestResult => item !== null)
+    if (status !== 200 && status !== 400) throw this.toRequestError(status, text)
+    let parsed: unknown
+    try {
+      parsed = JSON.parse(text)
+    } catch {
+      throw new ProwlarrAdminError('Prowlarr returned an invalid test-all response', 502)
+    }
+    if (!Array.isArray(parsed)) return []
+    return parsed.map((item) => toTestResult(item)).filter((item): item is IndexerTestResult => item !== null)
   }
 
   async bulkUpdateIndexers(ids: number[], enable: boolean): Promise<void> {

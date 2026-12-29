@@ -1,6 +1,6 @@
 import type { IndexerListResponse, IndexerStatsSummary, IndexerSummary, IndexerTrackerBadge } from '#shared/indexers'
 import { getReposAsync } from '#server/repositories'
-import { normalizePrivacy, requireProwlarrAdminClient, runProwlarrAdmin } from '#server/utils/prowlarr-admin'
+import { isIndexerBlocked, normalizePrivacy, requireProwlarrAdminClient, runProwlarrAdmin } from '#server/utils/prowlarr-admin'
 import type { ProwlarrIndexerResource, ProwlarrIndexerStatsItem } from '#server/types/prowlarr-admin'
 import type { CustomTracker } from '#server/types/entities'
 
@@ -63,7 +63,7 @@ export default defineEventHandler(async (event): Promise<IndexerListResponse> =>
   ])
 
   const statsById = new Map(stats.indexers.map((item) => [item.indexerId, item]))
-  const blockedIds = new Set(statuses.map((item) => item.indexerId))
+  const blockedIds = new Set(statuses.filter((item) => isIndexerBlocked(item)).map((item) => item.indexerId))
   const trackersByName = new Map(trackers.map((tracker) => [tracker.indexerName, tracker]))
 
   const summaries = indexers
