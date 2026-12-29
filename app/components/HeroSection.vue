@@ -301,7 +301,9 @@ onUnmounted(() => {
     <div class="absolute inset-0 bg-linear-to-t from-black/65 via-black/15 to-transparent dark:from-black/85 dark:via-black/20" />
     <div class="absolute inset-0 bg-linear-to-r from-black/35 to-transparent dark:from-black/50" />
     <!-- Bottom edge melts into the page background instead of ending hard. -->
-    <div class="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-linear-to-t from-[#fafaf9] via-[#fafaf9]/50 to-transparent dark:from-[#0f172a] dark:via-[#0f172a]/50" />
+    <div
+      class="pointer-events-none absolute inset-x-0 bottom-0 h-36 bg-[linear-gradient(to_top,#fafaf9_0%,rgba(250,250,249,0.55)_45%,transparent_100%)] sm:h-44 dark:bg-[linear-gradient(to_top,#0f172a_0%,rgba(15,23,42,0.55)_45%,transparent_100%)]"
+    />
 
     <div
       class="absolute inset-0 flex items-end p-6 sm:p-8 md:p-10 hero-text"
