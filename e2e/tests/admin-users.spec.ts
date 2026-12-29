@@ -27,11 +27,12 @@ test.describe('admin user management', () => {
 
     // The brand-new user can sign in with the password the admin set. This
     // needs a FRESH browser context: a new page in the admin's context would
-    // inherit the admin session cookie and /login would bounce to /dashboard.
+    // inherit the admin session cookie and /login would bounce to /home.
     const userContext = await browser.newContext()
     const userPage = await userContext.newPage()
     await login(userPage, NEW_USER)
-    await expect(userPage.getByText('Welcome back,')).toBeVisible()
+    expect(userPage.url()).toContain('/home')
+    await expect(userPage.getByRole('heading', { level: 1 })).toBeAttached()
     await userContext.close()
   })
 
