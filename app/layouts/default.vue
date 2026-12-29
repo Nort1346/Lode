@@ -191,20 +191,6 @@ watch(
         </nav>
 
         <div class="mt-4 space-y-0.5 rounded-2xl border border-zinc-200 bg-zinc-50 p-2.5 dark:border-white/10 dark:bg-white/5">
-          <NuxtLink
-            to="/user"
-            class="flex items-center gap-3 rounded-xl px-2 py-2.5 transition-colors hover:bg-zinc-100 dark:hover:bg-white/5"
-          >
-            <UAvatar :src="sidebarAvatarSrc" :alt="user?.username" size="sm" />
-            <div class="flex-1 min-w-0">
-              <p class="truncate text-sm font-medium text-zinc-900 dark:text-white">
-                {{ user?.username }}
-              </p>
-              <p class="text-xs capitalize text-zinc-500 dark:text-zinc-400">
-                {{ user?.role }}
-              </p>
-            </div>
-          </NuxtLink>
           <USelect
             :model-value="locale"
             :items="localeOptions"
@@ -224,6 +210,20 @@ watch(
             }"
             @update:model-value="setLocale($event as 'pl' | 'en' | 'de' | 'fr' | 'es' | 'pt-BR')"
           />
+          <NuxtLink
+            to="/user"
+            class="flex items-center gap-3 rounded-xl px-2 py-2.5 transition-colors hover:bg-zinc-100 dark:hover:bg-white/5"
+          >
+            <UAvatar :src="sidebarAvatarSrc" :alt="user?.username" size="sm" />
+            <div class="flex-1 min-w-0">
+              <p class="truncate text-sm font-medium text-zinc-900 dark:text-white">
+                {{ user?.username }}
+              </p>
+              <p class="text-xs capitalize text-zinc-500 dark:text-zinc-400">
+                {{ user?.role }}
+              </p>
+            </div>
+          </NuxtLink>
           <button
             type="button"
             class="flex w-full items-center gap-3 rounded-xl px-2 py-2.5 text-sm font-medium text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-white/5 dark:hover:text-white"
@@ -279,20 +279,6 @@ watch(
           {{ isDark ? t('theme.light') : t('theme.dark') }}
         </button>
 
-        <NuxtLink
-          to="/user"
-          class="flex items-center gap-3 rounded-xl px-2 py-2.5 transition-colors hover:bg-zinc-100 dark:hover:bg-white/5"
-        >
-          <UAvatar :src="sidebarAvatarSrc" :alt="user?.username" size="sm" />
-          <div class="flex-1 min-w-0">
-            <p class="truncate text-sm font-medium text-zinc-900 dark:text-white">
-              {{ user?.username }}
-            </p>
-            <p class="text-xs capitalize text-zinc-500 dark:text-zinc-400">
-              {{ user?.role }}
-            </p>
-          </div>
-        </NuxtLink>
 
         <USelect
           :model-value="locale"
@@ -313,6 +299,20 @@ watch(
           }"
           @update:model-value="setLocale($event as 'pl' | 'en' | 'de' | 'fr' | 'es' | 'pt-BR')"
         />
+        <NuxtLink
+          to="/user"
+          class="flex items-center gap-3 rounded-xl px-2 py-2.5 transition-colors hover:bg-zinc-100 dark:hover:bg-white/5"
+        >
+          <UAvatar :src="sidebarAvatarSrc" :alt="user?.username" size="sm" />
+          <div class="flex-1 min-w-0">
+            <p class="truncate text-sm font-medium text-zinc-900 dark:text-white">
+              {{ user?.username }}
+            </p>
+            <p class="text-xs capitalize text-zinc-500 dark:text-zinc-400">
+              {{ user?.role }}
+            </p>
+          </div>
+        </NuxtLink>
         <button
           type="button"
           class="flex w-full items-center gap-3 rounded-xl px-2 py-2.5 text-sm font-medium text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-white/5 dark:hover:text-white"
