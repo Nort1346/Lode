@@ -206,15 +206,6 @@ export class JellyfinClient {
     }
   }
 
-  async getItemIdByTmdbId(tmdbId: number): Promise<string | null> {
-    try {
-      const index = await this.fetchLibraryIndex()
-      return index.itemIds.get(tmdbId) ?? null
-    } catch {
-      return null
-    }
-  }
-
   async getWatchItemByTmdbId(tmdbId: number): Promise<{ itemId: string; mediaType: 'movie' | 'tv' } | null> {
     try {
       const index = await this.fetchLibraryIndex()

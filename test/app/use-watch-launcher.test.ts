@@ -124,9 +124,32 @@ describe('useWatchLauncher', () => {
     const result = await launch(targets, 'ios', targets[2])
 
     expect(result).toBe('web')
-    expect(clicked).toEqual(['_blank noopener noreferrer https://jellyfin.example.com/web/index.html#!/details?id=abc-123'])
+    expect(clicked).toEqual([
+      '_blank noopener noreferrer https://jellyfin.example.com/web/index.html#!/details?id=abc-123'
+    ])
     expect(open).not.toHaveBeenCalled()
     expect(assign).not.toHaveBeenCalled()
     expect(document.querySelector('a')).toBeNull()
+  })
+
+  it('launches a preferred native player instead of the default top app', async () => {
+    const clicked: string[] = []
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
+      clicked.push(this.href)
+      window.dispatchEvent(new Event('blur'))
+    })
+    const infuse: WatchTarget = {
+      id: 'infuse',
+      server: 'jellyfin',
+      kind: 'native',
+      platforms: ['ios', 'macos'],
+      urls: { ios: 'infuse://movie/123', macos: 'infuse://movie/123' }
+    }
+
+    const { launch } = useWatchLauncher()
+    const result = await launch([...targets, infuse], 'ios', infuse)
+
+    expect(clicked).toEqual(['infuse://movie/123'])
+    expect(result).toBe('native')
   })
 })

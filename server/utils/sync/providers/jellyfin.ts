@@ -123,12 +123,13 @@ export class JellyfinSyncProvider implements SyncProvider {
 
   async getWatchSource(tmdbId: number, username: string): Promise<WatchSource | null> {
     const client = this.getClient()
-    const [item, serverId, user] = await Promise.all([
-      client.getWatchItemByTmdbId(tmdbId),
+    const item = await client.getWatchItemByTmdbId(tmdbId)
+    if (item === null) return null
+
+    const [serverId, user] = await Promise.all([
       client.getServerId().catch(() => null),
       client.getUserByName(username).catch(() => null)
     ])
-    if (item === null) return null
 
     const config = useRuntimeConfig()
     const externalUrl = (config.jellyfinExternalUrl as string) || (config.jellyfinUrl as string)
