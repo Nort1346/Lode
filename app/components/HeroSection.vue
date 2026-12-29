@@ -63,7 +63,10 @@ const navigable = computed(() => heroCurrent.value !== null)
 const heroIndex = computed(() =>
   props.trendingItems.findIndex((i) => i.id === heroCurrent.value?.id && i.type === heroCurrent.value?.type)
 )
-const heroDots = computed(() => (props.tmdbId === null ? props.trendingItems.slice(0, 10) : []))
+// Rotation and dots share the same window: picking from the full list could
+// land on a slide with no dot to highlight.
+const heroRotationItems = computed(() => (props.tmdbId === null ? props.trendingItems.slice(0, 10) : []))
+const heroDots = heroRotationItems
 
 // ── Single-item TMDB mode (tmdbId) ──
 let singleRequestId = 0
@@ -148,11 +151,12 @@ function selectHero(index: number) {
 function startHeroRotation() {
   if (heroIntervalId.value) clearInterval(heroIntervalId.value)
   heroIntervalId.value = setInterval(() => {
-    if (props.trendingItems.length === 0) return
-    const currentIdx = props.trendingItems.findIndex(
+    const items = heroRotationItems.value
+    if (items.length === 0) return
+    const currentIdx = items.findIndex(
       (i) => i.id === heroCurrent.value?.id && i.type === heroCurrent.value?.type
     )
-    const next = props.trendingItems[(currentIdx + 1) % props.trendingItems.length]
+    const next = items[(currentIdx + 1) % items.length]
     if (next) advanceTo(next)
   }, 8000)
 }
@@ -165,8 +169,9 @@ async function initHero() {
     return
   }
 
-  if (props.trendingItems.length === 0) return
-  heroCurrent.value = props.trendingItems[Math.floor(Math.random() * props.trendingItems.length)] ?? null
+  const items = heroRotationItems.value
+  if (items.length === 0) return
+  heroCurrent.value = items[Math.floor(Math.random() * items.length)] ?? null
   startHeroRotation()
 }
 
@@ -238,7 +243,7 @@ watch(
 
 watch(heroCurrent, (item) => {
   if (!item) return
-  const next = props.trendingItems[(heroIndex.value + 1) % Math.max(props.trendingItems.length, 1)]
+  const next = heroRotationItems.value[(heroIndex.value + 1) % Math.max(heroRotationItems.value.length, 1)]
   preloadImage(next?.backdropUrl ?? next?.posterUrl)
   preloadImage(next?.logoUrl)
 })
