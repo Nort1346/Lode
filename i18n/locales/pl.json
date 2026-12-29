@@ -1,11 +1,13 @@
 {
   "nav": {
-    "dashboard": "Dashboard",
+    "dashboard": "Strona główna",
     "browse": "Przeglądaj",
     "library": "Biblioteka",
     "submit": "Dodaj torrent",
     "downloads": "Moje pobrania",
     "wishlist": "Lista życzeń",
+    "sectionMain": "Główne",
+    "sectionAdmin": "Administracja",
     "users": "Użytkownicy",
     "logs": "Logi",
     "settings": "Ustawienia Admina",
@@ -306,7 +308,6 @@
     }
   },
   "dashboard": {
-    "welcome": "Witaj ponownie,",
     "activeTorrents": "Aktywne pobrania",
     "activeTorrentsAll": "Wszystkie aktywne pobrania",
     "downloadsToday": "Pobrania dziś",
@@ -327,9 +328,7 @@
     "good": "OK",
     "etaCalculating": "Obliczanie…",
     "etaWaitingSeeders": "Oczekiwanie na seedery…",
-    "browseCTA": "Przeglądaj filmy i seriale",
-    "browseCTADesc": "Odkrywaj popularne i najlepiej oceniane",
-    "title": "Panel główny",
+    "title": "Strona główna",
     "maxSize": "Maks. rozmiar"
   },
   "downloads": {

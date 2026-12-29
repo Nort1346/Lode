@@ -82,15 +82,17 @@ button:not(:disabled):not([aria-disabled='true']),
 }
 
 .nav-link-active {
-  background: rgba(245, 158, 11, 0.1);
-  color: #d97706;
-  border: 1px solid rgba(245, 158, 11, 0.2);
+  background: rgba(245, 158, 11, 0.12);
+  color: #b45309;
+  border: 1px solid rgba(245, 158, 11, 0.25);
+  box-shadow: inset 3px 0 0 #d97706;
 }
 
 :root.dark .nav-link-active {
-  background: rgba(251, 191, 36, 0.1);
+  background: rgba(251, 191, 36, 0.12);
   color: #fbbf24;
-  border: 1px solid rgba(251, 191, 36, 0.2);
+  border: 1px solid rgba(251, 191, 36, 0.25);
+  box-shadow: inset 3px 0 0 #fbbf24;
 }
 
 .info-box {

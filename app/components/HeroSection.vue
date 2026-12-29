@@ -60,6 +60,13 @@ const heroVisible = computed(
     props.customBackgroundUrl !== ''
 )
 const navigable = computed(() => heroCurrent.value !== null)
+const heroIndex = computed(() =>
+  props.trendingItems.findIndex((i) => i.id === heroCurrent.value?.id && i.type === heroCurrent.value?.type)
+)
+// Rotation and dots share the same window: picking from the full list could
+// land on a slide with no dot to highlight.
+const heroRotationItems = computed(() => (props.tmdbId === null ? props.trendingItems.slice(0, 10) : []))
+const heroDots = heroRotationItems
 
 // ── Single-item TMDB mode (tmdbId) ──
 let singleRequestId = 0
@@ -118,24 +125,39 @@ watch([() => props.tmdbId, () => props.tmdbType, () => locale.value], () => {
   loadSingleItem()
 })
 
+function advanceTo(item: MediaCarouselItem) {
+  if (item === heroCurrent.value || transitioning.value) return
+  stopHeroRotation()
+  heroNext.value = item
+  transitioning.value = true
+  textVisible.value = false
+  nextZoomKey.value++
+  heroRotationTimeout.value = setTimeout(() => {
+    heroCurrent.value = heroNext.value
+    heroNext.value = null
+    currentZoomKey.value++
+    textVisible.value = true
+    transitioning.value = false
+    startHeroRotation()
+  }, 1400)
+}
+
+function selectHero(index: number) {
+  const item = heroDots.value[index]
+  if (item === undefined) return
+  advanceTo(item)
+}
+
 function startHeroRotation() {
+  if (heroIntervalId.value) clearInterval(heroIntervalId.value)
   heroIntervalId.value = setInterval(() => {
-    if (props.trendingItems.length === 0) return
-    const currentIdx = props.trendingItems.findIndex(
+    const items = heroRotationItems.value
+    if (items.length === 0) return
+    const currentIdx = items.findIndex(
       (i) => i.id === heroCurrent.value?.id && i.type === heroCurrent.value?.type
     )
-    const nextIdx = (currentIdx + 1) % props.trendingItems.length
-    heroNext.value = props.trendingItems[nextIdx] ?? null
-    transitioning.value = true
-    textVisible.value = false
-    nextZoomKey.value++
-    heroRotationTimeout.value = setTimeout(() => {
-      heroCurrent.value = heroNext.value
-      heroNext.value = null
-      currentZoomKey.value++
-      textVisible.value = true
-      transitioning.value = false
-    }, 1400)
+    const next = items[(currentIdx + 1) % items.length]
+    if (next) advanceTo(next)
   }, 8000)
 }
 
@@ -147,8 +169,9 @@ async function initHero() {
     return
   }
 
-  if (props.trendingItems.length === 0) return
-  heroCurrent.value = props.trendingItems[Math.floor(Math.random() * props.trendingItems.length)] ?? null
+  const items = heroRotationItems.value
+  if (items.length === 0) return
+  heroCurrent.value = items[Math.floor(Math.random() * items.length)] ?? null
   startHeroRotation()
 }
 
@@ -197,10 +220,43 @@ watch(
   { immediate: true }
 )
 
+// Warm the browser cache for upcoming slides so the crossfade and the logo
+// never wait on the network. Only the first few slides: preloading the
+// whole trending list would compete with the carousel below.
+const preloadedUrls = new Set<string>()
+function preloadImage(url: string | null | undefined) {
+  if (url === null || url === undefined || url === '' || preloadedUrls.has(url)) return
+  preloadedUrls.add(url)
+  const img = new Image()
+  img.src = url
+}
+
+watch(
+  () => props.trendingItems,
+  (items) => {
+    for (const item of items.slice(0, 6)) {
+      preloadImage(item.backdropUrl ?? item.posterUrl)
+      preloadImage(item.logoUrl)
+    }
+  }
+)
+
+watch(heroCurrent, (item) => {
+  if (!item) return
+  const next = heroRotationItems.value[(heroIndex.value + 1) % Math.max(heroRotationItems.value.length, 1)]
+  preloadImage(next?.backdropUrl ?? next?.posterUrl)
+  preloadImage(next?.logoUrl)
+})
+
 useHead(() => {
-  const img = displayBackground.value
-  if (img === '') return {}
-  return { link: [{ rel: 'preload', as: 'image', href: img }] }
+  const links: Array<{ rel: 'preload'; as: 'image'; href: string; fetchpriority: 'high' }> = []
+  if (displayBackground.value !== '') {
+    links.push({ rel: 'preload', as: 'image', href: displayBackground.value, fetchpriority: 'high' })
+  }
+  if (displayLogo.value !== '') {
+    links.push({ rel: 'preload', as: 'image', href: displayLogo.value, fetchpriority: 'high' })
+  }
+  return links.length > 0 ? { link: links } : {}
 })
 
 function handleHeroClick() {
@@ -215,9 +271,14 @@ onUnmounted(() => {
 <template>
   <div
     v-if="heroVisible"
-    class="relative mb-8 overflow-hidden rounded-2xl h-95 sm:h-120 md:h-140 lg:h-160 xl:h-180 hero-entrance"
-    :class="navigable ? 'cursor-pointer' : ''"
+    class="relative w-full max-w-none h-[54svh] min-h-[380px] overflow-hidden sm:h-[64svh] sm:min-h-[440px] lg:h-[80svh] lg:min-h-[520px] lg:max-h-[900px]"
+    :class="navigable ? 'cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500' : ''"
+    :role="navigable ? 'button' : undefined"
+    :tabindex="navigable ? 0 : undefined"
+    :aria-label="navigable ? displayTitle : undefined"
     @click="handleHeroClick"
+    @keydown.enter.prevent="handleHeroClick"
+    @keydown.space.prevent="handleHeroClick"
   >
     <!-- Current image (static when a custom background is provided) -->
     <img
@@ -237,18 +298,21 @@ onUnmounted(() => {
       :alt="heroNext.title"
       class="absolute inset-0 w-full h-full object-cover hero-zoom-next"
     />
-    <div class="absolute inset-0 bg-linear-to-t from-black/90 via-black/40 to-transparent" />
-    <div class="absolute inset-0 bg-linear-to-r from-black/60 to-transparent" />
+    <div class="absolute inset-0 bg-linear-to-t from-black/65 via-black/15 to-transparent dark:from-black/85 dark:via-black/20" />
+    <div class="absolute inset-0 bg-linear-to-r from-black/35 to-transparent dark:from-black/50" />
 
     <div
       class="absolute inset-0 flex items-end p-6 sm:p-8 md:p-10 hero-text"
       :class="textVisible ? 'hero-text-visible' : 'hero-text-hidden'"
     >
-      <div class="max-w-xl">
+      <div class="max-w-xl drop-shadow-[0_2px_12px_rgba(0,0,0,0.45)]">
         <img
           v-if="displayLogo"
           :src="displayLogo"
           :alt="displayTitle"
+          loading="eager"
+          fetchpriority="high"
+          decoding="async"
           class="max-h-16 sm:max-h-20 md:max-h-24 mb-3 object-contain drop-shadow-lg"
         />
         <h2 v-else-if="displayTitle" class="text-2xl sm:text-3xl md:text-4xl font-bold text-white mb-2">
@@ -285,25 +349,31 @@ onUnmounted(() => {
         />
       </div>
     </div>
+
+    <div
+      v-if="heroDots.length > 1"
+      class="absolute right-6 bottom-6 z-10 flex items-center gap-1.5 sm:right-10"
+      @click.stop
+    >
+      <button
+        v-for="(item, index) in heroDots"
+        :key="`${item.type}-${item.id}`"
+        type="button"
+        :aria-label="item.title"
+        :aria-current="index === heroIndex ? 'true' : undefined"
+        class="flex h-8 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+        @click="selectHero(index)"
+      >
+        <span
+          class="h-2.5 shrink-0 rounded-full transition-all duration-500 ease-out"
+          :class="index === heroIndex ? 'w-7 bg-amber-400' : 'w-2.5 bg-white/40 hover:bg-white/70'"
+        />
+      </button>
+    </div>
   </div>
 </template>
 
 <style scoped>
-.hero-entrance {
-  animation: hero-fade-in 0.6s ease-out;
-}
-
-@keyframes hero-fade-in {
-  from {
-    opacity: 0;
-    transform: translateY(20px) scale(0.98);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
 .hero-zoom-current {
   animation: hero-zoom-slow 8s linear forwards;
   transform-origin: center center;

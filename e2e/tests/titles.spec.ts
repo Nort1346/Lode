@@ -10,7 +10,7 @@ test.describe('page titles', () => {
 
   test('title follows client-side navigation and back/forward', async ({ page }) => {
     await login(page, REGULAR_USER)
-    await expect.poll(() => page.title()).toBe('Dashboard | Lode')
+    await expect.poll(() => page.title()).toBe('Home | Lode')
 
     // Client-side navigation via the sidebar link (no full page reload).
     await page.locator('aside').getByRole('link', { name: 'Browse' }).click()
@@ -19,8 +19,8 @@ test.describe('page titles', () => {
 
     // Browser back/forward must update the title as well.
     await page.goBack()
-    await page.waitForURL('**/dashboard')
-    await expect.poll(() => page.title()).toBe('Dashboard | Lode')
+    await page.waitForURL('**/home')
+    await expect.poll(() => page.title()).toBe('Home | Lode')
 
     await page.goForward()
     await page.waitForURL('**/browse')
@@ -35,8 +35,8 @@ test.describe('page titles', () => {
     await expect.poll(() => page.title()).toBe(`${MOVIE_TITLE} | Lode`)
 
     await page.goBack()
-    await page.waitForURL('**/dashboard')
-    await expect.poll(() => page.title()).toBe('Dashboard | Lode')
+    await page.waitForURL('**/home')
+    await expect.poll(() => page.title()).toBe('Home | Lode')
 
     await gotoPage(page, `/browse/tv/${TV_ID}`)
     await expect(page.getByRole('heading', { name: TV_TITLE })).toBeVisible()

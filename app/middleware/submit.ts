@@ -5,9 +5,9 @@ export default defineNuxtRouteMiddleware(async () => {
   try {
     const me = await $fetch<{ canSubmit: boolean }>('/api/user/me')
     if (me.canSubmit !== true) {
-      return navigateTo('/dashboard')
+      return navigateTo('/home')
     }
   } catch {
-    return navigateTo('/dashboard')
+    return navigateTo('/home')
   }
 })

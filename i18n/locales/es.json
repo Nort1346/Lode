@@ -1,11 +1,13 @@
 {
   "nav": {
-    "dashboard": "Panel",
+    "dashboard": "Inicio",
     "browse": "Explorar",
     "library": "Biblioteca",
     "submit": "Añadir torrent",
     "downloads": "Mis descargas",
     "wishlist": "Lista de deseos",
+    "sectionMain": "Principal",
+    "sectionAdmin": "Administración",
     "users": "Usuarios",
     "logs": "Registros",
     "settings": "Configuración Admin",
@@ -306,7 +308,6 @@
     }
   },
   "dashboard": {
-    "welcome": "Bienvenido de nuevo,",
     "activeTorrents": "Descargas activas",
     "activeTorrentsAll": "Todas las descargas activas",
     "downloadsToday": "Descargas hoy",
@@ -327,9 +328,7 @@
     "good": "OK",
     "etaCalculating": "Calculando…",
     "etaWaitingSeeders": "Esperando seeders…",
-    "browseCTA": "Películas y Series",
-    "browseCTADesc": "Descubre tendencias, populares y mejor valorados",
-    "title": "Panel principal",
+    "title": "Inicio",
     "maxSize": "Tamaño máx"
   },
   "downloads": {

@@ -65,7 +65,7 @@ async function goToRequest(req: Request) {
       <button
         v-if="hasOverflow && !isAtStart"
         :aria-label="t('common.scrollLeft')"
-        class="absolute top-1/2 left-0 z-30 -translate-y-1/2 flex items-center justify-center rounded-full bg-white/90 p-2 shadow-md opacity-0 transition-opacity hover:bg-white group-hover/carousel:opacity-100 dark:bg-zinc-800/90 dark:hover:bg-zinc-800"
+        class="absolute top-1/2 left-0 z-30 -translate-y-1/2 flex size-11 items-center justify-center rounded-full bg-white/90 shadow-md opacity-100 transition-opacity hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 lg:opacity-0 lg:group-hover/carousel:opacity-100 lg:group-focus-within/carousel:opacity-100 dark:bg-zinc-800/90 dark:hover:bg-zinc-800"
         @click="scroll(-1)"
       >
         <UIcon name="i-lucide-chevron-left" class="size-6 text-zinc-700 dark:text-zinc-300" />
@@ -73,7 +73,7 @@ async function goToRequest(req: Request) {
 
       <div
         ref="scrollRef"
-        class="-mx-1 flex snap-x snap-mandatory scroll-px-1 overflow-x-auto overflow-y-hidden px-1 py-4 pb-2 scrollbar-hide"
+        class="-mx-4 flex snap-x snap-mandatory scroll-px-6 overflow-x-auto overflow-y-hidden px-6 py-4 pb-10 pt-4 scrollbar-hide"
       >
         <div
           v-for="(req, idx) in activeRequests"
@@ -158,7 +158,7 @@ async function goToRequest(req: Request) {
       <button
         v-if="hasOverflow && !isAtEnd"
         :aria-label="t('common.scrollRight')"
-        class="absolute top-1/2 right-0 z-30 -translate-y-1/2 flex items-center justify-center rounded-full bg-white/90 p-2 shadow-md opacity-0 transition-opacity hover:bg-white group-hover/carousel:opacity-100 dark:bg-zinc-800/90 dark:hover:bg-zinc-800"
+        class="absolute top-1/2 right-0 z-30 -translate-y-1/2 flex size-11 items-center justify-center rounded-full bg-white/90 shadow-md opacity-100 transition-opacity hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 lg:opacity-0 lg:group-hover/carousel:opacity-100 lg:group-focus-within/carousel:opacity-100 dark:bg-zinc-800/90 dark:hover:bg-zinc-800"
         @click="scroll(1)"
       >
         <UIcon name="i-lucide-chevron-right" class="size-6 text-zinc-700 dark:text-zinc-300" />

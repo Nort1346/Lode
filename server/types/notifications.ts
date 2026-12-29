@@ -60,7 +60,7 @@ export const API_NOTIFICATIONS_READ_ALL = '/api/notifications/read-all'
 export const PUSH_ICON = '/pwa-192x192.png'
 export const PUSH_BADGE = '/pwa-64x64.png'
 
-export const ROUTE_DASHBOARD = '/dashboard'
+export const ROUTE_HOME = '/home'
 export const ROUTE_DOWNLOADS = '/dashboard/downloads'
 
 export const SSE_RECONNECT_MS = 5000

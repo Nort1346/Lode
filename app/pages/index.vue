@@ -2,7 +2,7 @@
 const { loggedIn } = useUserSession()
 
 if (loggedIn.value) {
-  void navigateTo('/dashboard')
+  void navigateTo('/home')
 } else {
   void navigateTo('/login')
 }
