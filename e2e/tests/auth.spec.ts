@@ -16,11 +16,11 @@ test.describe('authentication', () => {
   test('signing in with valid credentials lands on the dashboard', async ({ page }) => {
     await login(page, ADMIN_USER)
 
-    expect(page.url()).toContain('/dashboard')
-    await expect(page.getByText('Welcome back,')).toBeVisible()
+    expect(page.url()).toContain('/home')
     // The mobile sidebar (div, lg:hidden) also contains the username, so
     // scope to the visible desktop <aside> to keep the locator strict.
     await expect(page.locator('aside').getByText(ADMIN_USER.username)).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1 })).toBeAttached()
   })
 
   test('signing out returns to the login page', async ({ page }) => {
@@ -36,7 +36,7 @@ test.describe('authentication', () => {
   })
 
   test('anonymous visitors are redirected away from the dashboard', async ({ page }) => {
-    await page.goto('/dashboard')
+    await page.goto('/home')
     await page.waitForURL('**/login')
   })
 
@@ -49,6 +49,6 @@ test.describe('authentication', () => {
     await login(page, REGULAR_USER)
     await page.goto('/admin/users')
 
-    await page.waitForURL('**/dashboard')
+    await page.waitForURL('**/home')
   })
 })

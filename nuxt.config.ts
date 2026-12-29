@@ -126,7 +126,7 @@ export default defineNuxtConfig({
       background_color: '#09090b',
       display: 'standalone',
       scope: '/',
-      start_url: '/dashboard',
+      start_url: '/home',
       icons: [
         {
           src: 'pwa-64x64.png',

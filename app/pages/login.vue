@@ -11,7 +11,7 @@ useSeoMeta({
 })
 
 if (loggedIn.value) {
-  void navigateTo('/dashboard')
+  void navigateTo('/home')
 }
 
 const form = reactive({
@@ -34,7 +34,7 @@ async function handleLogin() {
       body: { username: form.username, password: form.password }
     })
     await fetchSession()
-    await navigateTo('/dashboard')
+    await navigateTo('/home')
   } catch (e: unknown) {
     error.value = describeApiError(e, t).description
     loading.value = false

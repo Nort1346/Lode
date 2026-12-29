@@ -1,11 +1,13 @@
 {
   "nav": {
-    "dashboard": "Dashboard",
+    "dashboard": "Startseite",
     "browse": "Durchsuchen",
     "library": "Bibliothek",
     "submit": "Torrent hinzufügen",
     "downloads": "Meine Downloads",
     "wishlist": "Wunschliste",
+    "sectionMain": "Hauptbereich",
+    "sectionAdmin": "Administration",
     "users": "Benutzer",
     "logs": "Logs",
     "settings": "Admin-Einstellungen",
@@ -306,7 +308,6 @@
     }
   },
   "dashboard": {
-    "welcome": "Willkommen zurück,",
     "activeTorrents": "Aktive Downloads",
     "activeTorrentsAll": "Alle aktiven Downloads",
     "downloadsToday": "Downloads heute",
@@ -327,9 +328,7 @@
     "good": "OK",
     "etaCalculating": "Wird berechnet…",
     "etaWaitingSeeders": "Warte auf Seeder…",
-    "browseCTA": "Filme & Serien entdecken",
-    "browseCTADesc": "Entdecke aktuelle, beliebte und top-bewertete Inhalte",
-    "title": "Dashboard",
+    "title": "Startseite",
     "maxSize": "Max. Größe"
   },
   "downloads": {

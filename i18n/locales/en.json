@@ -1,11 +1,13 @@
 {
   "nav": {
-    "dashboard": "Dashboard",
+    "dashboard": "Home",
     "browse": "Browse",
     "library": "Library",
     "submit": "Submit Torrent",
     "downloads": "My Downloads",
     "wishlist": "Wishlist",
+    "sectionMain": "Main",
+    "sectionAdmin": "Admin",
     "users": "User Management",
     "logs": "Activity Logs",
     "settings": "Admin Settings",
@@ -306,7 +308,6 @@
     }
   },
   "dashboard": {
-    "welcome": "Welcome back,",
     "activeTorrents": "Active Downloads",
     "activeTorrentsAll": "All Active Downloads",
     "downloadsToday": "Downloads Today",
@@ -327,9 +328,7 @@
     "good": "OK",
     "etaCalculating": "Calculating…",
     "etaWaitingSeeders": "Waiting for seeders…",
-    "browseCTA": "Explore Movies & TV",
-    "browseCTADesc": "Discover trending, popular, and top-rated content",
-    "title": "Dashboard",
+    "title": "Home",
     "maxSize": "Max size"
   },
   "downloads": {

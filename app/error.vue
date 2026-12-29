@@ -18,7 +18,7 @@ useSeoMeta({
 const { isDark, toggleTheme } = useThemeToggle()
 
 function goPrimary() {
-  void navigateTo(loggedIn.value ? '/dashboard' : '/login')
+  void navigateTo(loggedIn.value ? '/home' : '/login')
 }
 
 function goBrowse() {
