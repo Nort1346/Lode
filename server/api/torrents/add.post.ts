@@ -392,10 +392,10 @@ export default defineEventHandler(async (event) => {
       try {
         if (mediaType === 'movie') {
           const movie = await getMovieDetails(tmdbId)
-          posterUrl = getImageUrl(movie.poster_path, 'w185')
+          posterUrl = getImageUrl(movie.poster_path, 'w342')
         } else {
           const show = await getTvShowDetails(tmdbId)
-          posterUrl = getImageUrl(show.poster_path, 'w185')
+          posterUrl = getImageUrl(show.poster_path, 'w342')
         }
       } catch {
         // ignore - poster is optional

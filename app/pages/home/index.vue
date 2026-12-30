@@ -227,6 +227,12 @@ async function cancelTorrent(dl: Download) {
   }
 }
 
+// Rows created before the w342 switch still store a w185 URL; upscale those
+// on the fly so the 240px card does not stretch a 185px image.
+function posterSrc(url: string | null): string | null {
+  return url?.replace('/w185/', '/w342/') ?? null
+}
+
 function getDisplayName(dl: Download): string {
   return dl.label || dl.torrentName || dl.magnetLink.substring(0, 60) + '...'
 }
@@ -365,7 +371,7 @@ const savePathLabels = computed<Record<string, string>>(() => ({
         <article
           v-for="dl in activeDownloads"
           :key="dl.id"
-          class="group flex w-[calc(100vw-2rem)] shrink-0 snap-start overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm transition-shadow duration-200 hover:shadow-lg dark:border-white/10 dark:bg-zinc-900/60 sm:block sm:w-72"
+          class="group flex w-[calc(100vw-2rem)] shrink-0 snap-start overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm transition-shadow duration-200 hover:shadow-lg dark:border-white/10 dark:bg-zinc-900/60 sm:block sm:w-60"
           :role="getDownloadBrowsePath(dl) !== null ? 'link' : undefined"
           :tabindex="getDownloadBrowsePath(dl) !== null ? 0 : undefined"
           :aria-label="
@@ -384,9 +390,11 @@ const savePathLabels = computed<Record<string, string>>(() => ({
         >
           <div class="relative aspect-2/3 w-20 shrink-0 overflow-hidden bg-zinc-200 sm:w-full dark:bg-white/5">
             <img
-              v-if="dl.posterUrl"
-              :src="dl.posterUrl"
+              v-if="posterSrc(dl.posterUrl)"
+              :src="posterSrc(dl.posterUrl)"
               :alt="dl.label"
+              width="342"
+              height="513"
               class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
               loading="lazy"
             />
