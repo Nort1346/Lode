@@ -315,72 +315,22 @@ const savePathLabels = computed<Record<string, string>>(() => ({
 
     <ServiceHealthBanner class="mt-6" />
 
-    <div
-      v-reveal
-      class="mt-6 mb-8 grid grid-cols-3 overflow-hidden rounded-2xl border border-zinc-200/80 bg-white shadow-xl shadow-black/5 dark:border-white/10 dark:bg-zinc-900 sm:mb-10"
-    >
-      <button
-        type="button"
-        class="reveal-delay-1 flex flex-col gap-0.5 p-3 text-left transition-colors hover:bg-zinc-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-amber-500 sm:p-5 dark:hover:bg-white/5"
-        @click="scrollToActiveDownloads"
-      >
-        <span class="flex items-center gap-2">
-          <UIcon name="i-lucide-download" class="hidden h-4 w-4 text-amber-600 sm:block dark:text-amber-400" />
-          <span class="text-2xl font-extrabold text-zinc-900 tabular-nums sm:text-3xl dark:text-white">
-            {{ stats.activeTorrents }}
-          </span>
-        </span>
-        <span class="truncate text-xs text-zinc-500 dark:text-zinc-400">
-          {{ user?.role === 'admin' ? t('dashboard.activeTorrentsAll') : t('dashboard.activeTorrents') }}
-        </span>
-        <span class="hidden text-xs text-zinc-400 sm:block dark:text-zinc-500">
-          {{ t('common.limit') }}: {{ user?.activeTorrentLimit }}
-        </span>
-      </button>
-
-      <button
-        type="button"
-        class="reveal-delay-2 flex flex-col gap-0.5 border-x border-zinc-200/80 p-3 text-left transition-colors hover:bg-zinc-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-amber-500 sm:p-5 dark:border-white/10 dark:hover:bg-white/5"
-        @click="goToDownloads"
-      >
-        <span class="flex items-center gap-2">
-          <UIcon name="i-lucide-clock" class="hidden h-4 w-4 text-cyan-600 sm:block dark:text-cyan-400" />
-          <span class="text-2xl font-extrabold text-zinc-900 tabular-nums sm:text-3xl dark:text-white">
-            {{ stats.downloadsToday }}
-          </span>
-        </span>
-        <span class="truncate text-xs text-zinc-500 dark:text-zinc-400">
-          {{ user?.role === 'admin' ? t('dashboard.downloadsTodayAll') : t('dashboard.downloadsToday') }}
-        </span>
-        <span class="hidden text-xs text-zinc-400 sm:block dark:text-zinc-500">
-          {{ t('common.limit') }}: {{ user?.dailyDownloadLimit }}
-        </span>
-      </button>
-
-      <button
-        type="button"
-        class="reveal-delay-3 flex flex-col gap-0.5 p-3 text-left transition-colors hover:bg-zinc-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-amber-500 sm:p-5 dark:hover:bg-white/5"
-        @click="goToDownloads"
-      >
-        <span class="flex items-center gap-2">
-          <UIcon name="i-lucide-check-circle" class="hidden h-4 w-4 text-green-600 sm:block dark:text-green-400" />
-          <span class="text-2xl font-extrabold text-zinc-900 tabular-nums sm:text-3xl dark:text-white">
-            {{ stats.completedToday }}
-          </span>
-        </span>
-        <span class="truncate text-xs text-zinc-500 dark:text-zinc-400">
-          {{ user?.role === 'admin' ? t('dashboard.completedAll') : t('dashboard.completed') }}
-        </span>
-        <span class="hidden text-xs text-zinc-400 sm:block dark:text-zinc-500">
-          {{ t('dashboard.maxSize') }}: {{ user?.maxTorrentSizeGb }}GB
-        </span>
-      </button>
+    <div v-reveal>
+      <HomeStatsStrip
+        :stats="stats"
+        :is-admin="user?.role === 'admin'"
+        :active-torrent-limit="user?.activeTorrentLimit"
+        :daily-download-limit="user?.dailyDownloadLimit"
+        :max-torrent-size-gb="user?.maxTorrentSizeGb"
+        @scroll-active="scrollToActiveDownloads"
+        @go-downloads="goToDownloads"
+      />
     </div>
 
     <section id="active-downloads" v-reveal class="mb-10 scroll-mt-16">
       <div class="mb-4 flex items-center justify-between gap-3">
-        <h2 class="flex items-center gap-2 text-lg font-semibold text-zinc-900 dark:text-white">
-          {{ t('dashboard.activeTorrents') }}
+        <h2 class="flex min-w-0 items-center gap-2 text-lg font-semibold text-zinc-900 dark:text-white">
+          <span class="truncate">{{ t('dashboard.activeTorrents') }}</span>
           <span
             v-if="activeDownloads.length > 0"
             class="rounded-full bg-amber-500/10 px-2 py-0.5 text-xs font-semibold text-amber-700 tabular-nums dark:text-amber-400"
@@ -392,6 +342,7 @@ const savePathLabels = computed<Record<string, string>>(() => ({
           to="/dashboard/downloads"
           variant="ghost"
           size="sm"
+          class="shrink-0"
           :label="t('dashboard.myDownloads')"
           trailing-icon="i-lucide-arrow-right"
         />
