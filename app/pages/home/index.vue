@@ -367,11 +367,11 @@ const savePathLabels = computed<Record<string, string>>(() => ({
         <UButton to="/browse" icon="i-lucide-search" :label="t('dashboard.browse')" class="mt-4" />
       </div>
 
-      <div class="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-4 pt-1 scrollbar-hide sm:-mx-6 sm:px-6">
+      <div class="-mx-4 flex snap-x snap-mandatory scroll-px-6 gap-4 overflow-x-auto px-6 pb-4 pt-1 scrollbar-hide sm:-mx-6 sm:px-6">
         <article
           v-for="dl in activeDownloads"
           :key="dl.id"
-          class="group flex w-[calc(100vw-2rem)] shrink-0 snap-start overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm transition-shadow duration-200 hover:shadow-lg dark:border-white/10 dark:bg-zinc-900/60 sm:block sm:w-60"
+          class="group flex w-[calc(100vw-3rem)] shrink-0 snap-start overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm transition-shadow duration-200 hover:shadow-lg dark:border-white/10 dark:bg-zinc-900/60 sm:block sm:w-60"
           :role="getDownloadBrowsePath(dl) !== null ? 'link' : undefined"
           :tabindex="getDownloadBrowsePath(dl) !== null ? 0 : undefined"
           :aria-label="
@@ -567,7 +567,7 @@ const savePathLabels = computed<Record<string, string>>(() => ({
           trailing-icon="i-lucide-arrow-right"
         />
       </div>
-      <div class="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-4 pt-1 scrollbar-hide sm:-mx-6 sm:px-6">
+      <div class="-mx-4 flex snap-x snap-mandatory scroll-px-6 gap-4 overflow-x-auto px-6 pb-4 pt-1 scrollbar-hide sm:-mx-6 sm:px-6">
         <button
           v-for="item in wishlistPreview"
           :key="item.id"
