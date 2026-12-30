@@ -20,6 +20,7 @@ useSeoMeta({
 const users = ref<AdminUser[]>([])
 const loading = ref(true)
 const showModal = ref(false)
+useScrollLock(() => showModal.value)
 const editingUser = ref<AdminUser | null>(null)
 const form = reactive({
   username: '',
@@ -51,6 +52,7 @@ const showGeneratedPassword = ref(false)
 const passwordFocused = ref(false)
 const syncingUserId = ref<string | null>(null)
 const tempPasswordModal = ref(false)
+useScrollLock(() => tempPasswordModal.value)
 const tempPasswordValue = ref('')
 
 const syncStatusColor = (status: string) => {

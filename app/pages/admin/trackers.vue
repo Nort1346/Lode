@@ -19,6 +19,7 @@ useSeoMeta({
 const trackers = ref<CustomTracker[]>([])
 const loading = ref(true)
 const showModal = ref(false)
+useScrollLock(() => showModal.value)
 const editTracker = ref<CustomTracker | null>(null)
 const authMethod = ref<'cookie' | 'login'>('cookie')
 const formTrackerType = ref<'guid' | 'counting'>('counting')

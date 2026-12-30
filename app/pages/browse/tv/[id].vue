@@ -427,6 +427,7 @@ const wishlisted = ref(false)
 
 const debugOpenKey = ref<string | null>(null)
 const requestModalOpen = ref(false)
+useScrollLock(() => requestModalOpen.value)
 const requestNote = ref('')
 const { t } = useI18n()
 const toast = useToast()

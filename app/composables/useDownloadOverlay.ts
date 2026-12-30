@@ -58,12 +58,16 @@ export function useDownloadOverlay() {
     fadeTimer = null
   }
 
+  // Shared ref-counted lock: releasing it must not unlock a modal/sidebar
+  // that opened on top of the overlay.
+  let releaseScrollLock: (() => void) | null = null
+
   function startDownload(downloadLabel: string) {
     active.value = true
     label.value = downloadLabel
     currentMessage.value = downloadLabel
     fading.value = false
-    document.body.style.overflow = 'hidden'
+    releaseScrollLock ??= acquireScrollLock()
     shufflePool()
     clearAllTimers()
     startRotation()
@@ -73,7 +77,8 @@ export function useDownloadOverlay() {
     active.value = false
     clearAllTimers()
     fading.value = false
-    document.body.style.overflow = ''
+    releaseScrollLock?.()
+    releaseScrollLock = null
   }
 
   onUnmounted(() => {
@@ -84,7 +89,6 @@ export function useDownloadOverlay() {
       return
     }
     clearAllTimers()
-    document.body.style.overflow = ''
   })
 
   return { active, label, currentMessage, fading, startDownload, finishDownload }

@@ -24,6 +24,49 @@ const sidebarAvatarSrc = computed(() => {
 })
 
 const mobileOpen = ref(false)
+const mobileSidebarRef = ref<HTMLElement | null>(null)
+let previouslyFocused: HTMLElement | null = null
+
+// Page must not scroll behind the mobile drawer (or the blocking dialogs).
+useScrollLock(() => mobileOpen.value)
+useScrollLock(() => me.value?.mustChangePassword === true || downloadBlockedVisible.value)
+
+// Keep focus inside the open drawer and hand it back to the menu button on close.
+watch(mobileOpen, async (open) => {
+  if (open) {
+    previouslyFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    await nextTick()
+    mobileSidebarRef.value
+      ?.querySelector<HTMLElement>('[data-sidebar-close]')
+      ?.focus({ preventScroll: true })
+  } else {
+    previouslyFocused?.focus({ preventScroll: true })
+    previouslyFocused = null
+  }
+})
+
+function handleSidebarKeydown(e: KeyboardEvent) {
+  if (e.key === 'Escape') {
+    mobileOpen.value = false
+    return
+  }
+  if (e.key !== 'Tab' || mobileSidebarRef.value === null) return
+  const focusables = Array.from(
+    mobileSidebarRef.value.querySelectorAll<HTMLElement>(
+      'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
+    )
+  ).filter((el) => el.offsetParent !== null || el === document.activeElement)
+  if (focusables.length === 0) return
+  const first = focusables[0]
+  const last = focusables[focusables.length - 1]
+  if (e.shiftKey && document.activeElement === first) {
+    e.preventDefault()
+    last?.focus({ preventScroll: true })
+  } else if (!e.shiftKey && document.activeElement === last) {
+    e.preventDefault()
+    first?.focus({ preventScroll: true })
+  }
+}
 
 const isAdmin = computed(() => user.value?.role === 'admin')
 const canSubmit = computed(() => me.value?.canSubmit === true || isAdmin.value)
@@ -118,15 +161,6 @@ watch(
       data-mobile-header
       class="lg:hidden sticky top-0 z-30 flex h-14 items-center justify-between border-b border-zinc-200 bg-white/85 px-4 backdrop-blur-md dark:border-white/10 dark:bg-zinc-900/80"
     >
-      <button
-        type="button"
-        aria-label="Menu"
-        class="flex size-11 items-center justify-center rounded-xl hover:bg-zinc-100 text-zinc-600 dark:text-zinc-400 dark:hover:bg-white/5"
-        @click="mobileOpen = true"
-      >
-        <UIcon name="i-lucide-menu" class="size-5" />
-      </button>
-
       <NuxtLink to="/home" class="flex items-center gap-2 text-3xl font-black text-gradient">
         <img src="/logo.svg" alt="" class="size-9" />
         Lode
@@ -142,14 +176,31 @@ watch(
         >
           <UIcon :name="isDark ? 'i-lucide-sun' : 'i-lucide-moon'" class="size-5" />
         </button>
+        <button
+          type="button"
+          aria-label="Menu"
+          class="flex size-11 items-center justify-center rounded-xl hover:bg-zinc-100 text-zinc-600 dark:text-zinc-400 dark:hover:bg-white/5"
+          @click="mobileOpen = true"
+        >
+          <UIcon name="i-lucide-menu" class="size-5" />
+        </button>
       </div>
     </div>
 
     <!-- Mobile overlay -->
     <div v-if="mobileOpen" class="mobile-overlay lg:hidden" @click="mobileOpen = false" />
 
-    <!-- Mobile sidebar -->
-    <div class="mobile-sidebar sidebar lg:hidden" :class="{ open: mobileOpen }">
+    <!-- Mobile sidebar: right-edge drawer, flush to the viewport edge -->
+    <div
+      ref="mobileSidebarRef"
+      class="mobile-sidebar sidebar lg:hidden"
+      :class="{ open: mobileOpen }"
+      :inert="!mobileOpen"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Menu"
+      @keydown="handleSidebarKeydown"
+    >
       <div class="flex h-full flex-col p-4">
         <div class="mb-4 flex items-center justify-between">
           <NuxtLink to="/home" class="flex items-center gap-2.5 text-4xl font-black text-gradient">
@@ -158,6 +209,7 @@ watch(
           </NuxtLink>
           <button
             type="button"
+            data-sidebar-close
             aria-label="Close"
             class="flex size-11 items-center justify-center rounded-xl hover:bg-zinc-100 text-zinc-500 dark:hover:bg-white/5"
             @click="mobileOpen = false"
@@ -166,7 +218,7 @@ watch(
           </button>
         </div>
 
-        <nav class="flex-1 space-y-6 overflow-y-auto">
+        <nav class="min-h-0 flex-1 space-y-6 overflow-y-auto overscroll-contain">
           <div v-for="group in navGroups" :key="group.label">
             <p class="mb-2 px-3 text-[11px] font-semibold tracking-widest text-zinc-400 uppercase">
               {{ group.label }}
