@@ -145,6 +145,27 @@ describe('cache', () => {
     })
   })
 
+  describe('in-memory fallback without Redis', () => {
+    it('round-trips values when redisUrl is empty', async () => {
+      stubRuntimeConfig({ redisUrl: '' })
+      cache = await import('#server/utils/cache')
+
+      await cache.cacheSet('mem-key', { data: 42 }, 300)
+
+      expect(mockRedisInstance.set).not.toHaveBeenCalled()
+      await expect(cache.cacheGet<{ data: number }>('mem-key')).resolves.toEqual({ data: 42 })
+    })
+
+    it('expires in-memory entries', async () => {
+      stubRuntimeConfig({ redisUrl: '' })
+      cache = await import('#server/utils/cache')
+
+      await cache.cacheSet('mem-expired', 'value', 0)
+
+      await expect(cache.cacheGet('mem-expired')).resolves.toBeNull()
+    })
+  })
+
   describe('CACHE_TTL', () => {
     it('exposes the documented TTL values', () => {
       expect(cache.CACHE_TTL).toEqual({

@@ -44,7 +44,7 @@ const { t } = useI18n()
 
     <button
       type="button"
-      class="flex min-h-[108px] flex-col items-start gap-2 p-3 text-left transition-colors duration-150 hover:bg-zinc-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-amber-500 active:bg-zinc-100 sm:min-h-0 sm:items-stretch sm:gap-1 sm:border-r sm:p-5 dark:border-white/10 dark:hover:bg-white/5 dark:active:bg-white/10"
+      class="flex min-h-[108px] flex-col items-start gap-2 border-zinc-200/80 p-3 text-left transition-colors duration-150 hover:bg-zinc-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-amber-500 active:bg-zinc-100 sm:min-h-0 sm:items-stretch sm:gap-1 sm:border-r sm:p-5 dark:border-white/10 dark:hover:bg-white/5 dark:active:bg-white/10"
       @click="emit('goDownloads')"
     >
       <span class="flex items-center gap-3">

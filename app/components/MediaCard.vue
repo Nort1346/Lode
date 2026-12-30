@@ -48,18 +48,16 @@
       />
 
       <div
-        class="absolute right-0 bottom-0 left-0 p-3 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+        v-if="hasGenres"
+        class="absolute inset-x-0 bottom-0 flex flex-wrap justify-center gap-1 p-3 opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-within:opacity-100"
       >
-        <div v-if="hasGenres" class="flex flex-wrap gap-1">
-          <span
-            v-for="g in topGenres"
-            :key="g"
-            class="rounded-md bg-white/20 px-1.5 py-0.5 text-[10px] font-medium text-white/90 backdrop-blur-sm"
-          >
-            {{ g }}
-          </span>
-        </div>
-        <p v-else class="line-clamp-2 text-sm text-white">{{ overview }}</p>
+        <span
+          v-for="g in topGenres"
+          :key="g"
+          class="rounded-md bg-white/20 px-1.5 py-0.5 text-[10px] font-medium text-white/90 backdrop-blur-sm"
+        >
+          {{ g }}
+        </span>
       </div>
     </div>
 
