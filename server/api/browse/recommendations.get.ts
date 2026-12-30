@@ -10,13 +10,14 @@ export default defineEventHandler(async (event) => {
   }
 
   const query = getQuery(event)
-  const type = query.type as string
+  const rawType = query.type as string
   const id = Number(query.id)
   const locale = (query.locale as string) ?? 'en'
 
-  if (!['movie', 'tv'].includes(type) || isNaN(id)) {
+  if (!['movie', 'tv'].includes(rawType) || isNaN(id)) {
     throw createError({ statusCode: 400, statusMessage: 'Invalid params' })
   }
+  const type = rawType as 'movie' | 'tv'
 
   try {
     const providers = await getActiveSyncProviders()
@@ -39,7 +40,7 @@ export default defineEventHandler(async (event) => {
         overview: item.overview,
         posterUrl: getImageUrl(item.poster_path),
         backdropUrl: getImageUrl(item.backdrop_path ?? null, 'w780'),
-        year: (item.release_date ?? item.first_air_date ?? '').slice(0, 4),
+        year: ('release_date' in item ? item.release_date : item.first_air_date).slice(0, 4),
         rating: item.vote_average,
         inLibrary: false,
         logoUrl: logoMap.get(item.id) ?? null
