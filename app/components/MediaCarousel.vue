@@ -20,7 +20,7 @@
       <button
         v-if="hasOverflow && !isAtStart"
         :aria-label="t('common.scrollLeft')"
-        class="absolute top-1/2 left-0 z-30 -translate-y-[calc(50%+2rem)] flex size-11 items-center justify-center rounded-full bg-white/90 shadow-md opacity-100 transition-opacity hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 lg:opacity-0 lg:group-hover/carousel:opacity-100 lg:group-focus-within/carousel:opacity-100 dark:bg-zinc-800/90 dark:hover:bg-zinc-800"
+        class="absolute top-1/2 left-0 z-30 -translate-y-[calc(50%+2rem)] flex size-11 items-center justify-center rounded-full bg-white/90 shadow-md pointer-events-none opacity-0 transition-[opacity,background-color] hover:bg-white focus-visible:pointer-events-auto focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 group-hover/carousel:pointer-events-auto group-hover/carousel:opacity-100 group-focus-within/carousel:pointer-events-auto group-focus-within/carousel:opacity-100 dark:bg-zinc-800/90 dark:hover:bg-zinc-800"
         @click="scroll(-1)"
       >
         <UIcon name="i-lucide-chevron-left" class="size-6 text-zinc-700 dark:text-zinc-300" />
@@ -52,7 +52,7 @@
       <button
         v-if="hasOverflow && !isAtEnd"
         :aria-label="t('common.scrollRight')"
-        class="absolute top-1/2 right-0 z-30 -translate-y-[calc(50%+2rem)] flex size-11 items-center justify-center rounded-full bg-white/90 shadow-md opacity-100 transition-opacity hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 lg:opacity-0 lg:group-hover/carousel:opacity-100 lg:group-focus-within/carousel:opacity-100 dark:bg-zinc-800/90 dark:hover:bg-zinc-800"
+        class="absolute top-1/2 right-0 z-30 -translate-y-[calc(50%+2rem)] flex size-11 items-center justify-center rounded-full bg-white/90 shadow-md pointer-events-none opacity-0 transition-[opacity,background-color] hover:bg-white focus-visible:pointer-events-auto focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 group-hover/carousel:pointer-events-auto group-hover/carousel:opacity-100 group-focus-within/carousel:pointer-events-auto group-focus-within/carousel:opacity-100 dark:bg-zinc-800/90 dark:hover:bg-zinc-800"
         @click="scroll(1)"
       >
         <UIcon name="i-lucide-chevron-right" class="size-6 text-zinc-700 dark:text-zinc-300" />
