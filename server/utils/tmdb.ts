@@ -258,6 +258,9 @@ export async function getMovieDetails(id: number, locale = 'en'): Promise<TmdbMo
   if (!response.ok) throwTmdbError(response)
 
   const data = (await response.json()) as TmdbMovie & { external_ids?: { imdb_id: string | null } }
+  if (pickTrailer(data.videos?.results) === null) {
+    data.videos = await fetchEnglishVideos('movie', id)
+  }
   const result: TmdbMovie = {
     ...data,
     imdb_id: data.external_ids?.imdb_id ?? null
@@ -282,6 +285,37 @@ export async function getTvShowDetails(id: number, locale = 'en'): Promise<TmdbT
   if (!response.ok) throwTmdbError(response)
 
   const data = (await response.json()) as TmdbTvShow
+  if (pickTrailer(data.videos?.results) === null) {
+    data.videos = await fetchEnglishVideos('tv', id)
+  }
+  await cacheSet(cacheKey, data, CACHE_TTL.TMDB_DETAILS)
+  return data
+}
+
+// Videos are localized by the details request language; most titles have no
+// trailer in e.g. Polish. Fall back to the English video list so the trailer
+// button does not depend on the UI locale.
+async function fetchEnglishVideos(
+  mediaType: 'movie' | 'tv',
+  id: number
+): Promise<{ results: TmdbVideo[] }> {
+  const cacheKey = `tmdb:videos:en-US:${mediaType}:${id}`
+  const cached = await cacheGet<{ results: TmdbVideo[] }>(cacheKey)
+  if (cached !== null) return cached
+
+  const url = new URL(`${resolveTmdbBase()}/${mediaType}/${id}/videos`)
+  url.searchParams.set('api_key', getApiKey())
+  url.searchParams.set('language', 'en-US')
+
+  let response: Response
+  try {
+    response = await fetch(url.toString())
+  } catch {
+    return { results: [] }
+  }
+  if (!response || !response.ok) return { results: [] }
+
+  const data = (await response.json()) as { results: TmdbVideo[] }
   await cacheSet(cacheKey, data, CACHE_TTL.TMDB_DETAILS)
   return data
 }
