@@ -72,7 +72,7 @@ watch(
         <USkeleton
           v-for="n in 5"
           :key="`shelf-skeleton-${n}`"
-          class="aspect-video w-[calc(100%/1.12)] shrink-0 rounded-xl me-4 sm:w-[calc(100%/3.3)] xl:w-[calc(100%/4.2)]"
+          class="aspect-video w-[calc(100%/1.08)] shrink-0 rounded-xl me-[1.5%] sm:w-[calc(100%/2.15)] md:w-[calc(100%/3.2)] xl:w-[calc(100%/4.35)]"
         />
       </div>
     </div>
@@ -176,7 +176,7 @@ watch(
             :key="`${item.type}-${item.id}`"
             type="button"
             :aria-label="item.title"
-            class="group relative aspect-video w-[calc(100%/1.12)] flex-none snap-start overflow-hidden rounded-xl bg-zinc-200 text-left me-4 ring-2 ring-transparent transition-[width,margin,opacity,box-shadow] duration-500 ease-out focus-visible:outline-none focus-visible:ring-amber-500 dark:bg-white/5 sm:w-[calc(100%/3.3)] xl:w-[calc(100%/4.2)]"
+            class="group relative aspect-video w-[calc(100%/1.08)] flex-none snap-start overflow-hidden rounded-xl bg-zinc-200 text-left me-[1.5%] ring-2 ring-transparent transition-[width,margin,opacity,box-shadow] duration-500 ease-out focus-visible:outline-none focus-visible:ring-amber-500 dark:bg-white/5 sm:w-[calc(100%/2.15)] md:w-[calc(100%/3.2)] xl:w-[calc(100%/4.35)]"
             :class="`${item.type}-${item.id}` === `${featured.type}-${featured.id}` ? 'pointer-events-none opacity-0' : ''"
             :style="`${item.type}-${item.id}` === `${featured.type}-${featured.id}` ? { width: '0px', marginInlineEnd: '0px' } : undefined"
             @click="goToItem(item)"
