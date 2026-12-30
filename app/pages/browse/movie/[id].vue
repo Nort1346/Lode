@@ -32,7 +32,7 @@
       </template>
       <template #secondary-actions>
         <UButton
-          v-if="requestStatus === null"
+          v-if="requestStatus === null && !movie.inLibrary"
           color="primary"
           variant="soft"
           icon="i-lucide-message-square-plus"
@@ -76,6 +76,7 @@
 
     <div class="relative z-10 mt-10">
       <ServiceHealthBanner />
+
 
       <div class="mb-3 flex flex-wrap items-center gap-x-3 gap-y-2">
         <h2 class="flex items-center text-xl font-bold text-zinc-900 dark:text-white">
@@ -207,13 +208,14 @@
               icon="i-lucide-download"
               :loading="downloadingIdx === idx"
               :disabled="
+                movie.inLibrary ||
                 downloadActive ||
                 (torrent.magnetLink === null && torrent.guid === null && torrent.downloadUrl === null) ||
                 isPrivateLimitExceeded(torrent)
               "
               @click="downloadTorrent(torrent, idx)"
             >
-              {{ isPrivateLimitExceeded(torrent) ? t('movie.limitReached') : t('movie.download') }}
+              {{ movie.inLibrary ? t('detail.inLibrary') : isPrivateLimitExceeded(torrent) ? t('movie.limitReached') : t('movie.download') }}
             </UButton>
             <UButton
               v-if="isDev"
@@ -309,7 +311,9 @@
             :torrent="torrent"
             :loading="downloadingOtherIdx === otherIdx"
             :disabled="
-              downloadActive || (torrent.magnetLink === null && torrent.guid === null && torrent.downloadUrl === null)
+              movie.inLibrary ||
+              downloadActive ||
+              (torrent.magnetLink === null && torrent.guid === null && torrent.downloadUrl === null)
             "
             :limit-exceeded="isPrivateLimitExceeded(torrent)"
             :is-dev="isDev"
@@ -428,10 +432,7 @@ const heroMeta = computed<HeroMeta[]>(() => {
 
 const heroFacts = computed<HeroMeta[]>(() => {
   if (movie.value === null) return []
-  const items: HeroMeta[] = []
-  const statusLabel = statusLabelFor(movie.value.status)
-  if (statusLabel !== null) items.push({ icon: 'i-lucide-info', text: statusLabel })
-  return items
+  return []
 })
 
 const { data: recommendationsData, pending: recommendationsPending } = useFetch<{
@@ -635,6 +636,7 @@ async function toggleWishlist() {
 }
 
 async function downloadTorrent(torrent: Torrent, idx: number, group: 'main' | 'other' = 'main') {
+  if (movie.value?.inLibrary === true) return
   const hasMagnet = torrent.magnetLink !== null && torrent.magnetLink.length > 0
   const hasGuid = torrent.guid !== null && torrent.guid.length > 0
   const hasDownloadUrl = torrent.downloadUrl !== null && torrent.downloadUrl.length > 0

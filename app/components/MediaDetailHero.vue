@@ -147,6 +147,7 @@ function chipClass(tone: HeroMeta['tone']): string {
         <p v-if="originalTitle !== title" class="mb-2 text-base text-white/60">{{ originalTitle }}</p>
 
         <div class="mt-4 flex flex-wrap items-center gap-2">
+          <InLibraryBadge v-if="inLibrary" />
           <span
             v-for="item in meta"
             :key="item.text"

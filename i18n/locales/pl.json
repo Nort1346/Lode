@@ -982,6 +982,7 @@
     "statusReturning": "Wracający serial",
     "statusEnded": "Zakończony",
     "startHint": "Nie wiesz od czego zacząć? Zacznij od pakietu sezonu.",
-    "startHintMovie": "Nie wiesz od czego zacząć? Zacznij od wyniku oznaczonego „Polecane”."
+    "startHintMovie": "Nie wiesz od czego zacząć? Zacznij od wyniku oznaczonego „Polecane”.",
+    "inLibrary": "W bibliotece"
   }
 }

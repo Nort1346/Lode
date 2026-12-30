@@ -982,6 +982,7 @@
     "statusReturning": "Laufende Serie",
     "statusEnded": "Beendet",
     "startHint": "Weißt du nicht, wo du anfangen sollst? Beginne mit einem Staffelpaket.",
-    "startHintMovie": "Weißt du nicht, wo du anfangen sollst? Beginne mit einem als „Empfohlen\" markierten Treffer."
+    "startHintMovie": "Weißt du nicht, wo du anfangen sollst? Beginne mit einem als „Empfohlen\" markierten Treffer.",
+    "inLibrary": "In der Bibliothek"
   }
 }

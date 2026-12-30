@@ -982,6 +982,7 @@
     "statusReturning": "Serie en curso",
     "statusEnded": "Finalizada",
     "startHint": "¿No sabes por dónde empezar? Empieza con un pack de temporada.",
-    "startHintMovie": "¿No sabes por dónde empezar? Empieza con un resultado marcado como «Recomendado»."
+    "startHintMovie": "¿No sabes por dónde empezar? Empieza con un resultado marcado como «Recomendado».",
+    "inLibrary": "En la biblioteca"
   }
 }
