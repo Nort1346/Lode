@@ -227,6 +227,12 @@ async function cancelTorrent(dl: Download) {
   }
 }
 
+// Rows created before the w342 switch still store a w185 URL; upscale those
+// on the fly so the 240px card does not stretch a 185px image.
+function posterSrc(url: string | null): string | null {
+  return url?.replace('/w185/', '/w342/') ?? null
+}
+
 function getDisplayName(dl: Download): string {
   return dl.label || dl.torrentName || dl.magnetLink.substring(0, 60) + '...'
 }
@@ -263,15 +269,15 @@ function prepDetail(dl: Download): string {
   return formatPrepTime(dl)
 }
 
-const statusColors: Record<string, string> = {
-  checking: 'bg-teal-500/15 text-teal-700 dark:text-teal-400',
-  downloading: 'bg-cyan-500/15 text-cyan-700 dark:text-cyan-400',
-  completed: 'bg-green-500/15 text-green-700 dark:text-green-400',
-  pending: 'bg-amber-500/15 text-amber-700 dark:text-amber-400',
-  failed: 'bg-red-500/15 text-red-700 dark:text-red-400',
-  disk_full: 'bg-orange-500/15 text-orange-700 dark:text-orange-400',
-  paused: 'bg-purple-500/15 text-purple-700 dark:text-purple-400',
-  removed: 'bg-zinc-500/15 text-zinc-500 dark:text-zinc-500'
+const statusDotColors: Record<string, string> = {
+  checking: 'bg-teal-400',
+  downloading: 'bg-cyan-400',
+  completed: 'bg-green-400',
+  pending: 'bg-amber-400',
+  failed: 'bg-red-400',
+  disk_full: 'bg-orange-400',
+  paused: 'bg-purple-400',
+  removed: 'bg-zinc-400'
 }
 
 const savePathLabels = computed<Record<string, string>>(() => ({
@@ -361,11 +367,11 @@ const savePathLabels = computed<Record<string, string>>(() => ({
         <UButton to="/browse" icon="i-lucide-search" :label="t('dashboard.browse')" class="mt-4" />
       </div>
 
-      <div class="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-4 pt-1 scrollbar-hide sm:-mx-6 sm:px-6">
+      <div class="-mx-4 flex snap-x snap-mandatory scroll-px-6 gap-4 overflow-x-auto px-6 pb-4 pt-1 scrollbar-hide sm:-mx-6 sm:px-6">
         <article
           v-for="dl in activeDownloads"
           :key="dl.id"
-          class="group w-44 shrink-0 snap-start sm:w-52"
+          class="group flex w-[calc(100vw-3rem)] shrink-0 snap-start overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm transition-shadow duration-200 hover:shadow-lg dark:border-white/10 dark:bg-zinc-900/60 sm:block sm:w-60"
           :role="getDownloadBrowsePath(dl) !== null ? 'link' : undefined"
           :tabindex="getDownloadBrowsePath(dl) !== null ? 0 : undefined"
           :aria-label="
@@ -382,100 +388,116 @@ const savePathLabels = computed<Record<string, string>>(() => ({
           @keydown.enter.prevent="openDownload(dl)"
           @keydown.space.prevent="openDownload(dl)"
         >
-          <div class="relative aspect-2/3 overflow-hidden rounded-xl bg-zinc-200 shadow-md dark:bg-white/5 dark:shadow-black/20">
+          <div class="relative aspect-2/3 w-20 shrink-0 overflow-hidden bg-zinc-200 sm:w-full dark:bg-white/5">
             <img
-              v-if="dl.posterUrl"
-              :src="dl.posterUrl"
+              v-if="posterSrc(dl.posterUrl)"
+              :src="posterSrc(dl.posterUrl)"
               :alt="dl.label"
+              width="342"
+              height="513"
               class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
               loading="lazy"
             />
             <div v-else class="flex h-full w-full items-center justify-center">
               <UIcon name="i-lucide-film" class="h-10 w-10 text-zinc-300 dark:text-zinc-600" />
             </div>
+            <div class="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-linear-to-t from-black/55 to-transparent" />
 
             <span
-              class="absolute top-2 left-2 rounded-md px-2 py-0.5 text-xs font-semibold backdrop-blur-sm"
-              :class="statusColors[dl.status]"
+              class="absolute top-2 left-2 hidden items-center gap-1.5 rounded-full bg-black/65 px-2.5 py-1 text-xs font-semibold text-white shadow-sm backdrop-blur-sm sm:inline-flex"
             >
+              <span class="size-1.5 shrink-0 rounded-full" :class="statusDotColors[dl.status] ?? 'bg-zinc-400'" />
               {{ t(`common.status_${dl.status}`) }}
             </span>
 
             <UButton
               v-if="dl.status === 'downloading' || dl.status === 'pending' || dl.status === 'paused' || dl.status === 'checking'"
               icon="i-lucide-trash-2"
-              color="error"
-              :variant="dl.status === 'downloading' && getTorrentQuality(dl) !== 'ok' ? 'solid' : 'ghost'"
+              color="neutral"
+              variant="solid"
               size="xs"
               icon-only
               :aria-label="dl.status === 'downloading' && getTorrentQuality(dl) !== 'ok' ? t('common.deleteBad') : t('download.delete')"
               :loading="cancelling === dl.id"
-              class="absolute top-2 right-2"
+              class="absolute top-2 right-2 shadow-sm"
+              :class="dl.status === 'downloading' && getTorrentQuality(dl) !== 'ok' ? 'bg-red-600 text-white' : 'bg-black/60 text-white hover:bg-black/80'"
               @click.stop="cancelTorrent(dl)"
               @keydown.stop
             />
-
-            <span
-              v-if="dl.status === 'downloading' || dl.status === 'paused' || dl.status === 'checking'"
-              class="absolute right-2 bottom-3 rounded-md bg-black/70 px-2 py-0.5 text-xs font-bold text-white tabular-nums"
-            >
-              {{ dl.progress.toFixed(0) }}%
-            </span>
-            <div
-              v-if="dl.status === 'downloading' || dl.status === 'paused' || dl.status === 'checking'"
-              class="absolute inset-x-0 bottom-0 h-1.5 bg-black/50"
-            >
-              <div
-                class="h-full transition-[width] duration-1000 ease-linear"
-                :class="dl.status === 'checking' ? 'bg-teal-500' : qualityConfig[getTorrentQuality(dl)].bar"
-                :style="{ width: `${Math.max(dl.progress, 0.5)}%` }"
-              />
-            </div>
           </div>
 
-          <div class="mt-2 space-y-1">
-            <p
-              class="flex min-w-0 items-center gap-1 text-sm font-medium text-zinc-900 dark:text-white"
-              :class="getDownloadBrowsePath(dl) !== null ? 'group-hover:underline group-focus-visible:underline' : ''"
-            >
-              <span class="truncate">{{ getDisplayName(dl) }}</span>
-              <UIcon
-                v-if="getDownloadBrowsePath(dl) !== null"
-                name="i-lucide-chevron-right"
-                class="size-4 shrink-0 text-zinc-400 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-zinc-600 dark:text-zinc-500 dark:group-hover:text-zinc-300"
-              />
+          <div class="min-w-0 flex-1 space-y-2 p-3 sm:space-y-3 sm:p-4">
+            <p class="flex items-center gap-1.5 text-xs font-semibold text-zinc-500 dark:text-zinc-400 sm:hidden">
+              <span class="size-1.5 shrink-0 rounded-full" :class="statusDotColors[dl.status] ?? 'bg-zinc-400'" />
+              {{ t(`common.status_${dl.status}`) }}
             </p>
-            <p v-if="dl.torrentName && dl.torrentName !== dl.label" class="truncate text-xs text-zinc-400 dark:text-zinc-500">
-              {{ dl.torrentName }}
-            </p>
+            <div class="min-w-0">
+              <p
+                class="flex min-w-0 items-center gap-1 text-sm font-semibold text-zinc-900 dark:text-white"
+                :class="getDownloadBrowsePath(dl) !== null ? 'group-hover:underline group-focus-visible:underline' : ''"
+              >
+                <span class="truncate">{{ getDisplayName(dl) }}</span>
+                <UIcon
+                  v-if="getDownloadBrowsePath(dl) !== null"
+                  name="i-lucide-chevron-right"
+                  class="size-4 shrink-0 text-zinc-400 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-zinc-600 dark:text-zinc-500 dark:group-hover:text-zinc-300"
+                />
+              </p>
+              <p v-if="dl.torrentName && dl.torrentName !== dl.label" class="mt-0.5 truncate text-xs text-zinc-400 dark:text-zinc-500">
+                {{ dl.torrentName }}
+              </p>
+            </div>
 
-            <div class="flex items-center gap-1.5 pt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
-              <span v-if="dl.numSeeds > 0 && dl.status !== 'checking'">
-                <UIcon name="i-lucide-arrow-up" class="inline size-3" />{{ dl.numSeeds }}
-              </span>
-              <span v-if="dl.numLeechs > 0 && dl.status !== 'checking'">
-                <UIcon name="i-lucide-arrow-down" class="inline size-3" />{{ dl.numLeechs }}
-              </span>
-              <span v-if="dl.status !== 'paused' && dl.status !== 'checking' && dl.status !== 'completed'">
-                {{ t('common.eta') }}:
-                <span
-                  :class="
-                    etaState(dl) === 'collecting'
-                      ? 'animate-pulse font-medium text-amber-600 dark:text-amber-400'
-                      : 'font-medium text-zinc-900 dark:text-white'
-                  "
-                >
-                  {{ etaLabel(dl) }}
+            <div v-if="dl.status === 'downloading' || dl.status === 'paused' || dl.status === 'checking'" class="space-y-1.5">
+              <div class="flex items-baseline justify-between gap-3 text-xs tabular-nums">
+                <span class="font-semibold text-zinc-900 dark:text-white">{{ dl.progress.toFixed(0) }}%</span>
+                <span v-if="dl.status !== 'paused' && dl.status !== 'checking'" class="text-zinc-500 dark:text-zinc-400">
+                  {{ t('common.eta') }}:
+                  <span
+                    :class="
+                      etaState(dl) === 'collecting'
+                        ? 'animate-pulse font-medium text-amber-600 dark:text-amber-400'
+                        : 'font-medium text-zinc-900 dark:text-white'
+                    "
+                  >
+                    {{ etaLabel(dl) }}
+                  </span>
                 </span>
-              </span>
+              </div>
+              <div class="h-2 overflow-hidden rounded-full bg-zinc-200 dark:bg-white/10">
+                <div
+                  class="h-full rounded-full transition-[width] duration-1000 ease-linear"
+                  :class="dl.status === 'checking' ? 'bg-teal-500' : qualityConfig[getTorrentQuality(dl)].bar"
+                  :style="{ width: `${Math.max(dl.progress, 0.5)}%` }"
+                />
+              </div>
             </div>
 
             <div
               v-if="dl.status !== 'checking' && dl.status !== 'completed'"
-              class="flex items-center justify-between text-xs text-zinc-400 dark:text-zinc-500"
+              class="rounded-xl bg-zinc-100 px-3 py-2.5 dark:bg-white/5"
             >
-              <span>↓ {{ formatSpeed(dl.downloadSpeed) }} · ↑ {{ formatSpeed(dl.uploadSpeed) }}</span>
-              <span>{{ formatSize(dl.downloadedBytes) }} / {{ formatSize(dl.sizeBytes) }}</span>
+              <div class="grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs tabular-nums">
+                <span v-if="dl.numSeeds > 0" class="inline-flex items-center gap-1 text-zinc-500 dark:text-zinc-400">
+                  <UIcon name="i-lucide-arrow-up" class="size-3.5 text-emerald-600 dark:text-emerald-400" />
+                  {{ dl.numSeeds }}
+                </span>
+                <span v-if="dl.numLeechs > 0" class="inline-flex items-center gap-1 text-zinc-500 dark:text-zinc-400">
+                  <UIcon name="i-lucide-arrow-down" class="size-3.5 text-sky-600 dark:text-sky-400" />
+                  {{ dl.numLeechs }}
+                </span>
+                <span class="inline-flex items-center gap-1.5 whitespace-nowrap text-zinc-500 dark:text-zinc-400">
+                  <UIcon name="i-lucide-download" class="size-3.5 text-emerald-600 dark:text-emerald-400" />
+                  {{ formatSpeed(dl.downloadSpeed) }}
+                </span>
+                <span class="inline-flex items-center gap-1.5 whitespace-nowrap text-zinc-500 dark:text-zinc-400">
+                  <UIcon name="i-lucide-upload" class="size-3.5 text-sky-600 dark:text-sky-400" />
+                  {{ formatSpeed(dl.uploadSpeed) }}
+                </span>
+                <span class="col-span-2 truncate text-zinc-500 dark:text-zinc-400">
+                  {{ formatSize(dl.downloadedBytes) }} / {{ formatSize(dl.sizeBytes) }}
+                </span>
+              </div>
             </div>
 
             <div v-if="dl.status === 'completed'" class="space-y-1">
@@ -488,16 +510,16 @@ const savePathLabels = computed<Record<string, string>>(() => ({
               </div>
             </div>
 
-            <div class="flex flex-wrap items-center gap-1.5 pt-1">
-              <span v-if="dl.username" class="rounded-full bg-zinc-100 px-2 py-0.5 text-xs text-zinc-600 dark:bg-white/10 dark:text-zinc-400">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span v-if="dl.username" class="rounded-full bg-zinc-100 px-2 py-0.5 text-xs whitespace-nowrap text-zinc-600 dark:bg-white/10 dark:text-zinc-400">
                 @{{ dl.username }}
               </span>
-              <span class="rounded-full bg-amber-500/10 px-2 py-0.5 text-xs text-amber-700 dark:text-amber-400">
+              <span class="rounded-full bg-amber-500/10 px-2 py-0.5 text-xs whitespace-nowrap text-amber-700 dark:text-amber-400">
                 {{ savePathLabels[dl.savePath] || dl.savePath }}
               </span>
               <span
                 v-if="dl.resolution || dl.indexerName"
-                class="rounded-full bg-zinc-100 px-2 py-0.5 text-xs text-zinc-600 dark:bg-white/10 dark:text-zinc-400"
+                class="rounded-full bg-zinc-100 px-2 py-0.5 text-xs whitespace-nowrap text-zinc-600 dark:bg-white/10 dark:text-zinc-400"
               >
                 {{ [dl.resolution, dl.indexerName].filter(Boolean).join(' · ') }}
               </span>
@@ -545,7 +567,7 @@ const savePathLabels = computed<Record<string, string>>(() => ({
           trailing-icon="i-lucide-arrow-right"
         />
       </div>
-      <div class="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-4 pt-1 scrollbar-hide sm:-mx-6 sm:px-6">
+      <div class="-mx-4 flex snap-x snap-mandatory scroll-px-6 gap-4 overflow-x-auto px-6 pb-4 pt-1 scrollbar-hide sm:-mx-6 sm:px-6">
         <button
           v-for="item in wishlistPreview"
           :key="item.id"

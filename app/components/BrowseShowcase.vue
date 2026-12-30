@@ -123,7 +123,6 @@ watch(
               <UIcon name="i-lucide-star" class="size-3" />
               {{ featured.rating.toFixed(1) }}
             </span>
-            <span v-if="featured.year" class="text-sm text-white/60">{{ featured.year }}</span>
             <span
               v-if="featured.inLibrary"
               class="flex items-center gap-1 rounded-md bg-green-500/80 px-2 py-0.5 text-xs font-semibold text-white backdrop-blur-sm"
@@ -131,6 +130,7 @@ watch(
               <UIcon name="i-lucide-check" class="size-3" />
               {{ t('browse.inLibrary') }}
             </span>
+            <span v-if="featured.year" class="text-sm text-white/60">{{ featured.year }}</span>
           </div>
           <img
             v-if="featured.logoUrl"
