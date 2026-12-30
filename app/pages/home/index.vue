@@ -365,7 +365,7 @@ const savePathLabels = computed<Record<string, string>>(() => ({
         <article
           v-for="dl in activeDownloads"
           :key="dl.id"
-          class="group w-60 shrink-0 snap-start overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm transition-shadow duration-200 hover:shadow-lg dark:border-white/10 dark:bg-zinc-900/60 sm:w-72"
+          class="group flex w-[calc(100vw-2rem)] shrink-0 snap-start overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm transition-shadow duration-200 hover:shadow-lg dark:border-white/10 dark:bg-zinc-900/60 sm:block sm:w-72"
           :role="getDownloadBrowsePath(dl) !== null ? 'link' : undefined"
           :tabindex="getDownloadBrowsePath(dl) !== null ? 0 : undefined"
           :aria-label="
@@ -382,7 +382,7 @@ const savePathLabels = computed<Record<string, string>>(() => ({
           @keydown.enter.prevent="openDownload(dl)"
           @keydown.space.prevent="openDownload(dl)"
         >
-          <div class="relative aspect-2/3 overflow-hidden bg-zinc-200 dark:bg-white/5">
+          <div class="relative aspect-2/3 w-20 shrink-0 overflow-hidden bg-zinc-200 sm:w-full dark:bg-white/5">
             <img
               v-if="dl.posterUrl"
               :src="dl.posterUrl"
@@ -396,7 +396,7 @@ const savePathLabels = computed<Record<string, string>>(() => ({
             <div class="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-linear-to-t from-black/55 to-transparent" />
 
             <span
-              class="absolute top-2 left-2 inline-flex items-center gap-1.5 rounded-full bg-black/65 px-2.5 py-1 text-xs font-semibold text-white shadow-sm backdrop-blur-sm"
+              class="absolute top-2 left-2 hidden items-center gap-1.5 rounded-full bg-black/65 px-2.5 py-1 text-xs font-semibold text-white shadow-sm backdrop-blur-sm sm:inline-flex"
             >
               <span class="size-1.5 shrink-0 rounded-full" :class="statusDotColors[dl.status] ?? 'bg-zinc-400'" />
               {{ t(`common.status_${dl.status}`) }}
@@ -418,7 +418,11 @@ const savePathLabels = computed<Record<string, string>>(() => ({
             />
           </div>
 
-          <div class="space-y-3 p-4">
+          <div class="min-w-0 flex-1 space-y-2 p-3 sm:space-y-3 sm:p-4">
+            <p class="flex items-center gap-1.5 text-xs font-semibold text-zinc-500 dark:text-zinc-400 sm:hidden">
+              <span class="size-1.5 shrink-0 rounded-full" :class="statusDotColors[dl.status] ?? 'bg-zinc-400'" />
+              {{ t(`common.status_${dl.status}`) }}
+            </p>
             <div class="min-w-0">
               <p
                 class="flex min-w-0 items-center gap-1 text-sm font-semibold text-zinc-900 dark:text-white"
