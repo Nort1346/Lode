@@ -15,8 +15,11 @@ import {
   getMovieDetails,
   getTrending,
   getMoviesByGenre,
-  getLogosForItems
+  getLogosForItems,
+  pickTrailer,
+  trailerEmbedUrl
 } from '#server/utils/tmdb'
+import type { TmdbVideo } from '#server/types/tmdb'
 
 const mockFetch = vi.fn()
 
@@ -201,6 +204,25 @@ describe('tmdb network helpers', () => {
     const map = await getLogosForItems([{ id: 7, media_type: 'movie' }], 'pl')
 
     expect(map.get(7)).toBe('https://image.tmdb.org/t/p/original/pl.jpg')
+  })
+
+  it('pickTrailer prefers an official YouTube trailer', () => {
+    const videos: TmdbVideo[] = [
+      { key: 'teaser1', site: 'YouTube', type: 'Teaser', official: true, name: 'Teaser' },
+      { key: 'trailer1', site: 'YouTube', type: 'Trailer', official: true, name: 'Trailer' },
+      { key: 'trailer2', site: 'YouTube', type: 'Trailer', official: false, name: 'Trailer 2' }
+    ]
+    expect(pickTrailer(videos)?.key).toBe('trailer1')
+    expect(trailerEmbedUrl(videos[1]!)).toBe('https://www.youtube-nocookie.com/embed/trailer1?autoplay=1&rel=0')
+  })
+
+  it('pickTrailer falls back to Vimeo and returns null for unsupported sites', () => {
+    const vimeo: TmdbVideo = { key: 'v1', site: 'Vimeo', type: 'Trailer', official: false, name: 'V' }
+    expect(pickTrailer([vimeo])?.key).toBe('v1')
+    expect(trailerEmbedUrl(vimeo)).toBe('https://player.vimeo.com/video/v1?autoplay=1')
+    expect(pickTrailer([{ key: 'x', site: 'Dailymotion', type: 'Trailer', official: true, name: 'D' }])).toBeNull()
+    expect(pickTrailer([])).toBeNull()
+    expect(pickTrailer(undefined)).toBeNull()
   })
 
   it('getLogosForItems caches the none sentinel when the images call fails', async () => {

@@ -7,7 +7,8 @@ import type {
   TmdbSeason,
   TmdbSearchResult,
   TmdbTrendingItem,
-  TmdbImagesResponse
+  TmdbImagesResponse,
+  TmdbVideo
 } from '#server/types/tmdb'
 
 const DEFAULT_TMDB_BASE = 'https://api.themoviedb.org/3'
@@ -251,7 +252,7 @@ export async function getMovieDetails(id: number, locale = 'en'): Promise<TmdbMo
   const url = new URL(`${resolveTmdbBase()}/movie/${id}`)
   url.searchParams.set('api_key', getApiKey())
   if (lang) url.searchParams.set('language', lang)
-  url.searchParams.set('append_to_response', 'external_ids')
+  url.searchParams.set('append_to_response', 'external_ids,credits,videos')
 
   const response = await fetch(url.toString())
   if (!response.ok) throwTmdbError(response)
@@ -275,7 +276,7 @@ export async function getTvShowDetails(id: number, locale = 'en'): Promise<TmdbT
   const url = new URL(`${resolveTmdbBase()}/tv/${id}`)
   url.searchParams.set('api_key', getApiKey())
   if (lang) url.searchParams.set('language', lang)
-  url.searchParams.set('append_to_response', 'external_ids')
+  url.searchParams.set('append_to_response', 'external_ids,credits,videos')
 
   const response = await fetch(url.toString())
   if (!response.ok) throwTmdbError(response)
@@ -283,6 +284,51 @@ export async function getTvShowDetails(id: number, locale = 'en'): Promise<TmdbT
   const data = (await response.json()) as TmdbTvShow
   await cacheSet(cacheKey, data, CACHE_TTL.TMDB_DETAILS)
   return data
+}
+
+// TMDB videos are almost always YouTube. Prefer an official YouTube trailer,
+// then any YouTube trailer, then an official teaser, then any trailer on a
+// supported site (Vimeo). Returns null when nothing playable exists.
+export function pickTrailer(videos: TmdbVideo[] | undefined): TmdbVideo | null {
+  if (videos === undefined || videos.length === 0) return null
+  const supported = videos.filter((v) => v.site === 'YouTube' || v.site === 'Vimeo')
+  return (
+    supported.find((v) => v.site === 'YouTube' && v.type === 'Trailer' && v.official) ??
+    supported.find((v) => v.site === 'YouTube' && v.type === 'Trailer') ??
+    supported.find((v) => v.type === 'Trailer' && v.official) ??
+    supported.find((v) => v.type === 'Trailer') ??
+    supported.find((v) => v.site === 'YouTube' && v.type === 'Teaser' && v.official) ??
+    null
+  )
+}
+
+export function trailerEmbedUrl(video: TmdbVideo): string | null {
+  if (video.site === 'YouTube') return `https://www.youtube-nocookie.com/embed/${video.key}?autoplay=1&rel=0`
+  if (video.site === 'Vimeo') return `https://player.vimeo.com/video/${video.key}?autoplay=1`
+  return null
+}
+
+export async function getRecommendations(
+  mediaType: 'movie' | 'tv',
+  id: number,
+  locale = 'en'
+): Promise<TmdbSearchResult<TmdbMovie | TmdbTvShow>> {
+  const lang = resolveTmdbLanguage(locale)
+  const cacheKey = `tmdb:recommendations:${mediaType}:${id}:${lang}`
+  const cached = await cacheGet<TmdbSearchResult<TmdbMovie | TmdbTvShow>>(cacheKey)
+  if (cached !== null) return cached
+
+  const url = new URL(`${resolveTmdbBase()}/${mediaType}/${id}/recommendations`)
+  url.searchParams.set('api_key', getApiKey())
+  if (lang) url.searchParams.set('language', lang)
+  url.searchParams.set('page', '1')
+
+  const response = await fetch(url.toString())
+  if (!response.ok) throwTmdbError(response)
+
+  const result = (await response.json()) as TmdbSearchResult<TmdbMovie | TmdbTvShow>
+  await cacheSet(cacheKey, result, CACHE_TTL.TMDB_POPULAR)
+  return result
 }
 
 export async function getSeasonDetails(showId: number, seasonNumber: number, locale = 'en'): Promise<TmdbSeason> {
