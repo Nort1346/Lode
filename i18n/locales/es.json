@@ -200,7 +200,11 @@
     "season_many": "temporadas",
     "moreResults": "Más resultados",
     "otherReleases": "Otros lanzamientos",
-    "otherReleasesHint": "Lanzamientos de esta temporada que aún no se han podido asociar a un episodio conocido, por ejemplo un episodio recién emitido."
+    "otherReleasesHint": "Lanzamientos de esta temporada que aún no se han podido asociar a un episodio conocido, por ejemplo un episodio recién emitido.",
+    "seasonNumber": "Temporada {number}",
+    "episodeCount": "{count} episodios",
+    "selected": "Seleccionada",
+    "showing": "Mostrando: {season} · {count} episodios"
   },
   "submit": {
     "title": "Añadir torrent",
@@ -692,7 +696,8 @@
     "scrollLeft": "Desplazar a la izquierda",
     "scrollRight": "Desplazar a la derecha",
     "original": "Original",
-    "originalWithName": "Original ({name})"
+    "originalWithName": "Original ({name})",
+    "current": "Actual"
   },
   "bruteForce": {
     "title": "Seguridad de login",
@@ -962,5 +967,20 @@
   "seo": {
     "title": "Lode",
     "description": "Busca, solicita y descarga películas y series"
+  },
+  "detail": {
+    "trailer": "Ver el tráiler",
+    "cast": "Reparto",
+    "recommendations": "Recomendaciones",
+    "votes": "{count} votos",
+    "lastAir": "Última emisión: {date}",
+    "statusReleased": "Estrenada",
+    "statusPostProduction": "Posproducción",
+    "statusInProduction": "En producción",
+    "statusPlanned": "Planificada",
+    "statusCanceled": "Cancelada",
+    "statusReturning": "Serie en curso",
+    "statusEnded": "Finalizada",
+    "startHint": "¿No sabes por dónde empezar? Empieza con un pack de temporada o con un resultado marcado como «Recomendado»."
   }
 }

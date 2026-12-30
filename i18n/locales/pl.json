@@ -200,7 +200,11 @@
     "season_many": "sezonów",
     "moreResults": "Więcej wyników",
     "otherReleases": "Pozostałe wydania",
-    "otherReleasesHint": "Wydania z tego sezonu, których nie udało się jeszcze przypisać do znanego odcinka, np. świeżo wyemitowany odcinek."
+    "otherReleasesHint": "Wydania z tego sezonu, których nie udało się jeszcze przypisać do znanego odcinka, np. świeżo wyemitowany odcinek.",
+    "seasonNumber": "Sezon {number}",
+    "episodeCount": "{count} odcinków",
+    "selected": "Wybrany",
+    "showing": "Wyświetlany: {season} · {count} odcinków"
   },
   "submit": {
     "title": "Dodaj torrent",
@@ -692,7 +696,8 @@
     "scrollLeft": "Przewiń w lewo",
     "scrollRight": "Przewiń w prawo",
     "original": "Oryginał",
-    "originalWithName": "Oryginał ({name})"
+    "originalWithName": "Oryginał ({name})",
+    "current": "Aktualny"
   },
   "bruteForce": {
     "title": "Ochrona logowania",
@@ -962,5 +967,20 @@
   "seo": {
     "title": "Lode",
     "description": "Przeglądaj, requestuj i pobieraj filmy oraz seriale"
+  },
+  "detail": {
+    "trailer": "Zobacz zwiastun",
+    "cast": "Obsada",
+    "recommendations": "Rekomendacje",
+    "votes": "{count} głosów",
+    "lastAir": "Ostatnia emisja: {date}",
+    "statusReleased": "Wydany",
+    "statusPostProduction": "Postprodukcja",
+    "statusInProduction": "W produkcji",
+    "statusPlanned": "Zaplanowany",
+    "statusCanceled": "Anulowany",
+    "statusReturning": "Wracający serial",
+    "statusEnded": "Zakończony",
+    "startHint": "Nie wiesz od czego zacząć? Zacznij od pakietu sezonu albo wyniku oznaczonego „Polecane”."
   }
 }

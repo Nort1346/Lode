@@ -1,37 +1,6 @@
 <template>
-  <div v-if="pending" class="space-y-8">
-    <div class="flex flex-col gap-8 lg:flex-row">
-      <USkeleton class="mx-auto h-72 w-48 rounded-xl lg:mx-0 lg:h-96 lg:w-64" />
-      <div class="flex-1 space-y-4">
-        <USkeleton class="h-8 w-2/3 rounded" />
-        <USkeleton class="h-5 w-1/3 rounded" />
-        <div class="flex gap-3">
-          <USkeleton class="h-4 w-12 rounded" />
-          <USkeleton class="h-4 w-16 rounded" />
-          <USkeleton class="h-4 w-8 rounded" />
-        </div>
-        <div class="flex gap-2">
-          <USkeleton class="h-6 w-16 rounded-full" />
-          <USkeleton class="h-6 w-20 rounded-full" />
-          <USkeleton class="h-6 w-14 rounded-full" />
-        </div>
-        <div class="space-y-2">
-          <USkeleton class="h-4 w-full rounded" />
-          <USkeleton class="h-4 w-full rounded" />
-          <USkeleton class="h-4 w-3/4 rounded" />
-        </div>
-        <USkeleton class="h-9 w-36 rounded-lg" />
-      </div>
-    </div>
-    <div class="space-y-4">
-      <div class="flex items-center gap-4">
-        <USkeleton class="h-6 w-20 rounded" />
-        <USkeleton class="h-9 w-48 rounded-lg" />
-      </div>
-      <USkeleton class="h-24 w-full rounded-xl" />
-      <USkeleton class="h-32 w-full rounded-xl" />
-      <USkeleton class="h-32 w-full rounded-xl" />
-    </div>
+  <div v-if="pending" class="space-y-10">
+    <USkeleton class="min-h-[480px] w-full rounded-2xl sm:min-h-[540px] lg:min-h-[600px]" />
   </div>
 
   <div v-else-if="error || !show" class="rounded-xl bg-red-500/10 p-6 text-center text-red-500 dark:text-red-400">
@@ -39,126 +8,71 @@
   </div>
 
   <div v-else>
-    <div
-      v-if="show.backdropUrl"
-      class="fixed top-0 left-0 z-0 h-[70vh] w-full bg-cover bg-center"
-      :style="{
-        backgroundImage: `url(${show.backdropUrl})`,
-        maskImage: 'linear-gradient(to bottom, black 60%, transparent 100%)',
-        WebkitMaskImage: 'linear-gradient(to bottom, black 60%, transparent 100%)'
-      }"
+    <MediaDetailHero
+      :id="show.id"
+      type="tv"
+      :title="show.name"
+      :original-title="show.originalName"
+      :overview="show.overview"
+      :poster-url="show.posterUrl"
+      :backdrop-url="show.backdropUrl"
+      :tagline="show.tagline"
+      :status="show.status"
+      :rating="show.rating"
+      :vote-count="show.voteCount"
+      :in-library="show.inLibrary"
+      :imdb-id="show.imdbId"
+      :trailer-url="show.trailerUrl"
+      :meta="heroMeta"
+      :facts="heroFacts"
+      :genres="show.genres"
     >
-      <div
-        class="h-full w-full bg-linear-to-b from-white/90 via-white/70 to-default dark:from-black/95 dark:via-black/70"
-      />
-    </div>
-
-    <div v-reveal="'fade'" class="relative z-10 flex flex-col gap-8 lg:flex-row">
-      <div class="shrink-0">
-        <img
-          v-if="show.posterUrl"
-          :src="show.posterUrl"
-          :alt="show.name"
-          class="mx-auto w-48 rounded-xl shadow-2xl lg:mx-0 lg:w-64"
-        />
-      </div>
-
-      <div class="flex-1">
-        <div class="flex flex-wrap items-center gap-3">
-          <h1 class="text-3xl font-bold break-words text-zinc-900 dark:text-white lg:text-4xl">{{ show.name }}</h1>
-          <InLibraryBadge v-if="show.inLibrary" />
-        </div>
-        <p v-if="show.originalName !== show.name" class="mt-1 text-lg text-zinc-500 dark:text-zinc-400">
-          {{ show.originalName }}
-        </p>
-
-        <div class="mt-4 flex flex-wrap items-center gap-3">
-          <span v-if="show.firstAirDate" class="text-zinc-600 dark:text-zinc-300">{{
-            show.firstAirDate.slice(0, 4)
-          }}</span>
-          <span class="text-zinc-600 dark:text-zinc-300">
-            {{ show.numberOfSeasons }} {{ show.numberOfSeasons === 1 ? t('tv.season_one') : t('tv.season_many') }}
-          </span>
-          <span v-if="show.rating > 0" class="flex items-center gap-1 text-amber-500">
-            <UIcon name="i-lucide-star" class="size-4" />
-            {{ show.rating.toFixed(1) }}
-          </span>
-          <UDropdownMenu :items="languageDropdownItems">
-            <UButton
-              variant="ghost"
-              size="sm"
-              icon="i-lucide-languages"
-              :label="getCurrentLanguageLabel(show?.originalLanguage)"
-              trailing-icon="i-lucide-chevron-down"
-              class="text-zinc-500 dark:text-zinc-400 hover:text-amber-500 dark:hover:text-amber-400"
-            />
-          </UDropdownMenu>
-        </div>
-
-        <div class="mt-3 flex flex-wrap gap-2">
-          <span
-            v-for="genre in show.genres"
-            :key="genre.id"
-            class="rounded-full bg-zinc-200/50 px-3 py-1 text-xs font-medium text-zinc-700 dark:bg-zinc-700/50 dark:text-zinc-300"
-          >
-            {{ genre.name }}
-          </span>
-        </div>
-
-        <p class="mt-6 leading-relaxed text-zinc-700 dark:text-zinc-300">{{ show.overview }}</p>
-
-        <a
-          v-if="show.imdbId"
-          :href="`https://www.imdb.com/title/${show.imdbId}/`"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="mt-4 inline-flex items-center gap-1 text-sm text-zinc-600 dark:text-zinc-400 hover:text-amber-500 transition-colors"
+      <template #primary-actions>
+        <WatchButton :tmdb-id="show.id" :in-library="show.inLibrary" />
+      </template>
+      <template #secondary-actions>
+        <UButton
+          v-if="requestStatus === null"
+          color="primary"
+          variant="soft"
+          icon="i-lucide-message-square-plus"
+          size="lg"
+          class="font-semibold"
+          :loading="requesting"
+          @click="openRequestModal"
         >
-          <UIcon name="i-lucide-external-link" class="size-3.5" />
-          IMDB: {{ show.imdbId }}
-        </a>
-
-        <div class="mt-4 flex flex-wrap items-center gap-3">
-          <WatchButton :tmdb-id="show.id" :in-library="show.inLibrary" />
-          <UButton
-            v-if="requestStatus === null"
-            color="primary"
-            variant="soft"
-            icon="i-lucide-message-square-plus"
-            :loading="requesting"
-            @click="openRequestModal"
-          >
-            {{ t('requests.requestThis') }}
-          </UButton>
-          <span v-else-if="requestStatus === 'pending'" class="inline-flex items-center gap-2 text-sm text-amber-500">
-            <UIcon name="i-lucide-clock" class="size-4" />
-            {{ t('requests.pending') }}
-          </span>
-          <span v-else-if="requestStatus === 'accepted'" class="inline-flex items-center gap-2 text-sm text-green-500">
-            <UIcon name="i-lucide-check-circle" class="size-4" />
-            {{ t('requests.accepted') }}
-          </span>
-          <span v-else-if="requestStatus === 'rejected'" class="inline-flex items-center gap-2 text-sm text-red-500">
-            <UIcon name="i-lucide-x-circle" class="size-4" />
-            {{ t('requests.rejected') }}
-          </span>
-          <p
-            v-if="requestStatus === 'rejected' && rejectedAdminNote"
-            class="w-full text-xs text-zinc-500 dark:text-zinc-400 italic"
-          >
-            {{ t('requests.adminResponse') }}: {{ rejectedAdminNote }}
-          </p>
-          <UButton
-            color="error"
-            variant="soft"
-            :icon="wishlisted ? 'i-lucide-heart-off' : 'i-lucide-heart'"
-            @click="toggleWishlist"
-          >
-            {{ wishlisted ? t('wishlist.alreadyInWishlist') : t('wishlist.addToWishlist') }}
-          </UButton>
-        </div>
-      </div>
-    </div>
+          {{ t('requests.requestThis') }}
+        </UButton>
+        <span v-else-if="requestStatus === 'pending'" class="inline-flex items-center gap-2 text-sm text-amber-500">
+          <UIcon name="i-lucide-clock" class="size-4" />
+          {{ t('requests.pending') }}
+        </span>
+        <span v-else-if="requestStatus === 'accepted'" class="inline-flex items-center gap-2 text-sm text-green-500">
+          <UIcon name="i-lucide-check-circle" class="size-4" />
+          {{ t('requests.accepted') }}
+        </span>
+        <span v-else-if="requestStatus === 'rejected'" class="inline-flex items-center gap-2 text-sm text-red-500">
+          <UIcon name="i-lucide-x-circle" class="size-4" />
+          {{ t('requests.rejected') }}
+        </span>
+        <p
+          v-if="requestStatus === 'rejected' && rejectedAdminNote"
+          class="w-full text-xs text-zinc-500 dark:text-zinc-400 italic"
+        >
+          {{ t('requests.adminResponse') }}: {{ rejectedAdminNote }}
+        </p>
+        <UButton
+          color="error"
+          variant="soft"
+          :icon="wishlisted ? 'i-lucide-heart-off' : 'i-lucide-heart'"
+          size="lg"
+          class="font-semibold"
+          @click="toggleWishlist"
+        >
+          {{ wishlisted ? t('wishlist.alreadyInWishlist') : t('wishlist.addToWishlist') }}
+        </UButton>
+      </template>
+    </MediaDetailHero>
 
     <div class="relative z-10 mt-10">
       <ServiceHealthBanner />
@@ -168,15 +82,6 @@
           <UIcon name="i-lucide-download" class="mr-2 size-5" />
           {{ t('tv.seasons') }}
         </h2>
-        <USelect
-          v-model="selectedSeason"
-          :items="seasonOptions"
-          size="md"
-          class="w-48 cursor-pointer"
-          :ui="{
-            base: 'border border-zinc-200/70 bg-white/60 text-sm shadow-sm ring-0 backdrop-blur-md hover:bg-white/80 dark:border-zinc-700/60 dark:bg-zinc-800/60 dark:hover:bg-zinc-800/80'
-          }"
-        />
         <BrowseTorrentFilters
           v-if="!searching && seasonLimitInfo === null && seasonItems.length > 0"
           v-model="filterState"
@@ -185,6 +90,13 @@
           class="ml-auto"
         />
       </div>
+
+      <TvSeasonRail v-model="selectedSeason" :seasons="show.seasons" />
+
+      <p class="mt-3 flex items-start gap-2 text-sm text-zinc-500 dark:text-zinc-400">
+        <UIcon name="i-lucide-lightbulb" class="mt-0.5 size-4 shrink-0 text-amber-500" />
+        {{ t('detail.startHint') }}
+      </p>
 
       <BrowseTorrentFilters
         v-if="!searching && seasonLimitInfo === null && seasonItems.length > 0"
@@ -361,6 +273,17 @@
       </div>
     </div>
 
+    <MediaCastRail :cast="show.cast" />
+
+    <div v-if="recommendations.length > 0" class="relative z-10 mt-10">
+      <MediaCarousel
+        :title="t('detail.recommendations')"
+        :items="recommendations"
+        :loading="recommendationsPending"
+        @item-click="goToItem"
+      />
+    </div>
+
     <UModal v-model:open="requestModalOpen">
       <template #header>
         <h3 class="text-xl font-semibold text-zinc-900 dark:text-white">{{ show?.name }}</h3>
@@ -392,7 +315,8 @@
 
 <script setup lang="ts">
 import type { ShowData, SeasonData } from '~/types/browse'
-import type { EpisodeTorrent } from '~/types/media'
+import type { HeroMeta } from '~/types/detail'
+import type { EpisodeTorrent, MediaCarouselItem } from '~/types/media'
 import type { RequestStatus } from '~/types/requests'
 import type { AddTorrentResponse } from '~/types/downloads'
 import { emptyFilters, hasActiveFilters, matchesFilters, torrentKey } from '#shared/torrent-filters'
@@ -429,7 +353,7 @@ const debugOpenKey = ref<string | null>(null)
 const requestModalOpen = ref(false)
 useScrollLock(() => requestModalOpen.value)
 const requestNote = ref('')
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const toast = useToast()
 const { user } = useUserSession()
 const { tmdbBlocked } = useServiceHealth()
@@ -441,17 +365,7 @@ function toggleDebug(key: string) {
   debugOpenKey.value = debugOpenKey.value === key ? null : key
 }
 
-const { mediaLanguage, getLanguageOptions, getCurrentLanguageLabel } = useMediaLanguage()
-
-const languageDropdownItems = computed(() =>
-  getLanguageOptions(show.value?.originalLanguage).map((opt) => ({
-    label: opt.label,
-    icon: opt.icon,
-    onSelect() {
-      mediaLanguage.value = opt.value
-    }
-  }))
-)
+const { goToItem } = useGoToItem()
 
 // route.params.id is typed string | string[] | undefined, but on this dynamic route it is always a plain string
 const mediaId = computed(() => (typeof route.params.id === 'string' ? route.params.id : ''))
@@ -461,11 +375,48 @@ const {
   pending,
   error
 } = await useFetch<{ show: ShowData }>(
-  computed(() => `/api/browse/tv/${mediaId.value}?locale=${mediaLanguage.value}`),
-  { watch: [mediaLanguage] }
+  computed(() => `/api/browse/tv/${mediaId.value}?locale=${locale.value}`),
+  { watch: [locale] }
 )
 
 const show = computed(() => showData.value?.show ?? null)
+
+const heroMeta = computed<HeroMeta[]>(() => {
+  if (show.value === null) return []
+  const items: HeroMeta[] = []
+  if (show.value.firstAirDate) items.push({ text: show.value.firstAirDate.slice(0, 4) })
+  items.push({
+    text: `${show.value.numberOfSeasons} ${show.value.numberOfSeasons === 1 ? t('tv.season_one') : t('tv.season_many')}`
+  })
+  items.push({ text: `${show.value.numberOfEpisodes} ${t('tv.episodes')}` })
+  if (show.value.rating > 0) items.push({ icon: 'i-lucide-star', text: show.value.rating.toFixed(1), tone: 'rating' })
+  return items
+})
+
+const heroFacts = computed<HeroMeta[]>(() => {
+  if (show.value === null) return []
+  const items: HeroMeta[] = []
+  const statusLabel = statusLabelFor(show.value.status)
+  if (statusLabel !== null) items.push({ icon: 'i-lucide-info', text: statusLabel })
+  if (show.value.lastAirDate !== null && show.value.lastAirDate !== '') {
+    items.push({ icon: 'i-lucide-calendar', text: t('detail.lastAir', { date: show.value.lastAirDate }) })
+  }
+  if (show.value.networks.length > 0) {
+    items.push({ icon: 'i-lucide-tv', text: show.value.networks.join(', ') })
+  }
+  return items
+})
+
+const { data: recommendationsData, pending: recommendationsPending } = useFetch<{
+  items: MediaCarouselItem[]
+}>(
+  computed(() =>
+    `/api/browse/recommendations?type=tv&id=${mediaId.value}&locale=${locale.value}`
+  ),
+  { watch: [locale, mediaId] }
+)
+const recommendations = computed(() => recommendationsData.value?.items ?? [])
+
 
 // Plain app title while the show is loading (and on load failure); the actual
 // show name once it has arrived
@@ -473,15 +424,18 @@ useSeoMeta({
   title: () => (show.value ? `${show.value.name} | ${t('seo.title')}` : t('seo.title'))
 })
 
-const { data: limits } = useFetch('/api/user/limits')
+function statusLabelFor(status: string): string | null {
+  const labels: Record<string, string> = {
+    'Returning Series': t('detail.statusReturning'),
+    Ended: t('detail.statusEnded'),
+    Canceled: t('detail.statusCanceled'),
+    'In Production': t('detail.statusInProduction'),
+    Planned: t('detail.statusPlanned')
+  }
+  return labels[status] ?? null
+}
 
-const seasonOptions = computed(() => {
-  if (show.value === null) return []
-  return show.value.seasons.map((s) => ({
-    label: `${s.name} (${s.episodeCount} ${t('tv.episodes')})`,
-    value: s.seasonNumber
-  }))
-})
+const { data: limits } = useFetch('/api/user/limits')
 
 const {
   phase: searchPhase,
@@ -500,7 +454,7 @@ const searching = computed(
 )
 
 const seasonStreamUrl = computed(
-  () => `/api/browse/tv/${mediaId.value}/season/${selectedSeason.value}/torrents-stream?locale=${mediaLanguage.value}`
+  () => `/api/browse/tv/${mediaId.value}/season/${selectedSeason.value}/torrents-stream?locale=${locale.value}`
 )
 watch(
   seasonStreamUrl,

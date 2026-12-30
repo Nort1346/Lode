@@ -200,7 +200,11 @@
     "season_many": "Staffeln",
     "moreResults": "Weitere Ergebnisse",
     "otherReleases": "Weitere Veröffentlichungen",
-    "otherReleasesHint": "Veröffentlichungen dieser Staffel, die noch keiner bekannten Folge zugeordnet werden konnten, zum Beispiel eine neu ausgestrahlte Folge."
+    "otherReleasesHint": "Veröffentlichungen dieser Staffel, die noch keiner bekannten Folge zugeordnet werden konnten, zum Beispiel eine neu ausgestrahlte Folge.",
+    "seasonNumber": "Staffel {number}",
+    "episodeCount": "{count} Folgen",
+    "selected": "Ausgewählt",
+    "showing": "Aktuell: {season} · {count} Folgen"
   },
   "submit": {
     "title": "Torrent hinzufügen",
@@ -692,7 +696,8 @@
     "scrollLeft": "Nach links scrollen",
     "scrollRight": "Nach rechts scrollen",
     "original": "Original",
-    "originalWithName": "Original ({name})"
+    "originalWithName": "Original ({name})",
+    "current": "Aktuell"
   },
   "bruteForce": {
     "title": "Anmelde-Schutz",
@@ -962,5 +967,20 @@
   "seo": {
     "title": "Lode",
     "description": "Filme und Serien durchsuchen, anfordern und herunterladen"
+  },
+  "detail": {
+    "trailer": "Trailer ansehen",
+    "cast": "Besetzung",
+    "recommendations": "Empfehlungen",
+    "votes": "{count} Stimmen",
+    "lastAir": "Zuletzt ausgestrahlt: {date}",
+    "statusReleased": "Veröffentlicht",
+    "statusPostProduction": "Postproduktion",
+    "statusInProduction": "In Produktion",
+    "statusPlanned": "Geplant",
+    "statusCanceled": "Abgesagt",
+    "statusReturning": "Laufende Serie",
+    "statusEnded": "Beendet",
+    "startHint": "Weißt du nicht, wo du anfangen sollst? Beginne mit einem Staffelpaket oder einem als „Empfohlen\" markierten Treffer."
   }
 }
