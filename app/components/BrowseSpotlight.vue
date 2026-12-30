@@ -69,7 +69,7 @@ watch(
           v-if="logoUrl"
           :src="logoUrl"
           :alt="item.title"
-          class="max-h-12 sm:max-h-16 md:max-h-20 mb-2 object-contain drop-shadow-lg"
+          class="mb-2 block h-auto w-auto max-h-12 max-w-full object-contain object-left drop-shadow-lg sm:max-h-16 md:max-h-20 xl:max-h-24 2xl:max-h-28"
         />
         <h3 v-else class="text-xl sm:text-2xl md:text-3xl font-bold text-white mb-2">{{ item.title }}</h3>
         <p class="text-sm text-white/60 line-clamp-2 mb-4">{{ item.overview }}</p>

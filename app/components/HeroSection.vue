@@ -399,7 +399,7 @@ onUnmounted(() => {
       class="absolute inset-0 flex items-end p-6 sm:p-8 md:p-10 hero-text"
       :class="textVisible ? 'hero-text-visible' : 'hero-text-hidden'"
     >
-      <div class="max-w-xl drop-shadow-[0_2px_12px_rgba(0,0,0,0.45)]">
+      <div class="max-w-xl drop-shadow-[0_2px_12px_rgba(0,0,0,0.45)] xl:max-w-2xl">
         <img
           v-if="displayLogo && currentLogoLoaded"
           :src="displayLogo"
@@ -409,7 +409,7 @@ onUnmounted(() => {
           loading="eager"
           fetchpriority="high"
           decoding="async"
-          class="max-h-16 sm:max-h-20 md:max-h-24 mb-3 object-contain drop-shadow-lg"
+          class="mb-3 block h-auto w-auto max-h-16 max-w-full object-contain object-left drop-shadow-lg sm:max-h-20 md:max-h-24 xl:max-h-28 2xl:max-h-32"
         />
         <h2 v-else-if="displayTitle" class="text-2xl sm:text-3xl md:text-4xl font-bold text-white mb-2">
           {{ displayTitle }}
