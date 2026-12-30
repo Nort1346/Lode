@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { MediaCarouselItem } from '~/types/media'
 import type { Download } from '~/types/downloads'
+import type { WishlistItem } from '~/types/wishlist'
 import { formatSpeed, formatSize, getTorrentQuality, useQualityConfig } from '~/composables/useTorrentUtils'
 import { useEtaTracker } from '~/composables/useEtaTracker'
 import { getDownloadBrowsePath } from '~/utils/download-route'
@@ -146,6 +147,53 @@ const popularTvShows = computed(
       logoUrl: null
     })) as MediaCarouselItem[]
 )
+
+const { data: topRatedData, pending: topRatedPending } = useLazyFetch('/api/browse/top-rated', {
+  query: computed(() => ({ locale: locale.value }))
+})
+const topRatedMovies = computed(
+  () =>
+    (topRatedData.value?.movies ?? []).map((m: Record<string, unknown>) => ({
+      ...m,
+      type: 'movie' as const,
+      logoUrl: null
+    })) as MediaCarouselItem[]
+)
+
+const { data: wishlistData } = useLazyFetch<{ items: WishlistItem[] }>('/api/wishlist')
+const wishlistPreview = computed(() => (wishlistData.value?.items ?? []).slice(0, 8))
+
+const homeGenres = [
+  { id: 28, mediaType: 'movie' as const, labelKey: 'browse.action' },
+  { id: 18, mediaType: 'tv' as const, labelKey: 'browse.drama' },
+  { id: 878, mediaType: 'movie' as const, labelKey: 'browse.scifi' }
+]
+const genreItems = reactive<Record<string, MediaCarouselItem[]>>({})
+const genrePending = reactive<Record<string, boolean>>({})
+
+async function loadHomeGenres() {
+  for (const g of homeGenres) {
+    const key = `${g.mediaType}-${g.id}`
+    genrePending[key] = true
+    try {
+      const res = await $fetch<{ items: MediaCarouselItem[] }>('/api/browse/genre', {
+        query: { genreId: g.id, mediaType: g.mediaType, locale: locale.value }
+      })
+      genreItems[key] = res.items ?? []
+    } catch {
+      genreItems[key] = []
+    } finally {
+      genrePending[key] = false
+    }
+  }
+}
+
+onMounted(() => {
+  void loadHomeGenres()
+})
+watch(locale, () => {
+  void loadHomeGenres()
+})
 
 function goToItem(item: { id: number; type: 'movie' | 'tv' }) {
   void navigateTo(item.type === 'movie' ? `/browse/movie/${item.id}` : `/browse/tv/${item.id}`)
@@ -532,6 +580,53 @@ const savePathLabels = computed<Record<string, string>>(() => ({
       <RequestCarousel />
     </div>
 
+    <section v-if="wishlistPreview.length > 0" v-reveal class="mb-8">
+      <div class="mb-1 flex items-center justify-between gap-3">
+        <h2 class="flex items-center gap-2 text-lg font-semibold text-zinc-900 dark:text-white">
+          <UIcon name="i-lucide-heart" class="size-5 text-rose-500" />
+          {{ t('wishlist.title') }}
+        </h2>
+        <UButton
+          to="/dashboard/wishlist"
+          variant="ghost"
+          size="sm"
+          :label="t('nav.wishlist')"
+          trailing-icon="i-lucide-arrow-right"
+        />
+      </div>
+      <div class="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-4 pt-1 scrollbar-hide sm:-mx-6 sm:px-6">
+        <button
+          v-for="item in wishlistPreview"
+          :key="item.id"
+          type="button"
+          class="group w-32 shrink-0 snap-start text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 sm:w-40"
+          @click="goToItem({ id: item.mediaId, type: item.mediaType })"
+        >
+          <div class="relative aspect-2/3 overflow-hidden rounded-xl bg-zinc-200 shadow-md dark:bg-white/5 dark:shadow-black/20">
+            <img
+              v-if="item.mediaPoster"
+              :src="item.mediaPoster"
+              :alt="item.mediaTitle"
+              loading="lazy"
+              class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+            />
+            <div v-else class="flex h-full w-full items-center justify-center">
+              <UIcon name="i-lucide-film" class="size-10 text-zinc-300 dark:text-zinc-600" />
+            </div>
+            <span
+              class="absolute top-2 left-2 flex items-center rounded-md px-2 py-0.5 text-xs font-semibold backdrop-blur-sm"
+              :class="item.mediaType === 'movie' ? 'bg-blue-500/80 text-white' : 'bg-purple-500/80 text-white'"
+            >
+              {{ item.mediaType === 'movie' ? t('mediaCard.movie') : t('mediaCard.tv') }}
+            </span>
+          </div>
+          <p class="mt-2 line-clamp-1 text-sm font-medium text-zinc-900 group-hover:underline dark:text-white">
+            {{ item.mediaTitle }}
+          </p>
+        </button>
+      </div>
+    </section>
+
     <div v-reveal="1" class="mb-8">
       <MediaCarousel :title="t('dashboard.trendingNow')" :items="trendingItems" @item-click="goToItem" />
     </div>
@@ -540,6 +635,22 @@ const savePathLabels = computed<Record<string, string>>(() => ({
     </div>
     <div v-reveal="3" class="mb-8">
       <MediaCarousel :title="t('browse.popularTv')" :items="popularTvShows" @item-click="goToItem" />
+    </div>
+    <div v-reveal class="mb-8">
+      <MediaCarousel
+        :title="t('browse.topRated')"
+        :items="topRatedMovies"
+        :loading="topRatedPending"
+        @item-click="goToItem"
+      />
+    </div>
+    <div v-for="g in homeGenres" :key="`${g.mediaType}-${g.id}`" v-reveal class="mb-8">
+      <MediaCarousel
+        :title="t(g.labelKey)"
+        :items="genreItems[`${g.mediaType}-${g.id}`] ?? []"
+        :loading="genrePending[`${g.mediaType}-${g.id}`]"
+        @item-click="goToItem"
+      />
     </div>
 
     <!-- Blocking dialog while the metadata service is unavailable -->
