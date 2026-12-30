@@ -607,6 +607,8 @@ const savePathLabels = computed<Record<string, string>>(() => ({
               v-if="item.mediaPoster"
               :src="item.mediaPoster"
               :alt="item.mediaTitle"
+              width="342"
+              height="513"
               loading="lazy"
               class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
             />

@@ -176,6 +176,19 @@ function selectHero(index: number) {
   advanceTo(item)
 }
 
+function pauseHeroRotation() {
+  if (heroIntervalId.value) {
+    clearInterval(heroIntervalId.value)
+    heroIntervalId.value = undefined
+  }
+}
+
+function resumeHeroRotation() {
+  if (props.tmdbId === null && heroCurrent.value !== null && heroRotationItems.value.length > 0) {
+    startHeroRotation()
+  }
+}
+
 function startHeroRotation() {
   if (heroIntervalId.value) clearInterval(heroIntervalId.value)
   heroIntervalId.value = setInterval(() => {
@@ -340,6 +353,10 @@ onUnmounted(() => {
     @click="handleHeroClick"
     @keydown.enter.prevent="handleHeroClick"
     @keydown.space.prevent="handleHeroClick"
+    @mouseenter="pauseHeroRotation"
+    @mouseleave="resumeHeroRotation"
+    @focusin="pauseHeroRotation"
+    @focusout="resumeHeroRotation"
   >
     <!-- Placeholder while the current backdrop is still loading: reserves the
          hero's space and shimmers instead of flashing an empty frame -->
@@ -359,6 +376,8 @@ onUnmounted(() => {
       :key="`current-${currentZoomKey}`"
       :src="displayBackground"
       :alt="displayTitle"
+      width="1280"
+      height="720"
       loading="eager"
       class="hero-backdrop-in absolute inset-0 w-full h-full object-cover"
       :class="customBackgroundUrl ? '' : 'hero-zoom-current'"
@@ -369,6 +388,8 @@ onUnmounted(() => {
       :key="`next-${nextZoomKey}`"
       :src="nextBackdropUrl"
       :alt="heroNext.title"
+      width="1280"
+      height="720"
       class="absolute inset-0 w-full h-full object-cover hero-zoom-next"
     />
     <div class="absolute inset-0 bg-linear-to-t from-black/65 via-black/15 to-transparent dark:from-black/85 dark:via-black/20" />
@@ -383,6 +404,8 @@ onUnmounted(() => {
           v-if="displayLogo && currentLogoLoaded"
           :src="displayLogo"
           :alt="displayTitle"
+          width="640"
+          height="160"
           loading="eager"
           fetchpriority="high"
           decoding="async"
