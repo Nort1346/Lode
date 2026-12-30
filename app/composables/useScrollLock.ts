@@ -1,3 +1,5 @@
+import { onUnmounted, watch } from 'vue'
+
 // Ref-counted page scroll lock, shared by every overlay (mobile sidebar,
 // UModals, the download overlay). Module-level state is intentional: several
 // independent callers can lock at once and the page unlocks only when the
