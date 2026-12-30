@@ -43,7 +43,7 @@ onMounted(() => {
 
     <div
       ref="scrollRef"
-      class="flex snap-x snap-mandatory scroll-px-1 overflow-x-auto overflow-y-hidden px-1 py-2 scrollbar-hide"
+      class="flex snap-x snap-mandatory scroll-px-2 overflow-x-auto overflow-y-hidden px-2 py-4 scrollbar-hide"
       role="tablist"
       :aria-label="t('tv.seasons')"
     >
@@ -55,14 +55,14 @@ onMounted(() => {
         :aria-selected="modelValue === season.seasonNumber"
         :aria-label="seasonLabel(season.seasonNumber)"
         class="flex w-[calc(100%/2.15)] flex-none snap-start flex-col gap-2 me-[1.5%] text-left transition-opacity duration-200 hover:opacity-100 sm:w-[calc(100%/3.2)] md:w-[calc(100%/4.35)] lg:w-[calc(100%/5.49)] xl:w-[calc(100%/6.68)] 2xl:w-[calc(100%/7.91)]"
-        :class="modelValue === season.seasonNumber ? 'opacity-100' : 'opacity-60'"
+        :class="modelValue === season.seasonNumber ? 'opacity-100' : 'opacity-50 hover:opacity-90'"
         @click="emit('update:modelValue', season.seasonNumber)"
       >
         <span
           class="relative block overflow-hidden rounded-xl ring-2 transition-shadow duration-200 focus-visible:outline-none focus-visible:ring-amber-500"
           :class="
             modelValue === season.seasonNumber
-              ? 'shadow-lg shadow-amber-500/30 ring-amber-400'
+              ? 'shadow-xl shadow-amber-500/40 ring-4 ring-amber-400'
               : 'ring-transparent hover:ring-zinc-400/60 dark:hover:ring-white/40'
           "
         >
@@ -84,7 +84,7 @@ onMounted(() => {
           </span>
           <span
             v-if="modelValue === season.seasonNumber"
-            class="absolute top-2 right-2 flex items-center gap-1 rounded-md bg-amber-500/90 px-1.5 py-0.5 text-[11px] font-bold text-black"
+            class="absolute top-2.5 right-2.5 flex items-center gap-1 rounded-lg bg-amber-500 px-2.5 py-1 text-xs font-extrabold shadow-md text-black"
           >
             <UIcon name="i-lucide-check" class="size-3" />
             {{ t('tv.selected') }}

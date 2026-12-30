@@ -209,7 +209,7 @@ function chipClass(tone: HeroMeta['tone']): string {
 
   <div
     v-show="stickyVisible"
-    class="fixed inset-x-0 top-0 z-40 hidden items-center gap-4 border-b border-zinc-200/70 bg-white/85 px-6 py-3 backdrop-blur-md lg:flex dark:border-white/10 dark:bg-zinc-900/85"
+    class="fixed inset-x-0 top-0 z-40 hidden items-center gap-4 border-b border-zinc-200/70 bg-white/85 px-6 py-3 backdrop-blur-md lg:left-64 lg:flex dark:border-white/10 dark:bg-zinc-900/85"
   >
     <p class="min-w-0 flex-1 truncate text-sm font-semibold text-zinc-900 dark:text-white">{{ title }}</p>
     <WatchButton :tmdb-id="id" :in-library="inLibrary" />

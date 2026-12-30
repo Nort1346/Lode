@@ -14,7 +14,7 @@ const { hasOverflow, isAtStart, isAtEnd, scroll } = useCarouselOverflow(scrollRe
 
 <template>
   <section v-if="cast.length > 0" class="relative mt-10" :aria-label="t('detail.cast')">
-    <h2 class="mb-4 flex items-center gap-2 text-xl font-bold text-zinc-900 dark:text-white">
+    <h2 class="mb-1 flex items-center gap-2 text-xl font-bold text-zinc-900 dark:text-white">
       <UIcon name="i-lucide-users" class="size-5" />
       {{ t('detail.cast') }}
     </h2>
@@ -32,7 +32,7 @@ const { hasOverflow, isAtStart, isAtEnd, scroll } = useCarouselOverflow(scrollRe
 
       <div
         ref="scrollRef"
-        class="flex snap-x snap-mandatory scroll-px-1 overflow-x-auto overflow-y-hidden px-1 py-4 pb-10 pt-4 scrollbar-hide"
+        class="flex snap-x snap-mandatory scroll-px-2 overflow-x-auto overflow-y-hidden px-2 py-4 pb-10 pt-4 scrollbar-hide"
       >
         <div
           v-for="member in cast"

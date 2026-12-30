@@ -981,7 +981,7 @@
     "statusCanceled": "Cancelada",
     "statusReturning": "Serie en curso",
     "statusEnded": "Finalizada",
-    "startHint": "¿No sabes por dónde empezar? Empieza con un pack de temporada o con un resultado marcado como «Recomendado».",
+    "startHint": "¿No sabes por dónde empezar? Empieza con un pack de temporada.",
     "startHintMovie": "¿No sabes por dónde empezar? Empieza con un resultado marcado como «Recomendado»."
   }
 }

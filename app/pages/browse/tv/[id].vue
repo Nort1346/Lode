@@ -77,7 +77,7 @@
     <div class="relative z-10 mt-10">
       <ServiceHealthBanner />
 
-      <div class="mb-6 flex flex-wrap items-center gap-x-3 gap-y-2">
+      <div class="mb-1 flex flex-wrap items-center gap-x-3 gap-y-2">
         <h2 class="flex items-center text-xl font-bold text-zinc-900 dark:text-white">
           <UIcon name="i-lucide-download" class="mr-2 size-5" />
           {{ t('tv.seasons') }}
