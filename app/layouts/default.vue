@@ -161,6 +161,15 @@ watch(
       data-mobile-header
       class="lg:hidden sticky top-0 z-30 flex h-14 items-center justify-between border-b border-zinc-200 bg-white/85 px-4 backdrop-blur-md dark:border-white/10 dark:bg-zinc-900/80"
     >
+      <button
+        type="button"
+        aria-label="Menu"
+        class="flex size-11 items-center justify-center rounded-xl hover:bg-zinc-100 text-zinc-600 dark:text-zinc-400 dark:hover:bg-white/5"
+        @click="mobileOpen = true"
+      >
+        <UIcon name="i-lucide-menu" class="size-5" />
+      </button>
+
       <NuxtLink to="/home" class="flex items-center gap-2 text-3xl font-black text-gradient">
         <img src="/logo.svg" alt="" class="size-9" />
         Lode
@@ -176,21 +185,13 @@ watch(
         >
           <UIcon :name="isDark ? 'i-lucide-sun' : 'i-lucide-moon'" class="size-5" />
         </button>
-        <button
-          type="button"
-          aria-label="Menu"
-          class="flex size-11 items-center justify-center rounded-xl hover:bg-zinc-100 text-zinc-600 dark:text-zinc-400 dark:hover:bg-white/5"
-          @click="mobileOpen = true"
-        >
-          <UIcon name="i-lucide-menu" class="size-5" />
-        </button>
       </div>
     </div>
 
     <!-- Mobile overlay -->
     <div v-if="mobileOpen" class="mobile-overlay lg:hidden" @click="mobileOpen = false" />
 
-    <!-- Mobile sidebar: right-edge drawer, flush to the viewport edge -->
+    <!-- Mobile sidebar: left-edge drawer, flush to the viewport edge -->
     <div
       ref="mobileSidebarRef"
       class="mobile-sidebar sidebar lg:hidden"
@@ -201,8 +202,8 @@ watch(
       aria-label="Menu"
       @keydown="handleSidebarKeydown"
     >
-      <div class="flex h-full flex-col p-4">
-        <div class="mb-4 flex items-center justify-between">
+      <div class="flex h-full flex-col">
+        <div class="mb-4 flex items-center justify-between p-4">
           <NuxtLink to="/home" class="flex items-center gap-2.5 text-4xl font-black text-gradient">
             <img src="/logo.svg" alt="" class="size-10" />
             Lode
@@ -218,8 +219,8 @@ watch(
           </button>
         </div>
 
-        <nav class="min-h-0 flex-1 space-y-6 overflow-y-auto overscroll-contain">
-          <div v-for="group in navGroups" :key="group.label">
+        <nav class="sidebar-scroll min-h-0 flex-1 space-y-6 overflow-y-auto overscroll-contain">
+          <div v-for="group in navGroups" :key="group.label" class="px-4">
             <p class="mb-2 px-3 text-[11px] font-semibold tracking-widest text-zinc-400 uppercase">
               {{ group.label }}
             </p>
@@ -242,7 +243,9 @@ watch(
           </div>
         </nav>
 
-        <div class="mt-4 space-y-0.5 rounded-2xl border border-zinc-200 bg-zinc-50 p-2.5 dark:border-white/10 dark:bg-white/5">
+        <div
+          class="mx-4 mb-4 mt-4 space-y-0.5 rounded-2xl border border-zinc-200 bg-zinc-50 p-2.5 dark:border-white/10 dark:bg-white/5"
+        >
           <USelect
             :model-value="locale"
             :items="localeOptions"
@@ -289,14 +292,14 @@ watch(
     </div>
 
     <!-- Desktop sidebar -->
-    <aside class="sidebar fixed z-20 hidden h-full w-64 flex-col overflow-y-auto p-5 lg:flex">
-      <NuxtLink to="/home" class="mb-5 flex items-center gap-2.5 px-1 text-4xl font-black text-gradient">
+    <aside class="sidebar fixed z-20 hidden h-full w-64 flex-col overflow-hidden lg:flex">
+      <NuxtLink to="/home" class="mb-5 flex items-center gap-2.5 px-5 pt-5 text-4xl font-black text-gradient">
         <img src="/logo.svg" alt="" class="size-10" />
         Lode
       </NuxtLink>
 
-      <nav class="flex-1 space-y-6">
-        <div v-for="group in navGroups" :key="group.label">
+      <nav class="sidebar-scroll min-h-0 flex-1 space-y-6 overflow-y-auto overscroll-contain">
+        <div v-for="group in navGroups" :key="group.label" class="px-5">
           <p class="mb-2 px-3 text-[11px] font-semibold tracking-widest text-zinc-400 uppercase">
             {{ group.label }}
           </p>
@@ -319,7 +322,9 @@ watch(
         </div>
       </nav>
 
-      <div class="mt-6 space-y-0.5 rounded-2xl border border-zinc-200 bg-zinc-50 p-2.5 dark:border-white/10 dark:bg-white/5">
+      <div
+        class="mx-5 mb-5 mt-6 space-y-0.5 rounded-2xl border border-zinc-200 bg-zinc-50 p-2.5 dark:border-white/10 dark:bg-white/5"
+      >
         <NotificationDropdown :sidebar="true" />
 
         <button

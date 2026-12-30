@@ -17,8 +17,8 @@ const { hasOverflow, isAtStart, isAtEnd, scroll } = useCarouselOverflow(scrollRe
   watchSource: () => props.items
 })
 
-// The shelf is a preview, not a second detail page: picking a tile only
-// swaps the featured card, the CTA is the single path to the detail page.
+// Tiles and the featured card navigate straight to the media page; only
+// "Surprise me" swaps which item is featured.
 const featuredId = ref<string | null>(null)
 
 const featured = computed<MediaCarouselItem | null>(() => {
@@ -26,10 +26,6 @@ const featured = computed<MediaCarouselItem | null>(() => {
   const picked = props.items.find((i) => `${i.type}-${i.id}` === featuredId.value)
   return picked ?? props.items[0] ?? null
 })
-
-function select(item: MediaCarouselItem) {
-  featuredId.value = `${item.type}-${item.id}`
-}
 
 function surprise() {
   if (props.items.length <= 1) return
@@ -64,25 +60,33 @@ watch(
         v-if="featured"
         icon="i-lucide-dices"
         :label="t('browse.surpriseMe')"
-        variant="outline"
-        size="sm"
+        size="md"
+        class="ml-auto shrink-0 font-extrabold shadow-lg shadow-amber-500/20"
         @click="surprise"
       />
     </div>
 
     <div v-if="loading && !featured" class="space-y-4">
-      <USkeleton class="mx-auto aspect-video w-full max-w-5xl rounded-2xl" />
-      <div class="-mx-4 flex overflow-hidden px-6 sm:-mx-6">
+      <USkeleton class="h-[340px] w-full rounded-2xl sm:h-[440px] lg:h-[520px] xl:h-[600px] 2xl:h-[680px]" />
+      <div class="flex overflow-hidden px-1">
         <USkeleton
           v-for="n in 5"
           :key="`shelf-skeleton-${n}`"
-          class="aspect-video w-[calc(100%/2.1)] shrink-0 pr-4 rounded-xl sm:w-[calc(100%/3.1)]"
+          class="aspect-video w-[calc(100%/2.28)] shrink-0 rounded-xl me-4 sm:w-[calc(100%/3.3)] xl:w-[calc(100%/4.2)]"
         />
       </div>
     </div>
 
-    <div v-else-if="featured" :key="`${featured.type}-${featured.id}`" class="showcase-enter">
-      <div class="group relative mx-auto aspect-video w-full max-w-5xl overflow-hidden rounded-2xl shadow-lg dark:shadow-black/40">
+    <template v-else-if="featured">
+      <!-- Only the featured card remounts on a pick/surprise: the shelf below
+           stays mounted, so its images never flash on a selection change. -->
+      <div :key="`${featured.type}-${featured.id}`" class="showcase-enter">
+        <div
+          class="group relative h-[340px] w-full cursor-pointer overflow-hidden rounded-2xl shadow-lg dark:shadow-black/40 sm:h-[440px] lg:h-[520px] xl:h-[600px] 2xl:h-[680px]"
+          role="link"
+          :aria-label="featured.title"
+          @click="goToItem(featured)"
+        >
         <img
           v-if="featured.backdropUrl || featured.posterUrl"
           :src="featured.backdropUrl || featured.posterUrl"
@@ -104,7 +108,7 @@ watch(
           {{ t('browse.showcaseFeatured') }}
         </span>
 
-        <div class="absolute inset-x-0 bottom-0 p-5 sm:p-7">
+        <div class="absolute inset-x-0 bottom-0 p-5 sm:p-7 xl:p-9">
           <div class="mb-2 flex flex-wrap items-center gap-2">
             <span
               class="flex items-center rounded-md px-2 py-0.5 text-xs font-semibold backdrop-blur-sm"
@@ -132,12 +136,12 @@ watch(
             v-if="featured.logoUrl"
             :src="featured.logoUrl"
             :alt="featured.title"
-            class="mb-2 block h-auto w-auto max-h-14 max-w-full object-contain object-left drop-shadow-lg sm:max-h-20 xl:max-h-24 2xl:max-h-28"
+            class="mb-2 block h-auto w-auto max-h-14 max-w-full object-contain object-left drop-shadow-lg sm:max-h-20 xl:max-h-32 2xl:max-h-36"
             loading="eager"
             decoding="async"
           />
-          <h3 v-else class="mb-2 text-2xl font-bold text-white sm:text-3xl">{{ featured.title }}</h3>
-          <p v-if="featured.overview" class="mb-4 line-clamp-2 max-w-2xl text-sm text-white/70 sm:text-base">
+          <h3 v-else class="mb-2 text-2xl font-bold text-white sm:text-3xl xl:text-4xl">{{ featured.title }}</h3>
+          <p v-if="featured.overview" class="mb-4 line-clamp-2 max-w-2xl text-sm text-white/70 sm:text-base xl:max-w-3xl">
             {{ featured.overview }}
           </p>
           <UButton
@@ -145,8 +149,9 @@ watch(
             icon="i-lucide-play"
             size="lg"
             class="font-extrabold"
-            @click="goToItem(featured)"
+            @click.stop="goToItem(featured)"
           />
+        </div>
         </div>
       </div>
 
@@ -155,7 +160,7 @@ watch(
           v-if="hasOverflow && !isAtStart"
           type="button"
           :aria-label="t('common.scrollLeft')"
-          class="absolute top-1/2 left-0 z-30 -translate-y-[calc(50%+2rem)] flex size-11 items-center justify-center rounded-full bg-white/90 shadow-md pointer-events-none opacity-0 transition-[opacity,background-color] hover:bg-white focus-visible:pointer-events-auto focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 group-hover/carousel:pointer-events-auto group-hover/carousel:opacity-100 group-focus-within/carousel:pointer-events-auto group-focus-within/carousel:opacity-100 dark:bg-zinc-800/90 dark:hover:bg-zinc-800"
+          class="absolute top-1/2 left-0 z-30 -translate-y-[calc(50%+12px)] flex size-11 items-center justify-center rounded-full bg-white/90 shadow-md pointer-events-none opacity-0 transition-[opacity,background-color] hover:bg-white focus-visible:pointer-events-auto focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 group-hover/carousel:pointer-events-auto group-hover/carousel:opacity-100 group-focus-within/carousel:pointer-events-auto group-focus-within/carousel:opacity-100 dark:bg-zinc-800/90 dark:hover:bg-zinc-800"
           @click="scroll(-1)"
         >
           <UIcon name="i-lucide-chevron-left" class="size-6 text-zinc-700 dark:text-zinc-300" />
@@ -163,18 +168,18 @@ watch(
 
         <div
           ref="scrollRef"
-          class="-mx-4 flex snap-x snap-mandatory scroll-px-6 overflow-x-auto overflow-y-hidden px-6 py-4 pb-10 pt-4 scrollbar-hide"
+          class="flex snap-x snap-mandatory scroll-px-1 overflow-x-auto overflow-y-hidden px-1 py-4 pb-10 pt-4 scrollbar-hide"
           :aria-label="t('browse.showcaseTitle')"
         >
           <button
             v-for="item in items"
             :key="`${item.type}-${item.id}`"
             type="button"
-            :aria-pressed="`${item.type}-${item.id}` === `${featured.type}-${featured.id}`"
             :aria-label="item.title"
-            class="group relative aspect-video w-[calc(100%/2.1)] flex-none snap-start overflow-hidden rounded-xl bg-zinc-200 pr-4 text-left ring-2 ring-transparent transition-shadow duration-200 focus-visible:outline-none focus-visible:ring-amber-500 dark:bg-white/5 sm:w-[calc(100%/3.1)]"
-            :class="`${item.type}-${item.id}` === `${featured.type}-${featured.id}` ? 'ring-amber-400' : ''"
-            @click="select(item)"
+            class="group relative aspect-video w-[calc(100%/2.28)] flex-none snap-start overflow-hidden rounded-xl bg-zinc-200 text-left me-4 ring-2 ring-transparent transition-[width,margin,opacity,box-shadow] duration-500 ease-out focus-visible:outline-none focus-visible:ring-amber-500 dark:bg-white/5 sm:w-[calc(100%/3.3)] xl:w-[calc(100%/4.2)]"
+            :class="`${item.type}-${item.id}` === `${featured.type}-${featured.id}` ? 'pointer-events-none opacity-0' : ''"
+            :style="`${item.type}-${item.id}` === `${featured.type}-${featured.id}` ? { width: '0px', marginInlineEnd: '0px' } : undefined"
+            @click="goToItem(item)"
           >
             <img
               v-if="item.backdropUrl || item.posterUrl"
@@ -201,11 +206,21 @@ watch(
               <UIcon name="i-lucide-check" class="size-3" />
             </span>
             <span class="absolute inset-x-0 bottom-0 p-2.5">
-              <span class="block truncate text-sm font-semibold text-white">{{ item.title }}</span>
-              <span class="text-xs text-white/60">
-                {{ item.type === 'movie' ? t('mediaCard.movie') : t('mediaCard.tv') }}
-                <template v-if="item.year"> · {{ item.year }}</template>
-              </span>
+              <img
+                v-if="item.logoUrl"
+                :src="item.logoUrl"
+                :alt="item.title"
+                loading="lazy"
+                decoding="async"
+                class="block h-auto w-auto max-h-10 max-w-full object-contain object-left drop-shadow-lg sm:max-h-12 xl:max-h-14"
+              />
+              <template v-else>
+                <span class="block truncate text-sm font-semibold text-white">{{ item.title }}</span>
+                <span class="text-xs text-white/60">
+                  {{ item.type === 'movie' ? t('mediaCard.movie') : t('mediaCard.tv') }}
+                  <template v-if="item.year"> · {{ item.year }}</template>
+                </span>
+              </template>
             </span>
           </button>
         </div>
@@ -214,13 +229,13 @@ watch(
           v-if="hasOverflow && !isAtEnd"
           type="button"
           :aria-label="t('common.scrollRight')"
-          class="absolute top-1/2 right-0 z-30 -translate-y-[calc(50%+2rem)] flex size-11 items-center justify-center rounded-full bg-white/90 shadow-md pointer-events-none opacity-0 transition-[opacity,background-color] hover:bg-white focus-visible:pointer-events-auto focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 group-hover/carousel:pointer-events-auto group-hover/carousel:opacity-100 group-focus-within/carousel:pointer-events-auto group-focus-within/carousel:opacity-100 dark:bg-zinc-800/90 dark:hover:bg-zinc-800"
+          class="absolute top-1/2 right-0 z-30 -translate-y-[calc(50%+12px)] flex size-11 items-center justify-center rounded-full bg-white/90 shadow-md pointer-events-none opacity-0 transition-[opacity,background-color] hover:bg-white focus-visible:pointer-events-auto focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 group-hover/carousel:pointer-events-auto group-hover/carousel:opacity-100 group-focus-within/carousel:pointer-events-auto group-focus-within/carousel:opacity-100 dark:bg-zinc-800/90 dark:hover:bg-zinc-800"
           @click="scroll(1)"
         >
           <UIcon name="i-lucide-chevron-right" class="size-6 text-zinc-700 dark:text-zinc-300" />
         </button>
       </div>
-    </div>
+    </template>
   </section>
 </template>
 
@@ -234,17 +249,17 @@ watch(
 }
 
 .showcase-enter {
-  animation: showcase-in 0.35s ease-out;
+  animation: showcase-in 0.5s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @keyframes showcase-in {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(12px) scale(0.995);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: translateY(0) scale(1);
   }
 }
 
