@@ -154,6 +154,10 @@ export async function getLogosForItems(
 ): Promise<Map<number, string | null>> {
   const lang = resolveTmdbLanguage(locale)
   const logoLang = resolveTmdbLogoLanguage(locale)
+  // Logo preference chain: the UI locale first, then English, then
+  // language-less artwork. A Polish title without a Polish logo therefore
+  // still gets its English logo instead of falling back to plain text.
+  const logoLanguages: Array<string | null> = [...new Set([logoLang, ...(logoLang === 'en' ? [] : ['en']), null])]
   const logoMap = new Map<number, string | null>()
   const CONCURRENCY = 5
   const LOGO_TTL = 86400
@@ -163,7 +167,7 @@ export async function getLogosForItems(
 
   for (const item of items) {
     const type = item.media_type === 'tv' ? 'tv' : 'movie'
-    const cacheKey = `tmdb:logo:${type}:${item.id}:${lang}`
+    const cacheKey = `tmdb:logo:v2:${type}:${item.id}:${lang}`
     const cached = await cacheGet<string>(cacheKey)
     if (cached !== null) {
       logoMap.set(item.id, cached === NO_LOGO ? null : cached)
@@ -179,11 +183,14 @@ export async function getLogosForItems(
     const results = await Promise.allSettled(
       batch.map(async (item) => {
         const type = item.media_type === 'tv' ? 'tv' : 'movie'
-        const cacheKey = `tmdb:logo:${type}:${item.id}:${lang}`
+        const cacheKey = `tmdb:logo:v2:${type}:${item.id}:${lang}`
 
         const url = new URL(`${resolveTmdbBase()}/${type}/${item.id}/images`)
         url.searchParams.set('api_key', getApiKey())
-        url.searchParams.set('include_image_language', `${logoLang},null`)
+        url.searchParams.set(
+          'include_image_language',
+          [...logoLanguages.filter((l): l is string => l !== null), 'null'].join(',')
+        )
 
         const response = await fetch(url.toString())
         if (!response.ok) {
@@ -194,16 +201,10 @@ export async function getLogosForItems(
         const data = (await response.json()) as TmdbImagesResponse
         const logos = data.logos ?? []
 
-        let picked: string | null = null
-        const langMatch = logos.find((l) => l.iso_639_1 === logoLang)
-        if (langMatch) {
-          picked = langMatch.file_path
-        } else {
-          const nullMatch = logos.find((l) => l.iso_639_1 === null)
-          if (nullMatch) {
-            picked = nullMatch.file_path
-          }
-        }
+        const picked =
+          logoLanguages
+            .map((preferred) => logos.find((l) => l.iso_639_1 === preferred))
+            .find((match) => match !== undefined)?.file_path ?? null
 
         const logoUrl = picked !== null ? getImageUrl(picked, 'original') : null
         await cacheSet(cacheKey, logoUrl ?? NO_LOGO, LOGO_TTL)

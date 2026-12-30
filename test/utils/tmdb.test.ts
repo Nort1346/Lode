@@ -169,6 +169,40 @@ describe('tmdb network helpers', () => {
     expect(map.get(4)).toBe('https://image.tmdb.org/t/p/original/null.jpg')
   })
 
+  it('getLogosForItems falls back to the English logo when the locale has none', async () => {
+    mockCacheGet.mockResolvedValue(null)
+    mockFetch.mockResolvedValueOnce(
+      okJson({
+        logos: [
+          { iso_639_1: 'en', file_path: '/en.jpg' },
+          { iso_639_1: null, file_path: '/null.jpg' }
+        ]
+      })
+    )
+
+    const map = await getLogosForItems([{ id: 6, media_type: 'movie' }], 'pl')
+
+    expect(map.get(6)).toBe('https://image.tmdb.org/t/p/original/en.jpg')
+    const url = mockFetch.mock.calls[0]?.[0] as string
+    expect(url).toContain('include_image_language=pl%2Cen%2Cnull')
+  })
+
+  it('getLogosForItems prefers the locale logo over the English fallback', async () => {
+    mockCacheGet.mockResolvedValue(null)
+    mockFetch.mockResolvedValueOnce(
+      okJson({
+        logos: [
+          { iso_639_1: 'en', file_path: '/en.jpg' },
+          { iso_639_1: 'pl', file_path: '/pl.jpg' }
+        ]
+      })
+    )
+
+    const map = await getLogosForItems([{ id: 7, media_type: 'movie' }], 'pl')
+
+    expect(map.get(7)).toBe('https://image.tmdb.org/t/p/original/pl.jpg')
+  })
+
   it('getLogosForItems caches the none sentinel when the images call fails', async () => {
     mockCacheGet.mockResolvedValue(null)
     mockFetch.mockResolvedValueOnce({ ok: false, status: 404, json: async () => ({}) } as unknown as Response)
