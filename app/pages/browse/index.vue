@@ -261,6 +261,9 @@
             @item-click="goToItem"
           />
         </div>
+        <div v-reveal>
+          <BrowseShowcase :items="filteredTrending" :loading="trendingPending" />
+        </div>
         <div v-if="!isTvOnly" v-reveal="1">
           <MediaCarousel
             :title="t('browse.popularMovies')"
@@ -773,7 +776,13 @@ const movieGenres = [
   { id: 878, key: 'browse.scifi' },
   { id: 27, key: 'browse.horror' },
   { id: 53, key: 'browse.thriller' },
-  { id: 16, key: 'browse.animation' }
+  { id: 16, key: 'browse.animation' },
+  { id: 99, key: 'browse.documentary' },
+  { id: 80, key: 'browse.crime' },
+  { id: 10751, key: 'browse.family' },
+  { id: 14, key: 'browse.fantasy' },
+  { id: 9648, key: 'browse.mystery' },
+  { id: 10402, key: 'browse.music' }
 ]
 
 const tvGenres = [
@@ -782,7 +791,12 @@ const tvGenres = [
   { id: 18, key: 'browse.drama' },
   { id: 10765, key: 'browse.scifi' },
   { id: 80, key: 'browse.crime' },
-  { id: 10762, key: 'browse.animation' }
+  { id: 10762, key: 'browse.animation' },
+  { id: 10749, key: 'browse.romance' },
+  { id: 9648, key: 'browse.mystery' },
+  { id: 10768, key: 'browse.war' },
+  { id: 10764, key: 'browse.reality' },
+  { id: 99, key: 'browse.documentary' }
 ]
 
 const visibleMovieGenres = computed(() => (isTvOnly.value ? [] : movieGenres))
