@@ -58,6 +58,10 @@
     "trending": "Trending",
     "topRated": "Top Rated",
     "spotlightCTA": "Check it out",
+    "showcaseTitle": "From the shelves",
+    "showcaseHint": "Tap a card to open it, or use Surprise me for a featured pick",
+    "showcaseFeatured": "Featured pick",
+    "surpriseMe": "Surprise me",
     "action": "Action",
     "adventure": "Adventure",
     "animation": "Animation",
@@ -196,7 +200,11 @@
     "season_many": "seasons",
     "moreResults": "More results",
     "otherReleases": "Other releases",
-    "otherReleasesHint": "Releases from this season that could not be matched to a known episode yet, for example a newly aired episode."
+    "otherReleasesHint": "Releases from this season that could not be matched to a known episode yet, for example a newly aired episode.",
+    "seasonNumber": "Season {number}",
+    "episodeCount": "{count} episodes",
+    "selected": "Selected",
+    "showing": "Now showing: {season} · {count} episodes"
   },
   "submit": {
     "title": "Submit Torrent",
@@ -688,7 +696,8 @@
     "scrollLeft": "Scroll left",
     "scrollRight": "Scroll right",
     "original": "Original",
-    "originalWithName": "Original ({name})"
+    "originalWithName": "Original ({name})",
+    "current": "Current"
   },
   "bruteForce": {
     "title": "Login Protection",
@@ -958,5 +967,21 @@
   "seo": {
     "title": "Lode",
     "description": "Browse, request, and download movies & TV shows"
+  },
+  "detail": {
+    "trailer": "Watch trailer",
+    "cast": "Cast",
+    "recommendations": "Recommendations",
+    "votes": "{count} votes",
+    "lastAir": "Last aired {date}",
+    "statusReleased": "Released",
+    "statusPostProduction": "Post-production",
+    "statusInProduction": "In production",
+    "statusPlanned": "Planned",
+    "statusCanceled": "Canceled",
+    "statusReturning": "Returning series",
+    "statusEnded": "Ended",
+    "startHint": "Not sure where to start? Begin with a season pack.",
+    "startHintMovie": "Not sure where to start? Begin with a result marked Recommended."
   }
 }

@@ -1,35 +1,6 @@
 <template>
-  <div v-if="pending" class="space-y-8">
-    <div class="flex flex-col gap-8 lg:flex-row">
-      <USkeleton class="mx-auto h-72 w-48 rounded-xl lg:mx-0 lg:h-96 lg:w-64" />
-      <div class="flex-1 space-y-4">
-        <USkeleton class="h-8 w-2/3 rounded" />
-        <USkeleton class="h-5 w-1/3 rounded" />
-        <div class="flex gap-3">
-          <USkeleton class="h-4 w-12 rounded" />
-          <USkeleton class="h-4 w-16 rounded" />
-          <USkeleton class="h-4 w-8 rounded" />
-        </div>
-        <div class="flex gap-2">
-          <USkeleton class="h-6 w-16 rounded-full" />
-          <USkeleton class="h-6 w-20 rounded-full" />
-          <USkeleton class="h-6 w-14 rounded-full" />
-        </div>
-        <div class="space-y-2">
-          <USkeleton class="h-4 w-full rounded" />
-          <USkeleton class="h-4 w-full rounded" />
-          <USkeleton class="h-4 w-3/4 rounded" />
-        </div>
-        <USkeleton class="h-4 w-40 rounded" />
-        <USkeleton class="h-9 w-36 rounded-lg" />
-      </div>
-    </div>
-    <div class="space-y-2">
-      <USkeleton class="h-10 w-48 rounded-xl" />
-      <USkeleton class="h-20 w-full rounded-xl" />
-      <USkeleton class="h-20 w-full rounded-xl" />
-      <USkeleton class="h-20 w-full rounded-xl" />
-    </div>
+  <div v-if="pending" class="space-y-10">
+    <USkeleton class="min-h-[480px] w-full rounded-2xl sm:min-h-[540px] lg:min-h-[600px]" />
   </div>
 
   <div v-else-if="error || !movie" class="rounded-xl bg-red-500/10 p-6 text-center text-red-500 dark:text-red-400">
@@ -37,126 +8,71 @@
   </div>
 
   <div v-else>
-    <div
-      v-if="movie.backdropUrl"
-      class="fixed top-0 left-0 z-0 h-[70vh] w-full bg-cover bg-center"
-      :style="{
-        backgroundImage: `url(${movie.backdropUrl})`,
-        maskImage: 'linear-gradient(to bottom, black 60%, transparent 100%)',
-        WebkitMaskImage: 'linear-gradient(to bottom, black 60%, transparent 100%)'
-      }"
+    <MediaDetailHero
+      :id="movie.id"
+      type="movie"
+      :title="movie.title"
+      :original-title="movie.originalTitle"
+      :overview="movie.overview"
+      :poster-url="movie.posterUrl"
+      :backdrop-url="movie.backdropUrl"
+      :tagline="movie.tagline"
+      :status="movie.status"
+      :rating="movie.rating"
+      :vote-count="movie.voteCount"
+      :in-library="movie.inLibrary"
+      :imdb-id="movie.imdbId"
+      :trailer-url="movie.trailerUrl"
+      :meta="heroMeta"
+      :facts="heroFacts"
+      :genres="movie.genres"
     >
-      <div
-        class="h-full w-full bg-linear-to-b from-white/90 via-white/70 to-default dark:from-black/95 dark:via-black/70"
-      />
-    </div>
-
-    <div v-reveal="'fade'" class="relative z-10 flex flex-col gap-8 lg:flex-row">
-      <div class="shrink-0">
-        <img
-          v-if="movie.posterUrl"
-          :src="movie.posterUrl"
-          :alt="movie.title"
-          class="mx-auto w-48 rounded-xl shadow-2xl lg:mx-0 lg:w-64"
-        />
-      </div>
-
-      <div class="flex-1">
-        <div class="flex flex-wrap items-center gap-3">
-          <h1 class="text-3xl font-bold break-words text-zinc-900 dark:text-white lg:text-4xl">{{ movie.title }}</h1>
-          <InLibraryBadge v-if="movie.inLibrary" />
-        </div>
-        <p v-if="movie.originalTitle !== movie.title" class="mt-1 text-lg text-zinc-500 dark:text-zinc-400">
-          {{ movie.originalTitle }}
-        </p>
-
-        <div class="mt-4 flex flex-wrap items-center gap-3">
-          <span v-if="movie.releaseDate" class="text-zinc-600 dark:text-zinc-300">{{
-            movie.releaseDate.slice(0, 4)
-          }}</span>
-          <span v-if="movie.runtime" class="text-zinc-600 dark:text-zinc-300"
-            >{{ movie.runtime }} {{ t('common.min') }}</span
-          >
-          <span v-if="movie.rating > 0" class="flex items-center gap-1 text-amber-500">
-            <UIcon name="i-lucide-star" class="size-4" />
-            {{ movie.rating.toFixed(1) }}
-          </span>
-          <UDropdownMenu :items="languageDropdownItems">
-            <UButton
-              variant="ghost"
-              size="sm"
-              icon="i-lucide-languages"
-              :label="getCurrentLanguageLabel(movie?.originalLanguage)"
-              trailing-icon="i-lucide-chevron-down"
-              class="text-zinc-500 dark:text-zinc-400 hover:text-amber-500 dark:hover:text-amber-400"
-            />
-          </UDropdownMenu>
-        </div>
-
-        <div class="mt-3 flex flex-wrap gap-2">
-          <span
-            v-for="genre in movie.genres"
-            :key="genre.id"
-            class="rounded-full bg-zinc-200/50 px-3 py-1 text-xs font-medium text-zinc-700 dark:bg-zinc-700/50 dark:text-zinc-300"
-          >
-            {{ genre.name }}
-          </span>
-        </div>
-
-        <p class="mt-6 leading-relaxed text-zinc-700 dark:text-zinc-300">{{ movie.overview }}</p>
-
-        <a
-          v-if="movie.imdbId"
-          :href="`https://www.imdb.com/title/${movie.imdbId}/`"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="mt-4 inline-flex items-center gap-1 text-sm text-zinc-600 dark:text-zinc-400 hover:text-amber-500 transition-colors"
+      <template #primary-actions>
+        <WatchButton :tmdb-id="movie.id" :in-library="movie.inLibrary" />
+      </template>
+      <template #secondary-actions>
+        <UButton
+          v-if="requestStatus === null"
+          color="primary"
+          variant="soft"
+          icon="i-lucide-message-square-plus"
+          size="lg"
+          class="font-semibold"
+          :loading="requesting"
+          @click="openRequestModal"
         >
-          <UIcon name="i-lucide-external-link" class="size-3.5" />
-          IMDB: {{ movie.imdbId }}
-        </a>
-
-        <div class="mt-4 flex flex-wrap items-center gap-3">
-          <WatchButton :tmdb-id="movie.id" :in-library="movie.inLibrary" />
-          <UButton
-            v-if="requestStatus === null"
-            color="primary"
-            variant="soft"
-            icon="i-lucide-message-square-plus"
-            :loading="requesting"
-            @click="openRequestModal"
-          >
-            {{ t('requests.requestThis') }}
-          </UButton>
-          <span v-else-if="requestStatus === 'pending'" class="inline-flex items-center gap-2 text-sm text-amber-500">
-            <UIcon name="i-lucide-clock" class="size-4" />
-            {{ t('requests.pending') }}
-          </span>
-          <span v-else-if="requestStatus === 'accepted'" class="inline-flex items-center gap-2 text-sm text-green-500">
-            <UIcon name="i-lucide-check-circle" class="size-4" />
-            {{ t('requests.accepted') }}
-          </span>
-          <span v-else-if="requestStatus === 'rejected'" class="inline-flex items-center gap-2 text-sm text-red-500">
-            <UIcon name="i-lucide-x-circle" class="size-4" />
-            {{ t('requests.rejected') }}
-          </span>
-          <p
-            v-if="requestStatus === 'rejected' && rejectedAdminNote"
-            class="w-full text-xs text-zinc-500 dark:text-zinc-400 italic"
-          >
-            {{ t('requests.adminResponse') }}: {{ rejectedAdminNote }}
-          </p>
-          <UButton
-            color="error"
-            variant="soft"
-            :icon="wishlisted ? 'i-lucide-heart-off' : 'i-lucide-heart'"
-            @click="toggleWishlist"
-          >
-            {{ wishlisted ? t('wishlist.alreadyInWishlist') : t('wishlist.addToWishlist') }}
-          </UButton>
-        </div>
-      </div>
-    </div>
+          {{ t('requests.requestThis') }}
+        </UButton>
+        <span v-else-if="requestStatus === 'pending'" class="inline-flex items-center gap-2 text-sm text-amber-500">
+          <UIcon name="i-lucide-clock" class="size-4" />
+          {{ t('requests.pending') }}
+        </span>
+        <span v-else-if="requestStatus === 'accepted'" class="inline-flex items-center gap-2 text-sm text-green-500">
+          <UIcon name="i-lucide-check-circle" class="size-4" />
+          {{ t('requests.accepted') }}
+        </span>
+        <span v-else-if="requestStatus === 'rejected'" class="inline-flex items-center gap-2 text-sm text-red-500">
+          <UIcon name="i-lucide-x-circle" class="size-4" />
+          {{ t('requests.rejected') }}
+        </span>
+        <p
+          v-if="requestStatus === 'rejected' && rejectedAdminNote"
+          class="w-full text-xs text-zinc-500 dark:text-zinc-400 italic"
+        >
+          {{ t('requests.adminResponse') }}: {{ rejectedAdminNote }}
+        </p>
+        <UButton
+          color="error"
+          variant="soft"
+          :icon="wishlisted ? 'i-lucide-heart-off' : 'i-lucide-heart'"
+          size="lg"
+          class="font-semibold"
+          @click="toggleWishlist"
+        >
+          {{ wishlisted ? t('wishlist.alreadyInWishlist') : t('wishlist.addToWishlist') }}
+        </UButton>
+      </template>
+    </MediaDetailHero>
 
     <div class="relative z-10 mt-10">
       <ServiceHealthBanner />
@@ -174,6 +90,11 @@
           class="ml-auto"
         />
       </div>
+
+      <p class="mb-4 mt-3 flex items-start gap-2 text-sm text-zinc-500 dark:text-zinc-400">
+        <UIcon name="i-lucide-lightbulb" class="mt-0.5 size-4 shrink-0 text-amber-500" />
+        {{ t('detail.startHintMovie') }}
+      </p>
 
       <BrowseTorrentFilters
         v-if="!searching && limitInfo === null && torrents.length > 0"
@@ -400,6 +321,17 @@
       </details>
     </div>
 
+    <MediaCastRail :cast="movie.cast" />
+
+    <div v-if="recommendations.length > 0" class="relative z-10 mt-10">
+      <MediaCarousel
+        :title="t('detail.recommendations')"
+        :items="recommendations"
+        :loading="recommendationsPending"
+        @item-click="goToItem"
+      />
+    </div>
+
     <UModal v-model:open="requestModalOpen">
       <template #header>
         <h3 class="text-xl font-semibold text-zinc-900 dark:text-white">{{ movie?.title }}</h3>
@@ -430,8 +362,9 @@
 </template>
 
 <script setup lang="ts">
-import type { Torrent } from '~/types/media'
 import type { MovieData } from '~/types/browse'
+import type { HeroMeta } from '~/types/detail'
+import type { MediaCarouselItem, Torrent } from '~/types/media'
 import type { RequestStatus } from '~/types/requests'
 import type { AddTorrentResponse } from '~/types/downloads'
 import { useCopyToClipboard } from '~/composables/useClipboard'
@@ -452,8 +385,9 @@ const debugOpenIdx = ref<number | null>(null)
 const downloadingOtherIdx = ref<number | null>(null)
 const debugOpenOtherIdx = ref<number | null>(null)
 const requestModalOpen = ref(false)
+useScrollLock(() => requestModalOpen.value)
 const requestNote = ref('')
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const toast = useToast()
 const { user } = useUserSession()
 
@@ -468,28 +402,48 @@ function toggleDebugOther(idx: number) {
 }
 
 const { copyToClipboard } = useCopyToClipboard()
+const { goToItem } = useGoToItem()
 
-const { mediaLanguage, getLanguageOptions, getCurrentLanguageLabel } = useMediaLanguage()
-
-const languageDropdownItems = computed(() =>
-  getLanguageOptions(movie.value?.originalLanguage).map((opt) => ({
-    label: opt.label,
-    icon: opt.icon,
-    onSelect() {
-      mediaLanguage.value = opt.value
-    }
-  }))
-)
 
 // route.params.id is typed string | string[] | undefined, but on this dynamic route it is always a plain string
 const mediaId = computed(() => (typeof route.params.id === 'string' ? route.params.id : ''))
 
 const { data, pending, error } = await useFetch<{ movie: MovieData }>(
-  computed(() => `/api/browse/movie/${mediaId.value}?locale=${mediaLanguage.value}`),
-  { watch: [mediaLanguage] }
+  computed(() => `/api/browse/movie/${mediaId.value}?locale=${locale.value}`),
+  { watch: [locale] }
 )
 
 const movie = computed(() => data.value?.movie ?? null)
+
+const heroMeta = computed<HeroMeta[]>(() => {
+  if (movie.value === null) return []
+  const items: HeroMeta[] = []
+  if (movie.value.releaseDate) items.push({ text: movie.value.releaseDate.slice(0, 4) })
+  if (movie.value.runtime !== null && movie.value.runtime > 0) {
+    items.push({ text: `${movie.value.runtime} ${t('common.min')}` })
+  }
+  if (movie.value.rating > 0) items.push({ icon: 'i-lucide-star', text: movie.value.rating.toFixed(1), tone: 'rating' })
+  return items
+})
+
+const heroFacts = computed<HeroMeta[]>(() => {
+  if (movie.value === null) return []
+  const items: HeroMeta[] = []
+  const statusLabel = statusLabelFor(movie.value.status)
+  if (statusLabel !== null) items.push({ icon: 'i-lucide-info', text: statusLabel })
+  return items
+})
+
+const { data: recommendationsData, pending: recommendationsPending } = useFetch<{
+  items: MediaCarouselItem[]
+}>(
+  computed(() =>
+    `/api/browse/recommendations?type=movie&id=${mediaId.value}&locale=${locale.value}`
+  ),
+  { watch: [locale, mediaId] }
+)
+const recommendations = computed(() => recommendationsData.value?.items ?? [])
+
 
 // Plain app title while the movie is loading (and on load failure); the actual
 // movie name once it has arrived
@@ -532,7 +486,7 @@ const visibleOtherTorrents = computed(() =>
 const hiddenTorrents = computed(() => torrents.value.length - visibleTorrents.value.length)
 
 const torrentStreamUrl = computed(
-  () => `/api/browse/movie/${mediaId.value}/torrents-stream?locale=${mediaLanguage.value}`
+  () => `/api/browse/movie/${mediaId.value}/torrents-stream?locale=${locale.value}`
 )
 watch(
   torrentStreamUrl,
@@ -558,6 +512,17 @@ function formatLanguage(lang: string): string {
     en: 'English'
   }
   return map[lang] ?? lang
+}
+
+function statusLabelFor(status: string): string | null {
+  const labels: Record<string, string> = {
+    Released: t('detail.statusReleased'),
+    'Post Production': t('detail.statusPostProduction'),
+    'In Production': t('detail.statusInProduction'),
+    Planned: t('detail.statusPlanned'),
+    Canceled: t('detail.statusCanceled')
+  }
+  return labels[status] ?? null
 }
 
 // When navigating movie -> movie the component is reused: a slow response for the previous

@@ -39,6 +39,13 @@ export interface BrowseSearchSource {
   fetchResults: (signal: AbortSignal) => Promise<SearchResultItem[]>
 }
 
+export interface CastMember {
+  id: number
+  name: string
+  character: string
+  profileUrl: string | null
+}
+
 export interface MovieData {
   id: number
   title: string
@@ -54,6 +61,10 @@ export interface MovieData {
   genres: Genre[]
   imdbId: string | null
   inLibrary: boolean
+  tagline: string
+  status: string
+  trailerUrl: string | null
+  cast: CastMember[]
 }
 
 export interface ShowData {
@@ -67,10 +78,17 @@ export interface ShowData {
   imdbId: string | null
   firstAirDate: string
   rating: number
+  voteCount: number
   genres: Genre[]
   numberOfSeasons: number
   numberOfEpisodes: number
   inLibrary: boolean
+  tagline: string
+  status: string
+  lastAirDate: string | null
+  networks: string[]
+  trailerUrl: string | null
+  cast: CastMember[]
   seasons: Array<{
     id: number
     seasonNumber: number

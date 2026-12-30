@@ -42,6 +42,7 @@ const STATUS_OPTIONS = computed(() => [
 ])
 
 const actionModalOpen = ref(false)
+useScrollLock(() => actionModalOpen.value)
 const actionType = ref<'accept' | 'reject'>('accept')
 const actionNote = ref('')
 const actionId = ref<string | null>(null)

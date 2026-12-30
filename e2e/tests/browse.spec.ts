@@ -67,9 +67,10 @@ test.describe('browse', () => {
     await gotoPage(page, '/browse')
     await page.getByRole('heading', { name: MOVIE_TITLE }).first().click()
 
-    const watchButton = page.getByTestId('watch-button')
+    // The hero and the sticky bar both render a WatchButton; use the hero one.
+    const watchButton = page.getByTestId('watch-button').first()
     await expect(watchButton).toBeVisible()
-    await page.getByTestId('watch-options').click()
+    await page.getByTestId('watch-options').first().click()
     await expect(page.getByRole('menuitem', { name: /Moonfin/ })).toBeVisible()
     await expect(page.getByRole('menuitem', { name: /Jellyfin \(web\)/ })).toBeVisible()
   })
@@ -277,8 +278,7 @@ test.describe('browse', () => {
     await expect(page.getByRole('button', { name: 'Add seasons 1-2' })).toBeVisible()
 
     // The same pack must also be usable from season 2's page.
-    await page.getByText('Season 1 (2 ep.)').first().click()
-    await page.getByRole('option', { name: /Season 2/ }).click()
+    await page.getByRole('tab', { name: 'Season 2' }).click()
     await expect(page.getByText('Seasons 1-2', { exact: true })).toBeVisible()
   })
 
@@ -376,8 +376,7 @@ test.describe('browse', () => {
     await expect(page.getByRole('button', { name: 'Add pack' })).toBeVisible()
 
     // The pack is still available after switching to the other covered season.
-    await page.getByText('Season 1 (2 ep.)').first().click()
-    await page.getByRole('option', { name: /Season 2/ }).click()
+    await page.getByRole('tab', { name: 'Season 2' }).click()
     await expect(page.getByText('Seasons 1-2 · Episodes 1-12')).toBeVisible()
   })
 })

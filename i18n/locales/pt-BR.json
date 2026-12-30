@@ -58,6 +58,10 @@
     "trending": "Em Alta",
     "topRated": "Melhor Avaliados",
     "spotlightCTA": "Confira",
+    "showcaseTitle": "Das prateleiras",
+    "showcaseHint": "Toque em um cartão para abrir, ou use Surpreenda-me para uma seleção em destaque",
+    "showcaseFeatured": "Destaque",
+    "surpriseMe": "Me surpreenda",
     "action": "Ação",
     "adventure": "Aventura",
     "animation": "Animação",
@@ -196,7 +200,11 @@
     "season_many": "temporadas",
     "moreResults": "Mais resultados",
     "otherReleases": "Outros lançamentos",
-    "otherReleasesHint": "Lançamentos desta temporada que ainda não puderam ser associados a um episódio conhecido, por exemplo um episódio recém-exibido."
+    "otherReleasesHint": "Lançamentos desta temporada que ainda não puderam ser associados a um episódio conhecido, por exemplo um episódio recém-exibido.",
+    "seasonNumber": "Temporada {number}",
+    "episodeCount": "{count} episódios",
+    "selected": "Selecionada",
+    "showing": "Exibindo: {season} · {count} episódios"
   },
   "submit": {
     "title": "Enviar Torrent",
@@ -688,7 +696,8 @@
     "scrollLeft": "Rolar para a esquerda",
     "scrollRight": "Rolar para a direita",
     "original": "Original",
-    "originalWithName": "Original ({name})"
+    "originalWithName": "Original ({name})",
+    "current": "Atual"
   },
   "bruteForce": {
     "title": "Proteção de Login",
@@ -958,5 +967,21 @@
   "seo": {
     "title": "Lode",
     "description": "Explore, requeira e baixe filmes e séries"
+  },
+  "detail": {
+    "trailer": "Assistir ao trailer",
+    "cast": "Elenco",
+    "recommendations": "Recomendações",
+    "votes": "{count} votos",
+    "lastAir": "Última exibição: {date}",
+    "statusReleased": "Lançado",
+    "statusPostProduction": "Pós-produção",
+    "statusInProduction": "Em produção",
+    "statusPlanned": "Planejado",
+    "statusCanceled": "Cancelado",
+    "statusReturning": "Série em exibição",
+    "statusEnded": "Finalizada",
+    "startHint": "Não sabe por onde começar? Comece com um pacote de temporada.",
+    "startHintMovie": "Não sabe por onde começar? Comece com um resultado marcado como «Recomendado»."
   }
 }

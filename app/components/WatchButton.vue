@@ -91,7 +91,8 @@ watch(
     <UButton
       color="primary"
       icon="i-lucide-play"
-      class="rounded-r-none"
+      size="lg"
+      class="rounded-r-none font-semibold"
       :loading="loading || launching"
       :disabled="launching"
       data-testid="watch-button"
@@ -103,7 +104,8 @@ watch(
       <UButton
         color="primary"
         icon="i-lucide-chevron-down"
-        class="rounded-l-none border-l border-white/20"
+        size="lg"
+        class="rounded-l-none border-l border-white/20 font-semibold"
         :aria-label="t('watch.choosePlayer')"
         :disabled="launching"
         data-testid="watch-options"

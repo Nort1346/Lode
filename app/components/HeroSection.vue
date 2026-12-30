@@ -59,6 +59,19 @@ const heroVisible = computed(
     props.customLogoUrl !== '' ||
     props.customBackgroundUrl !== ''
 )
+// An image is rendered only once its URL is in loadedUrls, so a slide swap
+// can never paint the previous item's logo or an empty backdrop frame.
+const loadedUrls = reactive(new Set<string>())
+const currentBackdropLoaded = computed(() => displayBackground.value !== '' && loadedUrls.has(displayBackground.value))
+const currentLogoLoaded = computed(() => displayLogo.value !== '' && loadedUrls.has(displayLogo.value))
+const nextBackdropUrl = computed(() => {
+  const next = heroNext.value
+  if (next === null) return ''
+  if (next.backdropUrl !== null && next.backdropUrl !== '') return next.backdropUrl
+  if (next.posterUrl !== null && next.posterUrl !== '') return next.posterUrl
+  return ''
+})
+const nextBackdropLoaded = computed(() => nextBackdropUrl.value !== '' && loadedUrls.has(nextBackdropUrl.value))
 const navigable = computed(() => heroCurrent.value !== null)
 const heroIndex = computed(() =>
   props.trendingItems.findIndex((i) => i.id === heroCurrent.value?.id && i.type === heroCurrent.value?.type)
@@ -106,6 +119,7 @@ function stopHeroRotation() {
 function loadSingleItem() {
   if (props.tmdbId === null) return
   // Single mode takes over: stop rotation and any in-flight transition
+  transitionRequestId++
   stopHeroRotation()
   heroNext.value = null
   transitioning.value = false
@@ -125,27 +139,54 @@ watch([() => props.tmdbId, () => props.tmdbType, () => locale.value], () => {
   loadSingleItem()
 })
 
+let transitionRequestId = 0
+
 function advanceTo(item: MediaCarouselItem) {
   if (item === heroCurrent.value || transitioning.value) return
+  const rid = ++transitionRequestId
   stopHeroRotation()
   heroNext.value = item
-  transitioning.value = true
-  textVisible.value = false
-  nextZoomKey.value++
-  heroRotationTimeout.value = setTimeout(() => {
-    heroCurrent.value = heroNext.value
-    heroNext.value = null
-    currentZoomKey.value++
-    textVisible.value = true
-    transitioning.value = false
-    startHeroRotation()
-  }, 1400)
+  // Keep the current slide fully visible until the next backdrop and logo
+  // are actually loaded, then crossfade. The timeout only guards against a
+  // broken image stalling the rotation forever; the readiness gate in the
+  // template still hides anything that is not loaded yet.
+  const nextBackdrop = item.backdropUrl ?? item.posterUrl
+  const ready = Promise.all([ensureImageLoaded(nextBackdrop), ensureImageLoaded(item.logoUrl)])
+  const timeout = new Promise<void>((resolve) => setTimeout(resolve, 2500))
+  void Promise.race([ready, timeout]).then(() => {
+    if (rid !== transitionRequestId) return
+    transitioning.value = true
+    textVisible.value = false
+    nextZoomKey.value++
+    heroRotationTimeout.value = setTimeout(() => {
+      if (rid !== transitionRequestId) return
+      heroCurrent.value = heroNext.value
+      heroNext.value = null
+      currentZoomKey.value++
+      textVisible.value = true
+      transitioning.value = false
+      startHeroRotation()
+    }, 1400)
+  })
 }
 
 function selectHero(index: number) {
   const item = heroDots.value[index]
   if (item === undefined) return
   advanceTo(item)
+}
+
+function pauseHeroRotation() {
+  if (heroIntervalId.value) {
+    clearInterval(heroIntervalId.value)
+    heroIntervalId.value = undefined
+  }
+}
+
+function resumeHeroRotation() {
+  if (props.tmdbId === null && heroCurrent.value !== null && heroRotationItems.value.length > 0) {
+    startHeroRotation()
+  }
 }
 
 function startHeroRotation() {
@@ -222,14 +263,46 @@ watch(
 
 // Warm the browser cache for upcoming slides so the crossfade and the logo
 // never wait on the network. Only the first few slides: preloading the
-// whole trending list would compete with the carousel below.
-const preloadedUrls = new Set<string>()
-function preloadImage(url: string | null | undefined) {
-  if (url === null || url === undefined || url === '' || preloadedUrls.has(url)) return
-  preloadedUrls.add(url)
-  const img = new Image()
-  img.src = url
+// whole trending list would compete with the carousel below. Loads are
+// cached by URL and tracked in loadedUrls; this runs identically in the web
+// app and in the installed PWA (same client code, browser image cache).
+const imageLoadPromises = new Map<string, Promise<boolean>>()
+
+function ensureImageLoaded(url: string | null | undefined): Promise<boolean> {
+  if (url === null || url === undefined || url === '') return Promise.resolve(false)
+  const cached = imageLoadPromises.get(url)
+  if (cached !== undefined) return cached
+  const promise = new Promise<boolean>((resolve) => {
+    const img = new Image()
+    img.onload = () => {
+      loadedUrls.add(url)
+      resolve(true)
+    }
+    img.onerror = () => resolve(false)
+    img.src = url
+  })
+  imageLoadPromises.set(url, promise)
+  return promise
 }
+
+function preloadImage(url: string | null | undefined) {
+  if (url !== null && url !== undefined && url !== '') void ensureImageLoaded(url)
+}
+
+watch(
+  displayBackground,
+  (url) => {
+    if (url !== '') void ensureImageLoaded(url)
+  },
+  { immediate: true }
+)
+watch(
+  displayLogo,
+  (url) => {
+    if (url !== '') void ensureImageLoaded(url)
+  },
+  { immediate: true }
+)
 
 watch(
   () => props.trendingItems,
@@ -264,6 +337,7 @@ function handleHeroClick() {
 }
 
 onUnmounted(() => {
+  transitionRequestId++
   stopHeroRotation()
 })
 </script>
@@ -279,23 +353,43 @@ onUnmounted(() => {
     @click="handleHeroClick"
     @keydown.enter.prevent="handleHeroClick"
     @keydown.space.prevent="handleHeroClick"
+    @mouseenter="pauseHeroRotation"
+    @mouseleave="resumeHeroRotation"
+    @focusin="pauseHeroRotation"
+    @focusout="resumeHeroRotation"
   >
+    <!-- Placeholder while the current backdrop is still loading: reserves the
+         hero's space and shimmers instead of flashing an empty frame -->
+    <div
+      v-if="displayBackground && !currentBackdropLoaded"
+      aria-hidden="true"
+      class="hero-placeholder absolute inset-0 w-full h-full"
+    >
+      <div class="hero-placeholder-shimmer absolute inset-0" />
+      <div class="absolute inset-0 flex items-center justify-center">
+        <UIcon name="i-lucide-loader-2" class="size-8 animate-spin text-white/50" />
+      </div>
+    </div>
     <!-- Current image (static when a custom background is provided) -->
     <img
-      v-if="displayBackground"
+      v-if="displayBackground && currentBackdropLoaded"
       :key="`current-${currentZoomKey}`"
       :src="displayBackground"
       :alt="displayTitle"
+      width="1280"
+      height="720"
       loading="eager"
-      class="absolute inset-0 w-full h-full object-cover"
+      class="hero-backdrop-in absolute inset-0 w-full h-full object-cover"
       :class="customBackgroundUrl ? '' : 'hero-zoom-current'"
     />
-    <!-- Next image (fading in) -->
+    <!-- Next image (fading in, only once it is actually loaded) -->
     <img
-      v-if="heroNext && transitioning && !customBackgroundUrl"
+      v-if="heroNext && transitioning && !customBackgroundUrl && nextBackdropLoaded"
       :key="`next-${nextZoomKey}`"
-      :src="heroNext.backdropUrl || heroNext.posterUrl"
+      :src="nextBackdropUrl"
       :alt="heroNext.title"
+      width="1280"
+      height="720"
       class="absolute inset-0 w-full h-full object-cover hero-zoom-next"
     />
     <div class="absolute inset-0 bg-linear-to-t from-black/65 via-black/15 to-transparent dark:from-black/85 dark:via-black/20" />
@@ -305,15 +399,17 @@ onUnmounted(() => {
       class="absolute inset-0 flex items-end p-6 sm:p-8 md:p-10 hero-text"
       :class="textVisible ? 'hero-text-visible' : 'hero-text-hidden'"
     >
-      <div class="max-w-xl drop-shadow-[0_2px_12px_rgba(0,0,0,0.45)]">
+      <div class="max-w-xl drop-shadow-[0_2px_12px_rgba(0,0,0,0.45)] xl:max-w-2xl">
         <img
-          v-if="displayLogo"
+          v-if="displayLogo && currentLogoLoaded"
           :src="displayLogo"
           :alt="displayTitle"
+          width="640"
+          height="160"
           loading="eager"
           fetchpriority="high"
           decoding="async"
-          class="max-h-16 sm:max-h-20 md:max-h-24 mb-3 object-contain drop-shadow-lg"
+          class="mb-3 block h-auto w-auto max-h-16 max-w-full object-contain object-left drop-shadow-lg sm:max-h-20 md:max-h-24 xl:max-h-28 2xl:max-h-32"
         />
         <h2 v-else-if="displayTitle" class="text-2xl sm:text-3xl md:text-4xl font-bold text-white mb-2">
           {{ displayTitle }}
@@ -374,6 +470,50 @@ onUnmounted(() => {
 </template>
 
 <style scoped>
+.hero-placeholder {
+  background: linear-gradient(135deg, #27272a, #09090b 60%, #27272a);
+}
+
+.hero-placeholder-shimmer {
+  background: linear-gradient(
+    100deg,
+    transparent 30%,
+    rgba(255, 255, 255, 0.08) 50%,
+    transparent 70%
+  );
+  background-size: 200% 100%;
+  animation: hero-shimmer 1.6s ease-in-out infinite;
+}
+
+.hero-backdrop-in {
+  animation: hero-backdrop-in 0.6s ease-out;
+}
+
+@keyframes hero-shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes hero-backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-placeholder-shimmer,
+  .hero-backdrop-in {
+    animation: none;
+  }
+}
+
 .hero-zoom-current {
   animation: hero-zoom-slow 8s linear forwards;
   transform-origin: center center;

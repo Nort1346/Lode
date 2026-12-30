@@ -58,6 +58,10 @@
     "trending": "Tendances",
     "topRated": "Les mieux notés",
     "spotlightCTA": "Découvrir",
+    "showcaseTitle": "Des étagères",
+    "showcaseHint": "Touchez une carte pour l’ouvrir, ou utilisez Surprise-moi pour une sélection",
+    "showcaseFeatured": "Sélection du moment",
+    "surpriseMe": "Surprends-moi",
     "action": "Action",
     "adventure": "Aventure",
     "animation": "Animation",
@@ -196,7 +200,11 @@
     "season_many": "saisons",
     "moreResults": "Plus de résultats",
     "otherReleases": "Autres sorties",
-    "otherReleasesHint": "Sorties de cette saison qui n'ont pas encore pu être associées à un épisode connu, par exemple un épisode récemment diffusé."
+    "otherReleasesHint": "Sorties de cette saison qui n'ont pas encore pu être associées à un épisode connu, par exemple un épisode récemment diffusé.",
+    "seasonNumber": "Saison {number}",
+    "episodeCount": "{count} épisodes",
+    "selected": "Sélectionnée",
+    "showing": "Affichage : {season} · {count} épisodes"
   },
   "submit": {
     "title": "Ajouter un torrent",
@@ -688,7 +696,8 @@
     "scrollLeft": "Défiler à gauche",
     "scrollRight": "Défiler à droite",
     "original": "Original",
-    "originalWithName": "Original ({name})"
+    "originalWithName": "Original ({name})",
+    "current": "Actuel"
   },
   "bruteForce": {
     "title": "Sécurité de connexion",
@@ -958,5 +967,21 @@
   "seo": {
     "title": "Lode",
     "description": "Recherchez, demandez et téléchargez des films et séries"
+  },
+  "detail": {
+    "trailer": "Voir la bande-annonce",
+    "cast": "Distribution",
+    "recommendations": "Recommandations",
+    "votes": "{count} votes",
+    "lastAir": "Dernière diffusion : {date}",
+    "statusReleased": "Sorti",
+    "statusPostProduction": "Post-production",
+    "statusInProduction": "En production",
+    "statusPlanned": "Prévu",
+    "statusCanceled": "Annulé",
+    "statusReturning": "Série en cours",
+    "statusEnded": "Terminé",
+    "startHint": "Vous ne savez pas par où commencer ? Commencez par un pack de saison.",
+    "startHintMovie": "Vous ne savez pas par où commencer ? Commencez par un résultat marqué « Recommandé »."
   }
 }

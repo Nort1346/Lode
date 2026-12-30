@@ -24,6 +24,49 @@ const sidebarAvatarSrc = computed(() => {
 })
 
 const mobileOpen = ref(false)
+const mobileSidebarRef = ref<HTMLElement | null>(null)
+let previouslyFocused: HTMLElement | null = null
+
+// Page must not scroll behind the mobile drawer (or the blocking dialogs).
+useScrollLock(() => mobileOpen.value)
+useScrollLock(() => me.value?.mustChangePassword === true || downloadBlockedVisible.value)
+
+// Keep focus inside the open drawer and hand it back to the menu button on close.
+watch(mobileOpen, async (open) => {
+  if (open) {
+    previouslyFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    await nextTick()
+    mobileSidebarRef.value
+      ?.querySelector<HTMLElement>('[data-sidebar-close]')
+      ?.focus({ preventScroll: true })
+  } else {
+    previouslyFocused?.focus({ preventScroll: true })
+    previouslyFocused = null
+  }
+})
+
+function handleSidebarKeydown(e: KeyboardEvent) {
+  if (e.key === 'Escape') {
+    mobileOpen.value = false
+    return
+  }
+  if (e.key !== 'Tab' || mobileSidebarRef.value === null) return
+  const focusables = Array.from(
+    mobileSidebarRef.value.querySelectorAll<HTMLElement>(
+      'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
+    )
+  ).filter((el) => el.offsetParent !== null || el === document.activeElement)
+  if (focusables.length === 0) return
+  const first = focusables[0]
+  const last = focusables[focusables.length - 1]
+  if (e.shiftKey && document.activeElement === first) {
+    e.preventDefault()
+    last?.focus({ preventScroll: true })
+  } else if (!e.shiftKey && document.activeElement === last) {
+    e.preventDefault()
+    first?.focus({ preventScroll: true })
+  }
+}
 
 const isAdmin = computed(() => user.value?.role === 'admin')
 const canSubmit = computed(() => me.value?.canSubmit === true || isAdmin.value)
@@ -148,16 +191,26 @@ watch(
     <!-- Mobile overlay -->
     <div v-if="mobileOpen" class="mobile-overlay lg:hidden" @click="mobileOpen = false" />
 
-    <!-- Mobile sidebar -->
-    <div class="mobile-sidebar sidebar lg:hidden" :class="{ open: mobileOpen }">
-      <div class="flex h-full flex-col p-4">
-        <div class="mb-4 flex items-center justify-between">
+    <!-- Mobile sidebar: left-edge drawer, flush to the viewport edge -->
+    <div
+      ref="mobileSidebarRef"
+      class="mobile-sidebar sidebar lg:hidden"
+      :class="{ open: mobileOpen }"
+      :inert="!mobileOpen"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Menu"
+      @keydown="handleSidebarKeydown"
+    >
+      <div class="flex h-full flex-col">
+        <div class="mb-4 flex items-center justify-between p-4">
           <NuxtLink to="/home" class="flex items-center gap-2.5 text-4xl font-black text-gradient">
             <img src="/logo.svg" alt="" class="size-10" />
             Lode
           </NuxtLink>
           <button
             type="button"
+            data-sidebar-close
             aria-label="Close"
             class="flex size-11 items-center justify-center rounded-xl hover:bg-zinc-100 text-zinc-500 dark:hover:bg-white/5"
             @click="mobileOpen = false"
@@ -166,8 +219,8 @@ watch(
           </button>
         </div>
 
-        <nav class="flex-1 space-y-6 overflow-y-auto">
-          <div v-for="group in navGroups" :key="group.label">
+        <nav class="sidebar-scroll min-h-0 flex-1 space-y-6 overflow-y-auto overscroll-contain">
+          <div v-for="group in navGroups" :key="group.label" class="px-4">
             <p class="mb-2 px-3 text-[11px] font-semibold tracking-widest text-zinc-400 uppercase">
               {{ group.label }}
             </p>
@@ -190,7 +243,9 @@ watch(
           </div>
         </nav>
 
-        <div class="mt-4 space-y-0.5 rounded-2xl border border-zinc-200 bg-zinc-50 p-2.5 dark:border-white/10 dark:bg-white/5">
+        <div
+          class="mx-4 mb-4 mt-4 space-y-0.5 rounded-2xl border border-zinc-200 bg-zinc-50 p-2.5 dark:border-white/10 dark:bg-white/5"
+        >
           <USelect
             :model-value="locale"
             :items="localeOptions"
@@ -237,14 +292,14 @@ watch(
     </div>
 
     <!-- Desktop sidebar -->
-    <aside class="sidebar fixed z-20 hidden h-full w-64 flex-col overflow-y-auto p-5 lg:flex">
-      <NuxtLink to="/home" class="mb-5 flex items-center gap-2.5 px-1 text-4xl font-black text-gradient">
+    <aside class="sidebar fixed z-20 hidden h-full w-64 flex-col overflow-hidden lg:flex">
+      <NuxtLink to="/home" class="mb-5 flex items-center gap-2.5 px-5 pt-5 text-4xl font-black text-gradient">
         <img src="/logo.svg" alt="" class="size-10" />
         Lode
       </NuxtLink>
 
-      <nav class="flex-1 space-y-6">
-        <div v-for="group in navGroups" :key="group.label">
+      <nav class="sidebar-scroll min-h-0 flex-1 space-y-6 overflow-y-auto overscroll-contain">
+        <div v-for="group in navGroups" :key="group.label" class="px-5">
           <p class="mb-2 px-3 text-[11px] font-semibold tracking-widest text-zinc-400 uppercase">
             {{ group.label }}
           </p>
@@ -267,7 +322,9 @@ watch(
         </div>
       </nav>
 
-      <div class="mt-6 space-y-0.5 rounded-2xl border border-zinc-200 bg-zinc-50 p-2.5 dark:border-white/10 dark:bg-white/5">
+      <div
+        class="mx-5 mb-5 mt-6 space-y-0.5 rounded-2xl border border-zinc-200 bg-zinc-50 p-2.5 dark:border-white/10 dark:bg-white/5"
+      >
         <NotificationDropdown :sidebar="true" />
 
         <button

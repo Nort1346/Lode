@@ -7,7 +7,8 @@ import type {
   TmdbSeason,
   TmdbSearchResult,
   TmdbTrendingItem,
-  TmdbImagesResponse
+  TmdbImagesResponse,
+  TmdbVideo
 } from '#server/types/tmdb'
 
 const DEFAULT_TMDB_BASE = 'https://api.themoviedb.org/3'
@@ -154,6 +155,10 @@ export async function getLogosForItems(
 ): Promise<Map<number, string | null>> {
   const lang = resolveTmdbLanguage(locale)
   const logoLang = resolveTmdbLogoLanguage(locale)
+  // Logo preference chain: the UI locale first, then English, then
+  // language-less artwork. A Polish title without a Polish logo therefore
+  // still gets its English logo instead of falling back to plain text.
+  const logoLanguages: Array<string | null> = [...new Set([logoLang, ...(logoLang === 'en' ? [] : ['en']), null])]
   const logoMap = new Map<number, string | null>()
   const CONCURRENCY = 5
   const LOGO_TTL = 86400
@@ -163,7 +168,7 @@ export async function getLogosForItems(
 
   for (const item of items) {
     const type = item.media_type === 'tv' ? 'tv' : 'movie'
-    const cacheKey = `tmdb:logo:${type}:${item.id}:${lang}`
+    const cacheKey = `tmdb:logo:v2:${type}:${item.id}:${lang}`
     const cached = await cacheGet<string>(cacheKey)
     if (cached !== null) {
       logoMap.set(item.id, cached === NO_LOGO ? null : cached)
@@ -179,11 +184,14 @@ export async function getLogosForItems(
     const results = await Promise.allSettled(
       batch.map(async (item) => {
         const type = item.media_type === 'tv' ? 'tv' : 'movie'
-        const cacheKey = `tmdb:logo:${type}:${item.id}:${lang}`
+        const cacheKey = `tmdb:logo:v2:${type}:${item.id}:${lang}`
 
         const url = new URL(`${resolveTmdbBase()}/${type}/${item.id}/images`)
         url.searchParams.set('api_key', getApiKey())
-        url.searchParams.set('include_image_language', `${logoLang},null`)
+        url.searchParams.set(
+          'include_image_language',
+          [...logoLanguages.filter((l): l is string => l !== null), 'null'].join(',')
+        )
 
         const response = await fetch(url.toString())
         if (!response.ok) {
@@ -194,16 +202,10 @@ export async function getLogosForItems(
         const data = (await response.json()) as TmdbImagesResponse
         const logos = data.logos ?? []
 
-        let picked: string | null = null
-        const langMatch = logos.find((l) => l.iso_639_1 === logoLang)
-        if (langMatch) {
-          picked = langMatch.file_path
-        } else {
-          const nullMatch = logos.find((l) => l.iso_639_1 === null)
-          if (nullMatch) {
-            picked = nullMatch.file_path
-          }
-        }
+        const picked =
+          logoLanguages
+            .map((preferred) => logos.find((l) => l.iso_639_1 === preferred))
+            .find((match) => match !== undefined)?.file_path ?? null
 
         const logoUrl = picked !== null ? getImageUrl(picked, 'original') : null
         await cacheSet(cacheKey, logoUrl ?? NO_LOGO, LOGO_TTL)
@@ -243,19 +245,22 @@ export async function searchTvShows(query: string, page = 1, locale = 'en'): Pro
 
 export async function getMovieDetails(id: number, locale = 'en'): Promise<TmdbMovie> {
   const lang = resolveTmdbLanguage(locale)
-  const cacheKey = `tmdb:movie:${id}:${lang}`
+  const cacheKey = `tmdb:movie:v2:${id}:${lang}`
   const cached = await cacheGet<TmdbMovie>(cacheKey)
   if (cached !== null) return cached
 
   const url = new URL(`${resolveTmdbBase()}/movie/${id}`)
   url.searchParams.set('api_key', getApiKey())
   if (lang) url.searchParams.set('language', lang)
-  url.searchParams.set('append_to_response', 'external_ids')
+  url.searchParams.set('append_to_response', 'external_ids,credits,videos')
 
   const response = await fetch(url.toString())
   if (!response.ok) throwTmdbError(response)
 
   const data = (await response.json()) as TmdbMovie & { external_ids?: { imdb_id: string | null } }
+  if (pickTrailer(data.videos?.results) === null) {
+    data.videos = await fetchEnglishVideos('movie', id)
+  }
   const result: TmdbMovie = {
     ...data,
     imdb_id: data.external_ids?.imdb_id ?? null
@@ -267,21 +272,97 @@ export async function getMovieDetails(id: number, locale = 'en'): Promise<TmdbMo
 
 export async function getTvShowDetails(id: number, locale = 'en'): Promise<TmdbTvShow> {
   const lang = resolveTmdbLanguage(locale)
-  const cacheKey = `tmdb:tv:${id}:${lang}`
+  const cacheKey = `tmdb:tv:v2:${id}:${lang}`
   const cached = await cacheGet<TmdbTvShow>(cacheKey)
   if (cached !== null) return cached
 
   const url = new URL(`${resolveTmdbBase()}/tv/${id}`)
   url.searchParams.set('api_key', getApiKey())
   if (lang) url.searchParams.set('language', lang)
-  url.searchParams.set('append_to_response', 'external_ids')
+  url.searchParams.set('append_to_response', 'external_ids,credits,videos')
 
   const response = await fetch(url.toString())
   if (!response.ok) throwTmdbError(response)
 
   const data = (await response.json()) as TmdbTvShow
+  if (pickTrailer(data.videos?.results) === null) {
+    data.videos = await fetchEnglishVideos('tv', id)
+  }
   await cacheSet(cacheKey, data, CACHE_TTL.TMDB_DETAILS)
   return data
+}
+
+// Videos are localized by the details request language; most titles have no
+// trailer in e.g. Polish. Fall back to the English video list so the trailer
+// button does not depend on the UI locale.
+async function fetchEnglishVideos(
+  mediaType: 'movie' | 'tv',
+  id: number
+): Promise<{ results: TmdbVideo[] }> {
+  const cacheKey = `tmdb:videos:en-US:${mediaType}:${id}`
+  const cached = await cacheGet<{ results: TmdbVideo[] }>(cacheKey)
+  if (cached !== null) return cached
+
+  const url = new URL(`${resolveTmdbBase()}/${mediaType}/${id}/videos`)
+  url.searchParams.set('api_key', getApiKey())
+  url.searchParams.set('language', 'en-US')
+
+  let response: Response
+  try {
+    response = await fetch(url.toString())
+  } catch {
+    return { results: [] }
+  }
+  if (!response || !response.ok) return { results: [] }
+
+  const data = (await response.json()) as { results: TmdbVideo[] }
+  await cacheSet(cacheKey, data, CACHE_TTL.TMDB_DETAILS)
+  return data
+}
+
+// TMDB videos are almost always YouTube. Prefer an official YouTube trailer,
+// then any YouTube trailer, then an official teaser, then any trailer on a
+// supported site (Vimeo). Returns null when nothing playable exists.
+export function pickTrailer(videos: TmdbVideo[] | undefined): TmdbVideo | null {
+  if (videos === undefined || videos.length === 0) return null
+  const supported = videos.filter((v) => v.site === 'YouTube' || v.site === 'Vimeo')
+  return (
+    supported.find((v) => v.site === 'YouTube' && v.type === 'Trailer' && v.official) ??
+    supported.find((v) => v.site === 'YouTube' && v.type === 'Trailer') ??
+    supported.find((v) => v.type === 'Trailer' && v.official) ??
+    supported.find((v) => v.type === 'Trailer') ??
+    supported.find((v) => v.site === 'YouTube' && v.type === 'Teaser' && v.official) ??
+    null
+  )
+}
+
+export function trailerEmbedUrl(video: TmdbVideo): string | null {
+  if (video.site === 'YouTube') return `https://www.youtube-nocookie.com/embed/${video.key}?autoplay=1&rel=0`
+  if (video.site === 'Vimeo') return `https://player.vimeo.com/video/${video.key}?autoplay=1`
+  return null
+}
+
+export async function getRecommendations(
+  mediaType: 'movie' | 'tv',
+  id: number,
+  locale = 'en'
+): Promise<TmdbSearchResult<TmdbMovie | TmdbTvShow>> {
+  const lang = resolveTmdbLanguage(locale)
+  const cacheKey = `tmdb:recommendations:${mediaType}:${id}:${lang}`
+  const cached = await cacheGet<TmdbSearchResult<TmdbMovie | TmdbTvShow>>(cacheKey)
+  if (cached !== null) return cached
+
+  const url = new URL(`${resolveTmdbBase()}/${mediaType}/${id}/recommendations`)
+  url.searchParams.set('api_key', getApiKey())
+  if (lang) url.searchParams.set('language', lang)
+  url.searchParams.set('page', '1')
+
+  const response = await fetch(url.toString())
+  if (!response.ok) throwTmdbError(response)
+
+  const result = (await response.json()) as TmdbSearchResult<TmdbMovie | TmdbTvShow>
+  await cacheSet(cacheKey, result, CACHE_TTL.TMDB_POPULAR)
+  return result
 }
 
 export async function getSeasonDetails(showId: number, seasonNumber: number, locale = 'en'): Promise<TmdbSeason> {

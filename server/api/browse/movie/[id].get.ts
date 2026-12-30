@@ -1,4 +1,4 @@
-import { getMovieDetails, getImageUrl } from '#server/utils/tmdb'
+import { getMovieDetails, getImageUrl, pickTrailer, trailerEmbedUrl } from '#server/utils/tmdb'
 import { markInLibrary } from '#server/utils/browse-utils'
 import { getActiveSyncProviders } from '#server/utils/sync'
 
@@ -25,6 +25,7 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 502, statusMessage: 'Failed to fetch movie details from TMDB' })
   }
 
+  const trailer = pickTrailer(movie.videos?.results)
   const rawMovie = {
     id: movie.id,
     title: movie.title,
@@ -38,7 +39,18 @@ export default defineEventHandler(async (event) => {
     voteCount: movie.vote_count,
     runtime: movie.runtime,
     genres: movie.genres,
-    imdbId: movie.imdb_id
+    imdbId: movie.imdb_id,
+    tagline: movie.tagline ?? '',
+    status: movie.status ?? '',
+    trailerUrl: trailer !== null ? trailerEmbedUrl(trailer) : null,
+    cast: (movie.credits?.cast ?? [])
+      .slice(0, 12)
+      .map((c) => ({
+        id: c.id,
+        name: c.name,
+        character: c.character,
+        profileUrl: getImageUrl(c.profile_path, 'w185')
+      }))
   }
 
   const [marked] = await markInLibrary([rawMovie], libraryProvider)

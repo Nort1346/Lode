@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { MediaCarouselItem } from '~/types/media'
 import type { Download } from '~/types/downloads'
+import type { WishlistItem } from '~/types/wishlist'
 import { formatSpeed, formatSize, getTorrentQuality, useQualityConfig } from '~/composables/useTorrentUtils'
 import { useEtaTracker } from '~/composables/useEtaTracker'
 import { getDownloadBrowsePath } from '~/utils/download-route'
@@ -147,6 +148,53 @@ const popularTvShows = computed(
     })) as MediaCarouselItem[]
 )
 
+const { data: topRatedData, pending: topRatedPending } = useLazyFetch('/api/browse/top-rated', {
+  query: computed(() => ({ locale: locale.value }))
+})
+const topRatedMovies = computed(
+  () =>
+    (topRatedData.value?.movies ?? []).map((m: Record<string, unknown>) => ({
+      ...m,
+      type: 'movie' as const,
+      logoUrl: null
+    })) as MediaCarouselItem[]
+)
+
+const { data: wishlistData } = useLazyFetch<{ items: WishlistItem[] }>('/api/wishlist')
+const wishlistPreview = computed(() => (wishlistData.value?.items ?? []).slice(0, 8))
+
+const homeGenres = [
+  { id: 28, mediaType: 'movie' as const, labelKey: 'browse.action' },
+  { id: 18, mediaType: 'tv' as const, labelKey: 'browse.drama' },
+  { id: 878, mediaType: 'movie' as const, labelKey: 'browse.scifi' }
+]
+const genreItems = reactive<Record<string, MediaCarouselItem[]>>({})
+const genrePending = reactive<Record<string, boolean>>({})
+
+async function loadHomeGenres() {
+  for (const g of homeGenres) {
+    const key = `${g.mediaType}-${g.id}`
+    genrePending[key] = true
+    try {
+      const res = await $fetch<{ items: MediaCarouselItem[] }>('/api/browse/genre', {
+        query: { genreId: g.id, mediaType: g.mediaType, locale: locale.value }
+      })
+      genreItems[key] = res.items ?? []
+    } catch {
+      genreItems[key] = []
+    } finally {
+      genrePending[key] = false
+    }
+  }
+}
+
+onMounted(() => {
+  void loadHomeGenres()
+})
+watch(locale, () => {
+  void loadHomeGenres()
+})
+
 function goToItem(item: { id: number; type: 'movie' | 'tv' }) {
   void navigateTo(item.type === 'movie' ? `/browse/movie/${item.id}` : `/browse/tv/${item.id}`)
 }
@@ -267,72 +315,22 @@ const savePathLabels = computed<Record<string, string>>(() => ({
 
     <ServiceHealthBanner class="mt-6" />
 
-    <div
-      v-reveal
-      class="mt-6 mb-8 grid grid-cols-3 overflow-hidden rounded-2xl border border-zinc-200/80 bg-white shadow-xl shadow-black/5 dark:border-white/10 dark:bg-zinc-900 sm:mb-10"
-    >
-      <button
-        type="button"
-        class="reveal-delay-1 flex flex-col gap-0.5 p-3 text-left transition-colors hover:bg-zinc-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-amber-500 sm:p-5 dark:hover:bg-white/5"
-        @click="scrollToActiveDownloads"
-      >
-        <span class="flex items-center gap-2">
-          <UIcon name="i-lucide-download" class="hidden h-4 w-4 text-amber-600 sm:block dark:text-amber-400" />
-          <span class="text-2xl font-extrabold text-zinc-900 tabular-nums sm:text-3xl dark:text-white">
-            {{ stats.activeTorrents }}
-          </span>
-        </span>
-        <span class="truncate text-xs text-zinc-500 dark:text-zinc-400">
-          {{ user?.role === 'admin' ? t('dashboard.activeTorrentsAll') : t('dashboard.activeTorrents') }}
-        </span>
-        <span class="hidden text-xs text-zinc-400 sm:block dark:text-zinc-500">
-          {{ t('common.limit') }}: {{ user?.activeTorrentLimit }}
-        </span>
-      </button>
-
-      <button
-        type="button"
-        class="reveal-delay-2 flex flex-col gap-0.5 border-x border-zinc-200/80 p-3 text-left transition-colors hover:bg-zinc-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-amber-500 sm:p-5 dark:border-white/10 dark:hover:bg-white/5"
-        @click="goToDownloads"
-      >
-        <span class="flex items-center gap-2">
-          <UIcon name="i-lucide-clock" class="hidden h-4 w-4 text-cyan-600 sm:block dark:text-cyan-400" />
-          <span class="text-2xl font-extrabold text-zinc-900 tabular-nums sm:text-3xl dark:text-white">
-            {{ stats.downloadsToday }}
-          </span>
-        </span>
-        <span class="truncate text-xs text-zinc-500 dark:text-zinc-400">
-          {{ user?.role === 'admin' ? t('dashboard.downloadsTodayAll') : t('dashboard.downloadsToday') }}
-        </span>
-        <span class="hidden text-xs text-zinc-400 sm:block dark:text-zinc-500">
-          {{ t('common.limit') }}: {{ user?.dailyDownloadLimit }}
-        </span>
-      </button>
-
-      <button
-        type="button"
-        class="reveal-delay-3 flex flex-col gap-0.5 p-3 text-left transition-colors hover:bg-zinc-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-amber-500 sm:p-5 dark:hover:bg-white/5"
-        @click="goToDownloads"
-      >
-        <span class="flex items-center gap-2">
-          <UIcon name="i-lucide-check-circle" class="hidden h-4 w-4 text-green-600 sm:block dark:text-green-400" />
-          <span class="text-2xl font-extrabold text-zinc-900 tabular-nums sm:text-3xl dark:text-white">
-            {{ stats.completedToday }}
-          </span>
-        </span>
-        <span class="truncate text-xs text-zinc-500 dark:text-zinc-400">
-          {{ user?.role === 'admin' ? t('dashboard.completedAll') : t('dashboard.completed') }}
-        </span>
-        <span class="hidden text-xs text-zinc-400 sm:block dark:text-zinc-500">
-          {{ t('dashboard.maxSize') }}: {{ user?.maxTorrentSizeGb }}GB
-        </span>
-      </button>
+    <div v-reveal>
+      <HomeStatsStrip
+        :stats="stats"
+        :is-admin="user?.role === 'admin'"
+        :active-torrent-limit="user?.activeTorrentLimit"
+        :daily-download-limit="user?.dailyDownloadLimit"
+        :max-torrent-size-gb="user?.maxTorrentSizeGb"
+        @scroll-active="scrollToActiveDownloads"
+        @go-downloads="goToDownloads"
+      />
     </div>
 
     <section id="active-downloads" v-reveal class="mb-10 scroll-mt-16">
       <div class="mb-4 flex items-center justify-between gap-3">
-        <h2 class="flex items-center gap-2 text-lg font-semibold text-zinc-900 dark:text-white">
-          {{ t('dashboard.activeTorrents') }}
+        <h2 class="flex min-w-0 items-center gap-2 text-lg font-semibold text-zinc-900 dark:text-white">
+          <span class="truncate">{{ t('dashboard.activeTorrents') }}</span>
           <span
             v-if="activeDownloads.length > 0"
             class="rounded-full bg-amber-500/10 px-2 py-0.5 text-xs font-semibold text-amber-700 tabular-nums dark:text-amber-400"
@@ -344,6 +342,7 @@ const savePathLabels = computed<Record<string, string>>(() => ({
           to="/dashboard/downloads"
           variant="ghost"
           size="sm"
+          class="shrink-0"
           :label="t('dashboard.myDownloads')"
           trailing-icon="i-lucide-arrow-right"
         />
@@ -532,6 +531,55 @@ const savePathLabels = computed<Record<string, string>>(() => ({
       <RequestCarousel />
     </div>
 
+    <section v-if="wishlistPreview.length > 0" v-reveal class="mb-8">
+      <div class="mb-1 flex items-center justify-between gap-3">
+        <h2 class="flex items-center gap-2 text-lg font-semibold text-zinc-900 dark:text-white">
+          <UIcon name="i-lucide-heart" class="size-5 text-rose-500" />
+          {{ t('wishlist.title') }}
+        </h2>
+        <UButton
+          to="/dashboard/wishlist"
+          variant="ghost"
+          size="sm"
+          :label="t('nav.wishlist')"
+          trailing-icon="i-lucide-arrow-right"
+        />
+      </div>
+      <div class="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-4 pt-1 scrollbar-hide sm:-mx-6 sm:px-6">
+        <button
+          v-for="item in wishlistPreview"
+          :key="item.id"
+          type="button"
+          class="group w-32 shrink-0 snap-start text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 sm:w-40"
+          @click="goToItem({ id: item.mediaId, type: item.mediaType })"
+        >
+          <div class="relative aspect-2/3 overflow-hidden rounded-xl bg-zinc-200 shadow-md dark:bg-white/5 dark:shadow-black/20">
+            <img
+              v-if="item.mediaPoster"
+              :src="item.mediaPoster"
+              :alt="item.mediaTitle"
+              width="342"
+              height="513"
+              loading="lazy"
+              class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+            />
+            <div v-else class="flex h-full w-full items-center justify-center">
+              <UIcon name="i-lucide-film" class="size-10 text-zinc-300 dark:text-zinc-600" />
+            </div>
+            <span
+              class="absolute top-2 left-2 flex items-center rounded-md px-2 py-0.5 text-xs font-semibold backdrop-blur-sm"
+              :class="item.mediaType === 'movie' ? 'bg-blue-500/80 text-white' : 'bg-purple-500/80 text-white'"
+            >
+              {{ item.mediaType === 'movie' ? t('mediaCard.movie') : t('mediaCard.tv') }}
+            </span>
+          </div>
+          <p class="mt-2 line-clamp-1 text-sm font-medium text-zinc-900 group-hover:underline dark:text-white">
+            {{ item.mediaTitle }}
+          </p>
+        </button>
+      </div>
+    </section>
+
     <div v-reveal="1" class="mb-8">
       <MediaCarousel :title="t('dashboard.trendingNow')" :items="trendingItems" @item-click="goToItem" />
     </div>
@@ -540,6 +588,22 @@ const savePathLabels = computed<Record<string, string>>(() => ({
     </div>
     <div v-reveal="3" class="mb-8">
       <MediaCarousel :title="t('browse.popularTv')" :items="popularTvShows" @item-click="goToItem" />
+    </div>
+    <div v-reveal class="mb-8">
+      <MediaCarousel
+        :title="t('browse.topRated')"
+        :items="topRatedMovies"
+        :loading="topRatedPending"
+        @item-click="goToItem"
+      />
+    </div>
+    <div v-for="g in homeGenres" :key="`${g.mediaType}-${g.id}`" v-reveal class="mb-8">
+      <MediaCarousel
+        :title="t(g.labelKey)"
+        :items="genreItems[`${g.mediaType}-${g.id}`] ?? []"
+        :loading="genrePending[`${g.mediaType}-${g.id}`]"
+        @item-click="goToItem"
+      />
     </div>
 
     <!-- Blocking dialog while the metadata service is unavailable -->

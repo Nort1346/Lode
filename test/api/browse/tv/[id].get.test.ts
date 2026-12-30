@@ -14,7 +14,9 @@ vi.stubGlobal('getQuery', mockGetQuery)
 
 vi.mock('#server/utils/tmdb', () => ({
   getTvShowDetails: mockGetTvShowDetails,
-  getImageUrl: mockGetImageUrl
+  getImageUrl: mockGetImageUrl,
+  pickTrailer: () => null,
+  trailerEmbedUrl: () => null
 }))
 
 vi.mock('#server/utils/browse-utils', () => ({
