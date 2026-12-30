@@ -37,7 +37,7 @@ const { hasOverflow, isAtStart, isAtEnd, scroll } = useCarouselOverflow(scrollRe
         <div
           v-for="member in cast"
           :key="member.id"
-          class="w-[calc(100%/1.08)] flex-none snap-start me-[1.5%] sm:w-[calc(100%/2.15)] md:w-[calc(100%/3.2)] lg:w-[calc(100%/5.49)] xl:w-[calc(100%/6.68)] 2xl:w-[calc(100%/7.91)]"
+          class="w-[calc(100%/2.15)] flex-none snap-start me-[1.5%] sm:w-[calc(100%/3.2)] md:w-[calc(100%/4.35)] lg:w-[calc(100%/5.49)] xl:w-[calc(100%/6.68)] 2xl:w-[calc(100%/7.91)]"
         >
           <img
             v-if="member.profileUrl"

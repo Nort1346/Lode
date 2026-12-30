@@ -54,7 +54,7 @@ onMounted(() => {
         role="tab"
         :aria-selected="modelValue === season.seasonNumber"
         :aria-label="seasonLabel(season.seasonNumber)"
-        class="flex w-[calc(100%/1.08)] flex-none snap-start flex-col gap-2 me-[1.5%] text-left transition-opacity duration-200 hover:opacity-100 sm:w-[calc(100%/2.15)] md:w-[calc(100%/3.2)] lg:w-[calc(100%/5.49)] xl:w-[calc(100%/6.68)] 2xl:w-[calc(100%/7.91)]"
+        class="flex w-[calc(100%/2.15)] flex-none snap-start flex-col gap-2 me-[1.5%] text-left transition-opacity duration-200 hover:opacity-100 sm:w-[calc(100%/3.2)] md:w-[calc(100%/4.35)] lg:w-[calc(100%/5.49)] xl:w-[calc(100%/6.68)] 2xl:w-[calc(100%/7.91)]"
         :class="modelValue === season.seasonNumber ? 'opacity-100' : 'opacity-60'"
         @click="emit('update:modelValue', season.seasonNumber)"
       >

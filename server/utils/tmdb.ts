@@ -245,7 +245,7 @@ export async function searchTvShows(query: string, page = 1, locale = 'en'): Pro
 
 export async function getMovieDetails(id: number, locale = 'en'): Promise<TmdbMovie> {
   const lang = resolveTmdbLanguage(locale)
-  const cacheKey = `tmdb:movie:${id}:${lang}`
+  const cacheKey = `tmdb:movie:v2:${id}:${lang}`
   const cached = await cacheGet<TmdbMovie>(cacheKey)
   if (cached !== null) return cached
 
@@ -272,7 +272,7 @@ export async function getMovieDetails(id: number, locale = 'en'): Promise<TmdbMo
 
 export async function getTvShowDetails(id: number, locale = 'en'): Promise<TmdbTvShow> {
   const lang = resolveTmdbLanguage(locale)
-  const cacheKey = `tmdb:tv:${id}:${lang}`
+  const cacheKey = `tmdb:tv:v2:${id}:${lang}`
   const cached = await cacheGet<TmdbTvShow>(cacheKey)
   if (cached !== null) return cached
 

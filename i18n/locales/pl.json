@@ -981,6 +981,7 @@
     "statusCanceled": "Anulowany",
     "statusReturning": "Wracający serial",
     "statusEnded": "Zakończony",
-    "startHint": "Nie wiesz od czego zacząć? Zacznij od pakietu sezonu albo wyniku oznaczonego „Polecane”."
+    "startHint": "Nie wiesz od czego zacząć? Zacznij od pakietu sezonu albo wyniku oznaczonego „Polecane”.",
+    "startHintMovie": "Nie wiesz od czego zacząć? Zacznij od wyniku oznaczonego „Polecane”."
   }
 }

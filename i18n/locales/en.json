@@ -981,6 +981,7 @@
     "statusCanceled": "Canceled",
     "statusReturning": "Returning series",
     "statusEnded": "Ended",
-    "startHint": "Not sure where to start? Begin with a season pack or a result marked Recommended."
+    "startHint": "Not sure where to start? Begin with a season pack or a result marked Recommended.",
+    "startHintMovie": "Not sure where to start? Begin with a result marked Recommended."
   }
 }

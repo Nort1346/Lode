@@ -93,7 +93,7 @@
 
       <TvSeasonRail v-model="selectedSeason" :seasons="show.seasons" />
 
-      <p class="mt-3 flex items-start gap-2 text-sm text-zinc-500 dark:text-zinc-400">
+      <p class="mb-4 mt-3 flex items-start gap-2 text-sm text-zinc-500 dark:text-zinc-400">
         <UIcon name="i-lucide-lightbulb" class="mt-0.5 size-4 shrink-0 text-amber-500" />
         {{ t('detail.startHint') }}
       </p>
