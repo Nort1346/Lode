@@ -36,7 +36,7 @@ export default defineEventHandler(async (event) => {
       .map((item) => ({
         id: item.id,
         type,
-        title: item.title ?? item.name ?? '',
+        title: 'title' in item ? item.title : item.name,
         overview: item.overview,
         posterUrl: getImageUrl(item.poster_path),
         backdropUrl: getImageUrl(item.backdrop_path ?? null, 'w780'),
