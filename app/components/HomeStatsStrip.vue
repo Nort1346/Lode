@@ -27,7 +27,9 @@ const { t } = useI18n()
       @click="emit('scrollActive')"
     >
       <span class="flex items-center gap-3">
-        <span class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-amber-500/15 text-amber-600 sm:size-10 dark:text-amber-400">
+        <span
+          class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-amber-500/15 text-amber-600 sm:size-10 dark:text-amber-400"
+        >
           <UIcon name="i-lucide-download" class="size-5" />
         </span>
         <span class="text-3xl leading-tight font-extrabold text-zinc-900 tabular-nums dark:text-white">
@@ -38,7 +40,7 @@ const { t } = useI18n()
         {{ isAdmin ? t('dashboard.activeTorrentsAll') : t('dashboard.activeTorrents') }}
       </span>
       <span class="text-xs text-zinc-400 dark:text-zinc-500">
-        {{ t('common.limit') }}: {{ activeTorrentLimit ?? '—' }}
+        {{ t('common.limit') }}: {{ activeTorrentLimit ?? '-' }}
       </span>
     </button>
 
@@ -48,7 +50,9 @@ const { t } = useI18n()
       @click="emit('goDownloads')"
     >
       <span class="flex items-center gap-3">
-        <span class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-cyan-500/15 text-cyan-600 sm:size-10 dark:text-cyan-400">
+        <span
+          class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-cyan-500/15 text-cyan-600 sm:size-10 dark:text-cyan-400"
+        >
           <UIcon name="i-lucide-clock" class="size-5" />
         </span>
         <span class="text-2xl leading-tight font-extrabold text-zinc-900 tabular-nums sm:text-3xl dark:text-white">
@@ -59,7 +63,7 @@ const { t } = useI18n()
         {{ isAdmin ? t('dashboard.downloadsTodayAll') : t('dashboard.downloadsToday') }}
       </span>
       <span class="text-xs text-zinc-400 dark:text-zinc-500">
-        {{ t('common.limit') }}: {{ dailyDownloadLimit ?? '—' }}
+        {{ t('common.limit') }}: {{ dailyDownloadLimit ?? '-' }}
       </span>
     </button>
 
@@ -69,7 +73,9 @@ const { t } = useI18n()
       @click="emit('goDownloads')"
     >
       <span class="flex items-center gap-3">
-        <span class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-green-500/15 text-green-600 sm:size-10 dark:text-green-400">
+        <span
+          class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-green-500/15 text-green-600 sm:size-10 dark:text-green-400"
+        >
           <UIcon name="i-lucide-check-circle" class="size-5" />
         </span>
         <span class="text-2xl leading-tight font-extrabold text-zinc-900 tabular-nums sm:text-3xl dark:text-white">
@@ -80,7 +86,7 @@ const { t } = useI18n()
         {{ isAdmin ? t('dashboard.completedAll') : t('dashboard.completed') }}
       </span>
       <span class="text-xs text-zinc-400 dark:text-zinc-500">
-        {{ t('dashboard.maxSize') }}: {{ maxTorrentSizeGb ?? '—' }}GB
+        {{ t('dashboard.maxSize') }}: {{ maxTorrentSizeGb ?? '-' }}GB
       </span>
     </button>
   </div>

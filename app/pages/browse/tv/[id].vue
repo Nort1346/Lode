@@ -32,7 +32,7 @@
       </template>
       <template #secondary-actions>
         <UButton
-          v-if="requestStatus === null"
+          v-if="requestStatus === null && !show.inLibrary"
           color="primary"
           variant="soft"
           icon="i-lucide-message-square-plus"
@@ -76,6 +76,7 @@
 
     <div class="relative z-10 mt-10">
       <ServiceHealthBanner />
+
 
       <div class="mb-1 flex flex-wrap items-center gap-x-3 gap-y-2">
         <h2 class="flex items-center text-xl font-bold text-zinc-900 dark:text-white">
@@ -146,6 +147,7 @@
               :selected-season="selectedSeason"
               :loading="downloadingPackIdx === idx"
               :disabled="
+                show.inLibrary ||
                 downloadActive ||
                 (pack.magnetLink === null && pack.guid === null && pack.downloadUrl === null) ||
                 isPrivateLimitExceeded(pack.isPrivate)
@@ -181,6 +183,7 @@
               :pack="pack"
               :loading="downloadingEpisodePackIdx === idx"
               :disabled="
+                show.inLibrary ||
                 downloadActive ||
                 (pack.magnetLink === null && pack.guid === null && pack.downloadUrl === null) ||
                 isPrivateLimitExceeded(pack.isPrivate)
@@ -216,6 +219,7 @@
             :style="`--i: ${epIdx}`"
             :episode="ep"
             :show-name="show?.name ?? ''"
+            :in-library="show.inLibrary"
             :selected-season="selectedSeason"
             :downloading-key="downloadingKey"
             :is-dev="isDev"
@@ -260,7 +264,9 @@
               :torrent="torrent"
               :loading="downloadingKey === `other-${otherIdx}`"
               :disabled="
-                downloadActive || (torrent.magnetLink === null && torrent.guid === null && torrent.downloadUrl === null)
+                show.inLibrary ||
+                downloadActive ||
+                (torrent.magnetLink === null && torrent.guid === null && torrent.downloadUrl === null)
               "
               :limit-exceeded="isPrivateLimitExceeded(torrent.isPrivate)"
               :is-dev="isDev"
@@ -543,6 +549,7 @@ async function downloadTorrent(
   torrentSize?: number,
   resolution?: string | null
 ) {
+  if (show.value?.inLibrary === true) return
   const hasMagnet = magnetLink !== null && magnetLink.length > 0
   const hasGuid = guid !== null && guid !== undefined && guid.length > 0
   const hasDownloadUrl = downloadUrl !== null && downloadUrl !== undefined && downloadUrl.length > 0

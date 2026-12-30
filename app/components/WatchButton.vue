@@ -87,20 +87,21 @@ watch(
 </script>
 
 <template>
-  <div v-if="inLibrary && (loading || orderedTargets.length > 0)" class="inline-flex items-center">
+  <div v-if="inLibrary" class="inline-flex items-center">
     <UButton
       color="primary"
       icon="i-lucide-play"
       size="lg"
-      class="rounded-r-none font-semibold"
+      class="rounded-r-none font-semibold shadow-lg shadow-amber-500/25"
+      :class="orderedTargets.length === 0 && !loading ? 'rounded-r-lg' : ''"
       :loading="loading || launching"
-      :disabled="launching"
+      :disabled="launching || (!loading && orderedTargets.length === 0)"
       data-testid="watch-button"
       @click="open()"
     >
       {{ t('watch.watch') }}
     </UButton>
-    <UDropdownMenu :items="dropdownItems">
+    <UDropdownMenu v-if="orderedTargets.length > 0" :items="dropdownItems">
       <UButton
         color="primary"
         icon="i-lucide-chevron-down"
