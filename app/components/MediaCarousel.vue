@@ -132,7 +132,7 @@ const { hasOverflow, isAtStart, isAtEnd, scroll } = useCarouselOverflow(scrollRe
    --morph-w is measured from the resting slot pitch (see script), so the
    card is always the same number of slots wide at any resolution; the
    vw/vh caps keep it off the screen edges and off short viewports. */
-@media (hover: hover) and (pointer: fine) and (min-width: 1280px) {
+@media (hover: hover) and (pointer: fine) and (min-width: 600px) {
   .group\/morph:hover,
   .group\/morph:focus-within {
     width: min(calc(var(--rest-w, 172px) * 2.6), 92vw, 78vh, 840px);
