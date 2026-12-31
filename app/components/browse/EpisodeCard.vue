@@ -28,7 +28,7 @@
             :torrent="entry.torrent"
             :loading="downloadingKey === `ep-${episode.episodeNumber}-${entry.index}`"
             :disabled="
-              inLibrary ||
+              downloadsBlocked ||
               downloadActive ||
               (entry.torrent.magnetLink === null && entry.torrent.guid === null && entry.torrent.downloadUrl === null)
             "
@@ -65,7 +65,7 @@
                 :torrent="entry.torrent"
                 :loading="downloadingKey === `ep-${episode.episodeNumber}-${entry.index}`"
                 :disabled="
-                  inLibrary ||
+                  downloadsBlocked ||
                   downloadActive ||
                   (entry.torrent.magnetLink === null &&
                     entry.torrent.guid === null &&
@@ -105,7 +105,7 @@ import type { Episode } from '~/types/browse'
 const props = defineProps<{
   episode: Episode
   showName: string
-  inLibrary: boolean
+  downloadsBlocked: boolean
   selectedSeason: number
   downloadingKey: string | null
   isDev: boolean

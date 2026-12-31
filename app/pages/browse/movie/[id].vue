@@ -208,14 +208,14 @@
               icon="i-lucide-download"
               :loading="downloadingIdx === idx"
               :disabled="
-                movie.inLibrary ||
+                downloadsBlocked ||
                 downloadActive ||
                 (torrent.magnetLink === null && torrent.guid === null && torrent.downloadUrl === null) ||
                 isPrivateLimitExceeded(torrent)
               "
               @click="downloadTorrent(torrent, idx)"
             >
-              {{ movie.inLibrary ? t('detail.inLibrary') : isPrivateLimitExceeded(torrent) ? t('movie.limitReached') : t('movie.download') }}
+              {{ downloadsBlocked ? t('detail.inLibrary') : isPrivateLimitExceeded(torrent) ? t('movie.limitReached') : t('movie.download') }}
             </UButton>
             <UButton
               v-if="isDev"
@@ -311,7 +311,7 @@
             :torrent="torrent"
             :loading="downloadingOtherIdx === otherIdx"
             :disabled="
-              movie.inLibrary ||
+              downloadsBlocked ||
               downloadActive ||
               (torrent.magnetLink === null && torrent.guid === null && torrent.downloadUrl === null)
             "
@@ -499,6 +499,12 @@ watch(
 
 const { data: limits } = useFetch('/api/user/limits')
 
+const { data: libraryDownloads } = useFetch<{ blockInLibrary: boolean }>('/api/library-downloads')
+
+// Downloads stay available for in-library titles by default (a previous user
+// may have fetched the wrong version); the admin opt-in blocks re-downloads.
+const downloadsBlocked = computed(() => libraryDownloads.value?.blockInLibrary === true && movie.value?.inLibrary === true)
+
 function isPrivateLimitExceeded(torrent: Torrent): boolean {
   if (!torrent.isPrivate) return false
   if (!limits.value) return false
@@ -513,17 +519,6 @@ function formatLanguage(lang: string): string {
     en: 'English'
   }
   return map[lang] ?? lang
-}
-
-function statusLabelFor(status: string): string | null {
-  const labels: Record<string, string> = {
-    Released: t('detail.statusReleased'),
-    'Post Production': t('detail.statusPostProduction'),
-    'In Production': t('detail.statusInProduction'),
-    Planned: t('detail.statusPlanned'),
-    Canceled: t('detail.statusCanceled')
-  }
-  return labels[status] ?? null
 }
 
 // When navigating movie -> movie the component is reused: a slow response for the previous
@@ -636,7 +631,7 @@ async function toggleWishlist() {
 }
 
 async function downloadTorrent(torrent: Torrent, idx: number, group: 'main' | 'other' = 'main') {
-  if (movie.value?.inLibrary === true) return
+  if (downloadsBlocked.value) return
   const hasMagnet = torrent.magnetLink !== null && torrent.magnetLink.length > 0
   const hasGuid = torrent.guid !== null && torrent.guid.length > 0
   const hasDownloadUrl = torrent.downloadUrl !== null && torrent.downloadUrl.length > 0

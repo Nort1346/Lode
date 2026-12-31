@@ -313,7 +313,9 @@ async function fetchEnglishVideos(
   } catch {
     return { results: [] }
   }
-  if (!response || !response.ok) return { results: [] }
+  // `response` can be undefined when fetch is mocked (or a stub) with only
+  // the first call resolved; treat that like any other failed fetch.
+  if (response?.ok !== true) return { results: [] }
 
   const data = (await response.json()) as { results: TmdbVideo[] }
   await cacheSet(cacheKey, data, CACHE_TTL.TMDB_DETAILS)

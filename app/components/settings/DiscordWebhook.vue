@@ -61,7 +61,7 @@ onMounted(fetchData)
 
 <template>
   <div class="card p-6 mb-4">
-    <h2 class="text-lg font-semibold text-zinc-900 dark:text-white mb-4">{{ t('settings.discordTitle') }}</h2>
+    <h2 class="text-lg font-semibold text-zinc-900 dark:text-white mb-1">{{ t('settings.discordTitle') }}</h2>
     <p class="text-sm text-zinc-500 dark:text-zinc-400 mb-4">{{ t('settings.discordDesc') }}</p>
     <div v-if="loading" class="space-y-3">
       <USkeleton class="h-10 w-full rounded-xl" />
@@ -72,14 +72,26 @@ onMounted(fetchData)
         <label class="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1">{{
           t('settings.discordLocale')
         }}</label>
-        <USelect :model-value="discordLocale" :items="localeOptions" @update:model-value="changeDiscordLocale" />
-        <p class="text-xs text-zinc-400 dark:text-zinc-500 mt-4">{{ t('settings.discordLocaleDesc') }}</p>
+        <USelect
+          :model-value="discordLocale"
+          :items="localeOptions"
+          class="w-full"
+          @update:model-value="changeDiscordLocale"
+        />
+        <p class="text-xs text-zinc-400 dark:text-zinc-500 mt-1">{{ t('settings.discordLocaleDesc') }}</p>
       </div>
       <div>
         <div class="flex items-center justify-between">
-          <label class="block text-sm font-medium text-zinc-700 dark:text-zinc-300">{{
-            t('admin.discordMentions')
-          }}</label>
+          <div class="flex items-center gap-2">
+            <UIcon
+              :name="discordMentionsEnabled ? 'i-lucide-check-circle' : 'i-lucide-x-circle'"
+              class="size-4"
+              :class="discordMentionsEnabled ? 'text-green-500' : 'text-zinc-400'"
+            />
+            <label class="text-sm font-medium text-zinc-700 dark:text-zinc-300">{{
+              t('admin.discordMentions')
+            }}</label>
+          </div>
           <USwitch :model-value="discordMentionsEnabled" @update:model-value="toggleDiscordMentions" />
         </div>
         <p class="text-xs text-zinc-400 dark:text-zinc-500 mt-1">{{ t('admin.discordMentionsDesc') }}</p>
