@@ -312,6 +312,42 @@ button:not(:disabled):not([aria-disabled='true']),
   }
 }
 
+/* Logo loading mechanics, shared by every component that shows a logo
+   (MediaLogo and the preloaded hero/showcase logos): a shine sweep over a
+   placeholder while loading, then a fade + de-blur settle on arrival. */
+@keyframes logo-shine {
+  from {
+    background-position: 200% 0
+  }
+  to {
+    background-position: -200% 0
+  }
+}
+.logo-shine {
+  animation: logo-shine 1.4s ease-in-out infinite
+}
+
+@keyframes logo-in {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+    filter: blur(6px)
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0)
+  }
+}
+.logo-in {
+  animation: logo-in 450ms cubic-bezier(0.22, 1, 0.36, 1) both
+}
+@media (prefers-reduced-motion: reduce) {
+  .logo-in {
+    animation: none
+  }
+}
+
 /* Browse search branch crossfade */
 .search-fade-enter-active,
 .search-fade-leave-active {

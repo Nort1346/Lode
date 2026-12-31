@@ -16,6 +16,7 @@ interface MediaLogoSource {
 export function useMediaLogo(source: () => MediaLogoSource | null, enabled?: Ref<boolean>) {
   const { locale } = useI18n()
   const logoUrl: Ref<string | null> = ref(null)
+  const loading = ref(false)
   let requestId = 0
 
   async function load(): Promise<void> {
@@ -24,6 +25,7 @@ export function useMediaLogo(source: () => MediaLogoSource | null, enabled?: Ref
     if (current === null) return
     if (enabled !== undefined && !enabled.value) return
     const id = ++requestId
+    loading.value = true
     try {
       const data = await $fetch<{ logoUrl: string | null }>('/api/browse/logo', {
         query: { mediaType: current.type, id: current.id, locale: locale.value }
@@ -33,6 +35,8 @@ export function useMediaLogo(source: () => MediaLogoSource | null, enabled?: Ref
     } catch {
       if (id !== requestId) return
       logoUrl.value = null
+    } finally {
+      if (id === requestId) loading.value = false
     }
   }
 
@@ -44,5 +48,5 @@ export function useMediaLogo(source: () => MediaLogoSource | null, enabled?: Ref
     { immediate: true }
   )
 
-  return { logoUrl }
+  return { logoUrl, loading }
 }

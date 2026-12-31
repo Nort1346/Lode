@@ -1,14 +1,12 @@
 <script setup lang="ts">
 import type { MediaCarouselItem } from '~/types/media'
 
-const props = defineProps<{
+defineProps<{
   item: MediaCarouselItem
 }>()
 
 const { t } = useI18n()
 const { goToItem } = useGoToItem()
-
-const { logoUrl } = useMediaLogo(() => ({ type: props.item.type, id: props.item.id }))
 </script>
 
 <template>
@@ -44,13 +42,15 @@ const { logoUrl } = useMediaLogo(() => ({ type: props.item.type, id: props.item.
           </span>
           <span v-if="item.year" class="text-sm text-white/50">{{ item.year }}</span>
         </div>
-        <img
-          v-if="logoUrl"
-          :src="logoUrl"
+        <MediaLogo
+          :id="item.id"
+          :type="item.type"
           :alt="item.title"
-          class="mb-2 block h-auto w-auto max-h-12 max-w-full object-contain object-left drop-shadow-lg sm:max-h-16 md:max-h-20 xl:max-h-24 2xl:max-h-28"
-        />
-        <h3 v-else class="text-xl sm:text-2xl md:text-3xl font-bold text-white mb-2">{{ item.title }}</h3>
+          img-class="mb-2 block h-auto w-auto max-h-12 max-w-full object-contain object-left drop-shadow-lg sm:max-h-16 md:max-h-20 xl:max-h-24 2xl:max-h-28"
+          loading-class="mb-2 h-10 w-52 sm:h-12 sm:w-72"
+        >
+          <h3 class="text-xl sm:text-2xl md:text-3xl font-bold text-white mb-2">{{ item.title }}</h3>
+        </MediaLogo>
         <p class="text-sm text-white/60 line-clamp-2 mb-4">{{ item.overview }}</p>
         <UButton
           :label="t('browse.spotlightCTA')"
