@@ -136,7 +136,7 @@ watch(
             v-if="featured.logoUrl"
             :src="featured.logoUrl"
             :alt="featured.title"
-            class="mb-2 block h-auto w-auto max-h-14 max-w-full object-contain object-left drop-shadow-lg sm:max-h-20 xl:max-h-32 2xl:max-h-36"
+            class="logo-in mb-2 block h-auto w-auto max-h-14 max-w-full object-contain object-left drop-shadow-lg sm:max-h-20 xl:max-h-32 2xl:max-h-36"
             loading="eager"
             decoding="async"
           />
@@ -212,7 +212,7 @@ watch(
                 :alt="item.title"
                 loading="lazy"
                 decoding="async"
-                class="block h-auto w-auto max-h-10 max-w-full object-contain object-left drop-shadow-lg sm:max-h-12 xl:max-h-14"
+                class="logo-in block h-auto w-auto max-h-10 max-w-full object-contain object-left drop-shadow-lg sm:max-h-12 xl:max-h-14"
               />
               <template v-else>
                 <span class="block truncate text-sm font-semibold text-white">{{ item.title }}</span>

@@ -26,6 +26,7 @@ export interface BrowseItem {
   logoUrl?: string | null
   year: string
   rating: number
+  popularity?: number
   genres: string[]
 }
 

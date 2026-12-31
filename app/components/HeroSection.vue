@@ -415,7 +415,7 @@ onUnmounted(() => {
           loading="eager"
           fetchpriority="high"
           decoding="async"
-          class="mb-3 block h-auto w-auto max-h-16 max-w-full object-contain object-left drop-shadow-lg sm:max-h-20 md:max-h-24 xl:max-h-28 2xl:max-h-32"
+          class="logo-in mb-3 block h-auto w-auto max-h-16 max-w-full object-contain object-left drop-shadow-lg sm:max-h-20 md:max-h-24 xl:max-h-28 2xl:max-h-32"
         />
         <h2 v-else-if="displayTitle" class="text-2xl sm:text-3xl md:text-4xl font-bold text-white mb-2">
           {{ displayTitle }}
