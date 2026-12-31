@@ -9,7 +9,11 @@ interface MediaLogoSource {
 // falls back locale -> English -> language-less server-side. The request id
 // guard keeps a slow response from attaching the previous item's logo when
 // navigating media -> media.
-export function useMediaLogo(source: () => MediaLogoSource | null) {
+//
+// Pass `enabled` to defer the fetch until the caller flips it (e.g. a hover
+// preview over a row of cards, where fetching every logo up front would
+// flood the endpoint). Without it the logo loads immediately.
+export function useMediaLogo(source: () => MediaLogoSource | null, enabled?: Ref<boolean>) {
   const { locale } = useI18n()
   const logoUrl: Ref<string | null> = ref(null)
   let requestId = 0
@@ -18,6 +22,7 @@ export function useMediaLogo(source: () => MediaLogoSource | null) {
     const current = source()
     logoUrl.value = null
     if (current === null) return
+    if (enabled !== undefined && !enabled.value) return
     const id = ++requestId
     try {
       const data = await $fetch<{ logoUrl: string | null }>('/api/browse/logo', {
@@ -34,7 +39,7 @@ export function useMediaLogo(source: () => MediaLogoSource | null) {
   // Watch primitives only: source() returns a fresh object per call, which
   // would retrigger the watcher on every check and reset logoUrl forever.
   watch(
-    () => [source()?.type, source()?.id, locale.value],
+    () => [source()?.type, source()?.id, locale.value, enabled?.value ?? true],
     () => void load(),
     { immediate: true }
   )
