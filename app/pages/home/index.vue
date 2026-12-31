@@ -354,8 +354,10 @@ const savePathLabels = computed<Record<string, string>>(() => ({
         />
       </div>
 
-      <div v-if="loading && activeDownloads.length === 0" class="flex justify-center py-8">
-        <UIcon name="i-lucide-loader-2" class="w-8 h-8 text-amber-500 dark:text-amber-400 animate-spin" />
+      <div v-if="loading && activeDownloads.length === 0" class="flex justify-center py-8" aria-hidden="true">
+        <div
+          class="logo-shine h-1.5 w-40 rounded-full bg-gradient-to-r from-zinc-200 via-zinc-100 to-zinc-200 bg-[length:200%_100%] motion-reduce:animate-none dark:from-zinc-700 dark:via-zinc-600 dark:to-zinc-700"
+        />
       </div>
 
       <div
