@@ -22,12 +22,48 @@ export interface MountProbeResult {
   failed: string[]
 }
 
-// `df` on a stale FUSE mount can hang instead of erroring, so each probe is
-// bounded by a timeout. A path counts as healthy only when df answers with a
-// data line; any error or timeout marks it failed. Never throws.
+// Mountpoints currently listed in /proc/self/mounts, with the octal escapes
+// the kernel uses for special characters unescaped. Returns null when the
+// file is unreadable (non-Linux runtimes), in which case the df probe below
+// is the only check.
+export function parseMountPoints(content: string): Set<string> {
+  const points = new Set<string>()
+  for (const line of content.split('\n')) {
+    const fields = line.split(' ')
+    const mountpoint = fields[1]
+    if (mountpoint !== undefined) {
+      points.add(mountpoint.replace(/\\(040|011|012|134)/g, (_match, code: string) => String.fromCharCode(Number.parseInt(code, 8))))
+    }
+  }
+  return points
+}
+
+function readMountPoints(): Set<string> | null {
+  try {
+    return parseMountPoints(readFileSync('/proc/self/mounts', 'utf8'))
+  } catch {
+    return null
+  }
+}
+
+// A path counts as healthy only when it is still a mountpoint AND df answers
+// within the timeout. The mountpoint check catches a clean unmount (the path
+// still exists as a plain directory, so df alone would report success); the
+// df check catches a stale mount that is still listed but hangs or errors.
+// Never throws.
 export async function probeMountPaths(paths: string[], timeoutMs = MOUNT_PROBE_TIMEOUT_MS): Promise<MountProbeResult> {
+  const mountPoints = readMountPoints()
+  const failed: string[] = []
+  const toProbe: string[] = []
+  for (const path of paths) {
+    if (mountPoints !== null && !mountPoints.has(path)) {
+      failed.push(path)
+    } else {
+      toProbe.push(path)
+    }
+  }
   const results = await Promise.allSettled(
-    paths.map(
+    toProbe.map(
       (path) =>
         new Promise<void>((resolvePromise, reject) => {
           execFile('df', ['-k', path], { timeout: timeoutMs }, (err, stdout) => {
@@ -44,7 +80,9 @@ export async function probeMountPaths(paths: string[], timeoutMs = MOUNT_PROBE_T
         })
     )
   )
-  const failed = paths.filter((_, index) => results[index]?.status === 'rejected')
+  for (const [index, result] of results.entries()) {
+    if (result.status === 'rejected') failed.push(toProbe[index] ?? '')
+  }
   return { ok: failed.length === 0, failed }
 }
 

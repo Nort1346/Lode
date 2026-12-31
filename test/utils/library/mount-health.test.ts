@@ -7,13 +7,25 @@ import { join } from 'node:path'
 // a real df / filesystem. The callback-style signature matches what
 // promisify(execFile) expects.
 const mockExecFile = vi.hoisted(() => vi.fn())
+const mockMountsContent = vi.hoisted(() => ({ value: '' }))
 vi.mock('node:child_process', () => ({ execFile: mockExecFile }))
+vi.mock('node:fs', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('node:fs')>()
+  return {
+    ...actual,
+    readFileSync: (path: Parameters<typeof actual.readFileSync>[0], ...rest: unknown[]) => {
+      if (String(path) === '/proc/self/mounts') return mockMountsContent.value
+      return (actual.readFileSync as (...args: unknown[]) => unknown)(path, ...rest)
+    }
+  }
+})
 
 import {
   MOUNT_SELF_RESTART_COOLDOWN_MS,
   MOUNT_SELF_RESTART_FAILURE_THRESHOLD,
   evaluateMountTick,
   initialMountWatchdogState,
+  parseMountPoints,
   probeMountPaths,
   readLastSelfRestart,
   shouldSelfRestart,
@@ -36,8 +48,22 @@ function dfSucceeds(stdout = 'Filesystem 1K-blocks Used Available\n/dev/x 100 10
   })
 }
 
+describe('parseMountPoints', () => {
+  it('collects mountpoints and unescapes kernel octal escapes', () => {
+    const points = parseMountPoints(
+      'overlay / overlay rw 0 0\n/dev/sda1 /mnt/storage\\040disk fuse.rclone rw 0 0\n'
+    )
+    expect(points.has('/')).toBe(true)
+    expect(points.has('/mnt/storage disk')).toBe(true)
+    expect(points.has('/mnt/storage\\040disk')).toBe(false)
+  })
+})
+
 describe('probeMountPaths', () => {
-  beforeEach(() => mockExecFile.mockReset())
+  beforeEach(() => {
+    mockExecFile.mockReset()
+    mockMountsContent.value = '/ / overlay rw 0 0\n/mnt/a /mnt/a fuse.rclone rw 0 0\n/mnt/b /mnt/b fuse.rclone rw 0 0\n/mnt/ok /mnt/ok fuse.rclone rw 0 0\n/mnt/dead /mnt/dead fuse.rclone rw 0 0\n'
+  })
 
   it('reports ok when df answers with data for every path', async () => {
     dfSucceeds()
@@ -57,6 +83,12 @@ describe('probeMountPaths', () => {
   it('treats an empty df answer as unhealthy', async () => {
     dfSucceeds('')
     await expect(probeMountPaths(['/mnt/a'])).resolves.toEqual({ ok: false, failed: ['/mnt/a'] })
+  })
+
+  it('flags a path that vanished from the mount table even when df succeeds', async () => {
+    mockMountsContent.value = '/ / overlay rw 0 0\n/mnt/a /mnt/a fuse.rclone rw 0 0\n'
+    dfSucceeds()
+    await expect(probeMountPaths(['/mnt/a', '/mnt/b'])).resolves.toEqual({ ok: false, failed: ['/mnt/b'] })
   })
 })
 
