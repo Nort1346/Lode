@@ -91,6 +91,30 @@ describe('probeMountPaths', () => {
     dfSucceeds()
     await expect(probeMountPaths(['/mnt/a', '/mnt/b'])).resolves.toEqual({ ok: false, failed: ['/mnt/b'] })
   })
+
+  it('accepts subdirectories of a bind mount', async () => {
+    mockMountsContent.value =
+      '/ / overlay rw 0 0\n/mnt/storage/streaming /mnt/storage/streaming fuse.rclone rw 0 0\n/mnt/data /mnt/data fuse.rclone rw 0 0\n'
+    dfSucceeds()
+    await expect(
+      probeMountPaths(['/mnt/storage/streaming/Movies', '/mnt/storage/streaming/Series', '/mnt/data/staging/movies/'])
+    ).resolves.toEqual({ ok: true, failed: [] })
+  })
+
+  it('still flags a subdirectory once its bind mount is gone', async () => {
+    mockMountsContent.value = '/ / overlay rw 0 0\n/mnt/data /mnt/data fuse.rclone rw 0 0\n'
+    dfSucceeds()
+    await expect(probeMountPaths(['/mnt/storage/streaming/Movies'])).resolves.toEqual({
+      ok: false,
+      failed: ['/mnt/storage/streaming/Movies']
+    })
+  })
+
+  it('does not let a sibling prefix count as coverage', async () => {
+    mockMountsContent.value = '/ / overlay rw 0 0\n/mnt/a /mnt/a fuse.rclone rw 0 0\n'
+    dfSucceeds()
+    await expect(probeMountPaths(['/mnt/ab'])).resolves.toEqual({ ok: false, failed: ['/mnt/ab'] })
+  })
 })
 
 describe('shouldSelfRestart', () => {
