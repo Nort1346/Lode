@@ -109,6 +109,9 @@ Required for a working instance: `NUXT_APP_SECRET`, `NUXT_PROWLARR_URL` + `NUXT_
 - 2-space indent
 - Use `-` (hyphen) for list items, NOT `—` (em dash) — em dashes look AI-generated
 
+### Dependency version ranges
+- Version specs in `package.json` (root and `cli/`) use `^` normally. `>=` floors belong only in overrides - `pnpm-workspace.yaml` for the root, `overrides` in `cli/package.json` (bun does not read the workspace file) - where they force a patched transitive version.
+
 ### Comments
 - Prefer self-explanatory code over comments - do not narrate what the next line already says
 - Add a comment only when the *why* is non-obvious: workarounds, subtle invariants, external-service quirks, or intentional trade-offs

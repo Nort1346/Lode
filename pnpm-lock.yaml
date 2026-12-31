@@ -208,149 +208,149 @@ importers:
   .:
     dependencies:
       '@dicebear/core':
-        specifier: '>=11.2.1'
+        specifier: ^11.2.1
         version: 11.2.1
       '@dicebear/styles':
-        specifier: '>=11.2.1'
+        specifier: ^11.2.1
         version: 11.2.1
       '@discordjs/builders':
-        specifier: '>=1.16.0'
+        specifier: ^1.16.0
         version: 1.16.0
       '@discordjs/formatters':
-        specifier: '>=0.6.2'
+        specifier: ^0.6.2
         version: 0.6.2
       '@discordjs/rest':
-        specifier: '>=2.6.3'
+        specifier: ^2.6.3
         version: 2.6.3
       '@iconify-json/lucide':
-        specifier: '>=1.2.170'
+        specifier: ^1.2.170
         version: 1.2.170
       '@iconify-json/simple-icons':
-        specifier: '>=1.2.108'
+        specifier: ^1.2.108
         version: 1.2.108
       '@node-rs/bcrypt':
-        specifier: '>=2.0.0'
+        specifier: ^2.0.0
         version: 2.0.0
       '@nuxt/hints':
-        specifier: '>=1.1.7'
+        specifier: ^1.1.7
         version: 1.1.7(@nuxt/schema@4.7.1)(acorn@8.19.2)(bare-buffer@3.7.4)(better-sqlite3@13.2.0)(confbox@0.3.2)(db0@0.3.4(better-sqlite3@13.2.0)(drizzle-orm@0.45.4(@opentelemetry/api@1.9.1)(@types/better-sqlite3@9.6.0)(better-sqlite3@13.2.0)(postgres@4.4.0)))(dotenv@17.4.2)(drizzle-orm@0.45.4(@opentelemetry/api@1.9.1)(@types/better-sqlite3@9.6.0)(better-sqlite3@13.2.0)(postgres@4.4.0))(esbuild@0.28.2)(giget@3.3.2)(ioredis@6.2.0(supports-color@10.2.2))(jiti@2.7.0)(mlly@1.8.2)(rolldown@1.6.0)(rollup@4.71.1)(srvx@1.0.11)(supports-color@10.2.2)(typescript@6.0.3)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.18)(yaml@2.9.1))(vitest@5.1.2)(vue@3.5.48(typescript@6.0.3))
       '@nuxt/image':
-        specifier: '>=2.2.1'
+        specifier: ^2.2.1
         version: 2.2.1(@nuxt/schema@4.7.1)(@types/node@26.6.12)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.2)(jiti@2.7.0)(magic-string@1.5.4)(mlly@1.8.2)(oxc-parser@0.159.0)(rolldown@1.6.0)(unplugin@3.8.0(esbuild@0.28.2)(rolldown@1.6.0)(rollup@4.71.1)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.18)(yaml@2.9.1)))
       '@nuxt/ui':
-        specifier: '>=4.13.3'
+        specifier: ^4.13.3
         version: 4.13.3(1c7d4d8486a184fd102a452692d5bc9d)
       '@nuxtjs/i18n':
-        specifier: '>=10.8.0'
+        specifier: ^10.8.0
         version: 10.8.0(@nuxt/schema@4.7.1)(@oxc-project/types@0.164.0)(dotenv@17.4.2)(esbuild@0.28.2)(giget@3.3.2)(jiti@2.7.0)(rolldown@1.6.0)(rollup@4.71.1)(supports-color@10.2.2)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.18)(yaml@2.9.1))(vue@3.5.48(typescript@6.0.3))
       better-sqlite3:
-        specifier: '>=13.2.0'
+        specifier: ^13.2.0
         version: 13.2.0
       drizzle-orm:
-        specifier: '>=0.45.4'
+        specifier: ^0.45.4
         version: 0.45.4(@opentelemetry/api@1.9.1)(@types/better-sqlite3@9.6.0)(better-sqlite3@13.2.0)(postgres@4.4.0)
       got-scraping:
-        specifier: '>=4.2.2'
+        specifier: ^4.2.2
         version: 4.2.2
       ioredis:
-        specifier: '>=6.2.0'
+        specifier: ^6.2.0
         version: 6.2.0(supports-color@10.2.2)
       nuxt:
-        specifier: '>=4.7.1'
+        specifier: ^4.7.1
         version: 4.7.1(f8763f87a9edc4873491fb2a7e968165)
       nuxt-auth-utils:
-        specifier: '>=0.6.5'
+        specifier: ^0.6.5
         version: 0.6.5(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.2)(jiti@2.7.0)(magic-string@1.5.4)(mlly@1.8.2)(oxc-parser@0.159.0)(rolldown@1.6.0)(unplugin@3.8.0(esbuild@0.28.2)(rolldown@1.6.0)(rollup@4.71.1)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.18)(yaml@2.9.1)))
       pino:
-        specifier: '>=10.4.0'
+        specifier: ^10.4.0
         version: 10.4.0
       postgres:
-        specifier: '>=4.4.0'
+        specifier: ^4.4.0
         version: 4.4.0
       sharp:
-        specifier: '>=0.35.6'
+        specifier: ^0.35.6
         version: 0.35.6(@types/node@26.6.12)
       tailwindcss:
-        specifier: '>=4.3.5'
+        specifier: ^4.3.5
         version: 4.3.5
       web-push:
-        specifier: '>=4.0.0'
+        specifier: ^4.0.0
         version: 4.0.0(supports-color@10.2.2)
       zod:
-        specifier: '>=4.6.7'
+        specifier: ^4.6.7
         version: 4.6.7
     devDependencies:
       '@intlify/eslint-plugin-vue-i18n':
-        specifier: '>=4.5.1'
+        specifier: ^4.5.1
         version: 4.5.1(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(jsonc-eslint-parser@3.3.2)(supports-color@10.2.2)(vue-eslint-parser@10.5.1(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2))(yaml-eslint-parser@2.1.0)
       '@nuxt/eslint':
-        specifier: '>=1.17.0'
+        specifier: ^1.17.0
         version: 1.17.0(@nuxt/schema@4.7.1)(@typescript-eslint/utils@8.79.0(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3)(typescript@7.1.2))(@vue/compiler-sfc@3.5.48)(confbox@0.3.2)(crossws@0.4.17(srvx@1.0.11))(dotenv@17.4.2)(esbuild@0.28.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(giget@3.3.2)(jiti@2.7.0)(magic-string@1.5.4)(oxc-parser@0.159.0)(rolldown@1.6.0)(rollup@4.71.1)(srvx@1.0.11)(supports-color@10.2.2)(typescript@6.0.3)(typescript@7.1.2)(unplugin@3.8.0(esbuild@0.28.2)(rolldown@1.6.0)(rollup@4.71.1)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.18)(yaml@2.9.1)))(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.18)(yaml@2.9.1))
       '@nuxt/test-utils':
-        specifier: '>=4.5.0'
+        specifier: ^4.5.0
         version: 4.5.0(@nuxt/schema@4.7.1)(@oxc-project/types@0.164.0)(@playwright/test@1.66.1)(confbox@0.3.2)(dotenv@17.4.2)(esbuild@0.28.2)(giget@3.3.2)(h3@1.15.11)(happy-dom@21.0.4)(jiti@2.7.0)(mlly@1.8.2)(nuxt@4.7.1(f8763f87a9edc4873491fb2a7e968165))(oxc-parser@0.159.0)(playwright-core@1.66.1)(rolldown@1.6.0)(rollup@4.71.1)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.18)(yaml@2.9.1))(vitest@5.1.2)(vue-router@5.7.7(@vue/compiler-sfc@3.5.48)(esbuild@0.28.2)(rolldown@1.6.0)(rollup@4.71.1)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.18)(yaml@2.9.1))(vue@3.5.48(typescript@6.0.3)))(vue@3.5.48(typescript@6.0.3))
       '@playwright/test':
-        specifier: '>=1.66.1'
+        specifier: ^1.66.1
         version: 1.66.1
       '@types/better-sqlite3':
-        specifier: '>=9.6.0'
+        specifier: ^9.6.0
         version: 9.6.0
       '@types/node':
-        specifier: '>=26.6.12'
+        specifier: ^26.6.12
         version: 26.6.12
       '@types/web-push':
-        specifier: '>=3.6.4'
+        specifier: ^3.6.4
         version: 3.6.4
       '@typescript/native':
         specifier: npm:typescript@^7.1.2
         version: typescript@7.1.2
       '@vite-pwa/assets-generator':
-        specifier: '>=2.0.0'
+        specifier: ^2.0.0
         version: 2.0.0(@types/node@26.6.12)
       '@vite-pwa/nuxt':
-        specifier: '>=2.0.5'
+        specifier: ^2.0.5
         version: 2.0.5(@nuxt/schema@4.7.1)(@vite-pwa/assets-generator@2.0.0(@types/node@26.6.12))(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.2)(jiti@2.7.0)(magic-string@1.5.4)(magicast@0.5.5)(mlly@1.8.2)(oxc-parser@0.159.0)(rolldown@1.6.0)(typescript@6.0.3)(unplugin@3.8.0(esbuild@0.28.2)(rolldown@1.6.0)(rollup@4.71.1)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.18)(yaml@2.9.1)))(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.18)(yaml@2.9.1))
       '@vitest/coverage-v8':
-        specifier: '>=5.1.2'
+        specifier: 5.1.2
         version: 5.1.2(vitest@5.1.2)
       discord-api-types:
         specifier: '>=0.38.64'
         version: 0.38.65
       drizzle-kit:
-        specifier: '>=0.31.11'
+        specifier: ^0.31.11
         version: 0.31.11
       eslint:
-        specifier: '>=10.17.0'
+        specifier: ^10.17.0
         version: 10.17.0(jiti@2.7.0)(supports-color@10.2.2)
       eslint-config-prettier:
-        specifier: '>=10.2.0'
+        specifier: ^10.2.0
         version: 10.2.0(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))
       happy-dom:
-        specifier: '>=21.0.4'
+        specifier: ^21.0.4
         version: 21.0.4
       husky:
-        specifier: '>=9.1.7'
+        specifier: ^9.1.7
         version: 9.1.7
       pino-pretty:
-        specifier: '>=13.2.0'
+        specifier: ^13.2.0
         version: 13.2.0
       prettier:
-        specifier: '>=3.10.3'
+        specifier: ^3.10.3
         version: 3.10.3
       typescript:
-        specifier: '>=6.0.3'
+        specifier: ^6.0.3
         version: 6.0.3
       typescript-eslint:
-        specifier: '>=8.79.0'
+        specifier: ^8.79.0
         version: 8.79.0(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3)(typescript@7.1.2)
       vite-plugin-pwa:
-        specifier: '>=2.0.0'
+        specifier: ^2.0.0
         version: 2.0.0(@vite-pwa/assets-generator@2.0.0(@types/node@26.6.12))(supports-color@10.2.2)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.18)(yaml@2.9.1))(workbox-build@7.4.1(supports-color@10.2.2))(workbox-window@7.4.1)
       vitest:
-        specifier: '>=5.1.2'
+        specifier: ^5.1.2
         version: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(happy-dom@21.0.4)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.18)(yaml@2.9.1))
       vue-tsc:
-        specifier: '>=3.4.5'
+        specifier: ^3.4.5
         version: 3.4.5(typescript@6.0.3)
 
 packages:
