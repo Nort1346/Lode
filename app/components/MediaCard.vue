@@ -61,7 +61,9 @@
       </div>
     </div>
 
-    <div class="mt-2">
+    <!-- Fixed height (title + optional year row) so carousel arrows can
+         centre on the poster alone via a constant offset. -->
+    <div class="mt-2 min-h-[46px]">
       <h3 class="line-clamp-1 text-sm font-semibold text-zinc-900 dark:text-white">{{ title }}</h3>
       <p v-if="subtitle || year" class="mt-0.5 line-clamp-1 text-xs text-zinc-500 dark:text-zinc-400">
         {{ subtitle || year }}

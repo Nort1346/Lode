@@ -1,6 +1,6 @@
 <template>
   <article
-    class="search-result-card group relative aspect-video cursor-pointer overflow-hidden rounded-xl bg-zinc-100 shadow-sm ring-1 ring-black/5 transition-[box-shadow,transform] duration-300 focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 focus-visible:outline-none focus-visible:ring-offset-white hover:shadow-lg hover:ring-amber-500/60 motion-reduce:transition-none dark:bg-zinc-800 dark:ring-white/10 dark:hover:ring-amber-500/50"
+    class="search-result-card group relative flex aspect-video cursor-pointer flex-col justify-between overflow-hidden rounded-xl bg-zinc-100 shadow-sm transition-shadow duration-300 focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:outline-none hover:shadow-lg hover:ring-2 hover:ring-amber-500/60"
     role="button"
     tabindex="0"
     @click="$emit('click')"
@@ -21,7 +21,10 @@
     <div class="absolute inset-0 bg-linear-to-t from-black/90 via-black/40 to-black/20" />
 
     <!-- Meta row: type + rating stay visible while scanning -->
-    <div class="absolute inset-x-0 top-0 flex items-center gap-2 p-2.5 sm:p-3">
+    <!-- Below 900px (two columns) the rating pins to the right corner
+         instead of crowding the type badge; from 900px up they sit side
+         by side. -->
+    <div class="relative z-10 flex items-center justify-between gap-2 p-2.5 min-[900px]:justify-start min-[900px]:p-3">
       <span
         class="flex items-center rounded-md px-2 py-0.5 text-[11px] font-semibold backdrop-blur-sm"
         :class="type === 'movie' ? 'bg-blue-500/80 text-white' : 'bg-purple-500/80 text-white'"
@@ -35,36 +38,43 @@
         <UIcon name="i-lucide-star" class="size-3" />
         {{ rating.toFixed(1) }}
       </span>
-      <span v-if="year" class="text-xs font-medium text-white/70">{{ year }}</span>
-      <InLibraryBadge v-if="inLibrary" class="ml-auto shrink-0" />
+      <span v-if="year" class="hidden text-xs font-medium text-white/70 min-[900px]:inline">{{ year }}</span>
+      <InLibraryBadge v-if="inLibrary" variant="minimal" class="ml-auto hidden shrink-0 lg:inline-flex" />
     </div>
 
-    <!-- Overview slides up inside the fixed tile - no layout shift -->
-    <div
-      v-if="overview || hasGenres"
-      class="absolute inset-x-0 bottom-0 max-h-0 overflow-hidden bg-black/45 backdrop-blur-[2px] opacity-0 transition-[max-height,opacity] duration-300 ease-out group-hover:max-h-32 group-hover:opacity-100 group-focus-within:max-h-32 group-focus-within:opacity-100 motion-reduce:transition-none"
-    >
-      <p v-if="overview" class="px-3 pt-2 pb-1 text-xs leading-relaxed text-white/85 sm:px-4">{{ overview }}</p>
-      <div v-if="hasGenres" class="flex flex-wrap gap-1 px-3 pb-2 sm:px-4">
-        <span
-          v-for="g in topGenres"
-          :key="g"
-          class="rounded-md bg-white/15 px-1.5 py-0.5 text-[10px] font-medium text-white/90 backdrop-blur-sm"
-        >
-          {{ g }}
-        </span>
-      </div>
-    </div>
-
-    <div class="absolute inset-x-0 bottom-0 flex items-end gap-3 p-2.5 sm:p-3">
-      <img
-        v-if="posterUrl"
-        :src="posterUrl"
+    <!-- Logo sits on the official backdrop and is always visible -->
+    <div class="relative z-10 flex min-h-0 flex-1 items-center justify-center px-4 py-2">
+      <MediaLogo
+        :id="id"
+        :type="type"
         :alt="title"
-        class="aspect-2/3 w-12 shrink-0 rounded-md object-cover ring-1 ring-white/25 shadow-md sm:w-14"
-        loading="lazy"
+        img-class="max-h-[80%] w-auto max-w-[88%] object-contain drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)] min-[900px]:max-h-[65%] min-[1280px]:max-h-[50%]"
+        loading-class="h-1/3 w-2/3"
       />
-      <h3 class="min-w-0 flex-1 line-clamp-2 pb-0.5 text-sm font-semibold text-white drop-shadow-sm sm:text-base">
+    </div>
+
+    <div class="relative z-10">
+      <!-- Genres expand in flow above the title row, so the title stays
+           pinned at the bottom and is never covered. Below 1280px the card
+           is just logo + title; from 1280px up, genre chips appear on
+           hover. -->
+      <div
+        v-if="hasGenres"
+        class="hidden grid-rows-[0fr] transition-[grid-template-rows] duration-300 ease-out group-hover:grid-rows-[1fr] group-focus-within:grid-rows-[1fr] min-[1280px]:grid motion-reduce:transition-none"
+      >
+        <div class="min-h-0 overflow-hidden">
+          <div class="flex flex-wrap gap-1 px-3 pb-1 sm:px-4">
+            <span
+              v-for="g in topGenres"
+              :key="g"
+              class="rounded-md bg-white/15 px-1.5 py-0.5 text-[10px] font-medium text-white/90 backdrop-blur-sm"
+            >
+              {{ g }}
+            </span>
+          </div>
+        </div>
+      </div>
+      <h3 class="line-clamp-2 px-2.5 pb-2.5 text-sm font-semibold text-white drop-shadow-sm sm:px-3 sm:pb-3 sm:text-base">
         {{ title }}
       </h3>
     </div>

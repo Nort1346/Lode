@@ -19,12 +19,14 @@
     <div v-else class="group/carousel">
       <!-- Arrows anchor to this row-only wrapper, so they centre on the
            poster row itself instead of on the whole section (heading +
-           titles included). -->
+           titles included). The wrapper also holds the fixed 46px title
+           block under each poster, so .carousel-arrow shifts up by half of
+           it (23px) to land on the poster's centre. -->
       <div class="relative">
         <button
           v-if="hasOverflow && !isAtStart"
           :aria-label="t('common.scrollLeft')"
-          class="absolute top-1/2 left-0 z-30 -translate-y-1/2 flex size-11 items-center justify-center rounded-full bg-white/90 shadow-md pointer-events-none opacity-0 transition-[opacity,background-color] hover:bg-white focus-visible:pointer-events-auto focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 group-hover/carousel:pointer-events-auto group-hover/carousel:opacity-100 group-focus-within/carousel:pointer-events-auto group-focus-within/carousel:opacity-100 dark:bg-zinc-800/90 dark:hover:bg-zinc-800"
+          class="carousel-arrow absolute left-0 z-30 flex size-11 items-center justify-center rounded-full bg-white/90 shadow-md pointer-events-none opacity-0 transition-[opacity,background-color] hover:bg-white focus-visible:pointer-events-auto focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 group-hover/carousel:pointer-events-auto group-hover/carousel:opacity-100 group-focus-within/carousel:pointer-events-auto group-focus-within/carousel:opacity-100 dark:bg-zinc-800/90 dark:hover:bg-zinc-800"
           @click="scroll(-1)"
         >
           <UIcon name="i-lucide-chevron-left" class="size-6 text-zinc-700 dark:text-zinc-300" />
@@ -84,7 +86,7 @@
         <button
           v-if="hasOverflow && !isAtEnd"
           :aria-label="t('common.scrollRight')"
-          class="absolute top-1/2 right-0 z-30 -translate-y-1/2 flex size-11 items-center justify-center rounded-full bg-white/90 shadow-md pointer-events-none opacity-0 transition-[opacity,background-color] hover:bg-white focus-visible:pointer-events-auto focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 group-hover/carousel:pointer-events-auto group-hover/carousel:opacity-100 group-focus-within/carousel:pointer-events-auto group-focus-within/carousel:opacity-100 dark:bg-zinc-800/90 dark:hover:bg-zinc-800"
+          class="carousel-arrow absolute right-0 z-30 flex size-11 items-center justify-center rounded-full bg-white/90 shadow-md pointer-events-none opacity-0 transition-[opacity,background-color] hover:bg-white focus-visible:pointer-events-auto focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 group-hover/carousel:pointer-events-auto group-hover/carousel:opacity-100 group-focus-within/carousel:pointer-events-auto group-focus-within/carousel:opacity-100 dark:bg-zinc-800/90 dark:hover:bg-zinc-800"
           @click="scroll(1)"
         >
           <UIcon name="i-lucide-chevron-right" class="size-6 text-zinc-700 dark:text-zinc-300" />
@@ -124,6 +126,14 @@ const { hasOverflow, isAtStart, isAtEnd, scroll } = useCarouselOverflow(scrollRe
 </script>
 
 <style scoped>
+/* Centre the arrow on the poster, not on the row: the row is poster +
+   py-4 + the cards' fixed 46px title block, so the poster centre sits
+   23px above the wrapper's centre. */
+.carousel-arrow {
+  top: calc(50% - 23px);
+  transform: translateY(-50%);
+}
+
 /* Morph items widen on hover/focus so neighbours shift with them. A plain
    group-hover width utility loses the cascade to the responsive fractional
    widths above, so the widening lives here with higher specificity. Only

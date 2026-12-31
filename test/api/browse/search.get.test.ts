@@ -167,6 +167,54 @@ describe('browse/search.get', () => {
     expect(result.results[0]!.rating).toBeGreaterThanOrEqual(result.results[1]!.rating)
   })
 
+  it('sorts by popularity descending across movies and tv, rating breaks ties', async () => {
+    mockGetUserSession.mockResolvedValue({ user: { id: 'u1' } })
+    mockSearchMovies.mockResolvedValue({
+      results: [
+        {
+          id: 1,
+          title: 'Obscure movie',
+          overview: '',
+          poster_path: null,
+          backdrop_path: null,
+          release_date: null,
+          vote_average: 9.0,
+          popularity: 5,
+          genre_ids: []
+        },
+        {
+          id: 2,
+          title: 'Popular movie',
+          overview: '',
+          poster_path: null,
+          backdrop_path: null,
+          release_date: null,
+          vote_average: 6.0,
+          popularity: 80,
+          genre_ids: []
+        }
+      ]
+    })
+    mockSearchTvShows.mockResolvedValue({
+      results: [
+        {
+          id: 3,
+          name: 'Most popular show',
+          overview: '',
+          poster_path: null,
+          backdrop_path: null,
+          first_air_date: null,
+          vote_average: 7.0,
+          popularity: 120,
+          genre_ids: []
+        }
+      ]
+    })
+
+    const result = await handler(mockEvent)
+    expect(result.results.map((r: { id: number }) => r.id)).toEqual([3, 2, 1])
+  })
+
   it('throws 502 on TMDB error', async () => {
     mockGetUserSession.mockResolvedValue({ user: { id: 'u1' } })
     mockSearchMovies.mockRejectedValue(new Error('TMDB down'))
