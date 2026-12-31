@@ -1,27 +1,26 @@
 <template>
   <div
-    ref="cardRef"
     class="media-morph-card relative cursor-pointer rounded-xl focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 focus-visible:outline-none focus-visible:ring-offset-white dark:focus-visible:ring-offset-zinc-900"
     role="button"
     tabindex="0"
     @mouseenter="armLogo"
-    @mouseleave="handleMouseLeave"
     @focus="armLogo"
     @click="$emit('click')"
     @keydown.enter.prevent="$emit('click')"
     @keydown.space.prevent="$emit('click')"
   >
-    <!-- Spacer reserves the poster slot and the title position. Its height
-         is frozen at the resting width x 1.5 (measured below), so widening
-         the wrapper on hover never changes the card height. -->
-    <div class="aspect-2/3 w-full" :style="restHeightStyle" />
+    <!-- Spacer reserves the poster slot and the title position. Both the
+         spacer and the media element derive their size from --rest-w (set
+         on the carousel item wrapper in container units), so the height is
+         a pure function of the container width: resize reflows instantly
+         and hover only widens the box, never its height. -->
+    <div class="w-[var(--rest-w,172px)] h-[calc(var(--rest-w,172px)*1.5)]" />
 
-    <!-- The media element is the card itself: it fills the (widening)
-         wrapper and crossfades from poster to backdrop. The border is
-         inset, so growing never changes the box height. -->
+    <!-- The media element is the card itself: it crossfades from poster to
+         backdrop and widens on hover/focus. The border is drawn inside the
+         box, so growing never changes its height either. -->
     <div
-      class="absolute top-0 left-0 aspect-2/3 w-full overflow-hidden rounded-xl border-2 border-transparent shadow-md group-hover/morph:border-amber-400 group-hover/morph:shadow-2xl group-focus-within/morph:border-amber-400 group-focus-within/morph:shadow-2xl"
-      :style="restHeightStyle"
+      class="absolute top-0 left-0 w-[var(--rest-w,172px)] h-[calc(var(--rest-w,172px)*1.5)] overflow-hidden rounded-xl border-2 border-transparent shadow-md transition-[width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/morph:w-[min(calc(var(--rest-w,172px)*2.6),92vw,78vh,840px)] group-hover/morph:border-amber-400 group-hover/morph:shadow-2xl group-focus-within/morph:w-[min(calc(var(--rest-w,172px)*2.6),92vw,78vh,840px)] group-focus-within/morph:border-amber-400 group-focus-within/morph:shadow-2xl motion-reduce:transition-none"
     >
       <img
         v-if="posterUrl"
@@ -125,7 +124,6 @@ const displayLogo = computed(() => props.logoUrl ?? fetchedLogo.value)
 
 function armLogo() {
   logoEnabled.value = true
-  isHovering.value = true
 }
 
 // TMDB image URLs are size-addressable; the hover preview is at most 520px
@@ -138,53 +136,7 @@ function downsizeImageUrl(url: string | null, size: string): string | null {
 const backdropSrc = computed(() => downsizeImageUrl(props.backdropUrl ?? props.posterUrl, 'w780'))
 const displayLogoSized = computed(() => downsizeImageUrl(displayLogo.value, 'w500'))
 
-// Height freeze: the wrapper widens on hover, so the 2:3 aspect would
-// stretch the card vertically too. Pin both the spacer and the media box
-// to resting width x 1.5. Before the first measurement the aspect-2/3
-// class gives the same height, so there is no flash. Measurements happen
-// only when the card is at rest (not hovering) and after the width
-// transition has settled - measuring mid-transition froze a wrong height
-// whenever the viewport was resized while hovering.
-const cardRef = ref<HTMLElement | null>(null)
-const isHovering = ref(false)
-const restWidth = ref(0)
-const restHeightStyle = computed<Record<string, string> | undefined>(() =>
-  restWidth.value > 0 ? { height: `${restWidth.value * 1.5}px` } : undefined
-)
-
-function measureRestWidth() {
-  if (isHovering.value) return
-  const width = cardRef.value?.clientWidth ?? 0
-  if (width > 0) restWidth.value = width
-}
-
-let measureTimer: ReturnType<typeof setTimeout> | undefined
-function scheduleMeasure(delayMs: number) {
-  clearTimeout(measureTimer)
-  measureTimer = setTimeout(measureRestWidth, delayMs)
-}
-
-function handleMouseLeave() {
-  isHovering.value = false
-  // Let the shrink transition finish before re-measuring the resting width.
-  scheduleMeasure(350)
-}
-
-let resizeObserver: ResizeObserver | null = null
-onMounted(() => {
-  measureRestWidth()
-  // Re-measure the resting width as soon as the layout settles after a
-  // window resize (ResizeObserver fires immediately, unlike a debounced
-  // window listener); measureRestWidth itself skips while hovering.
-  if (cardRef.value !== null && typeof ResizeObserver !== 'undefined') {
-    // Small settle delay so a resize during the shrink transition is not
-    // measured mid-flight; measureRestWidth itself skips while hovering.
-    resizeObserver = new ResizeObserver(() => scheduleMeasure(120))
-    resizeObserver.observe(cardRef.value)
-  }
-})
-onBeforeUnmount(() => {
-  clearTimeout(measureTimer)
-  resizeObserver?.disconnect()
-})
+// Sizing is pure CSS (see template): --rest-w, set on the carousel item
+// wrapper in container units, drives both the frozen height and the hover
+// width, so resize reflows instantly with no JS measurement.
 </script>

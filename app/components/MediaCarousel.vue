@@ -16,7 +16,7 @@
       </div>
     </div>
 
-    <div v-else class="group/carousel" :style="morph ? morphWidthStyle : undefined">
+    <div v-else class="group/carousel">
       <!-- Arrows anchor to this row-only wrapper, so they centre on the
            poster row itself instead of on the whole section (heading +
            titles included). -->
@@ -33,14 +33,23 @@
         <div
           ref="scrollRef"
           class="-mx-4 flex snap-x scroll-px-6 overflow-x-auto overflow-y-hidden px-6 py-4 scrollbar-hide"
-          :class="morph ? 'snap-proximity' : 'snap-mandatory'"
+          :class="{
+            'snap-proximity': morph,
+            'snap-mandatory': !morph,
+            '[container-type:inline-size]': morph
+          }"
         >
         <div
           v-for="item in items"
           :key="`${item.type}-${item.id}`"
           class="w-[calc(100%/2.1)] flex-none pr-4 snap-start sm:w-[calc(100%/3.1)] md:w-[calc(100%/4.1)] xl:w-[calc(100%/5.1)] 2xl:w-[calc(100%/7.1)]"
           :class="{
-            'group/morph will-change-[width] transition-[width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none': morph
+            'group/morph will-change-[width] transition-[width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none': morph,
+            // Resting slot width in container units: the card's height is
+            // derived from this in pure CSS, so resize reflows instantly
+            // with no JS measurement. Divisors mirror the fractional widths
+            // above, breakpoint for breakpoint.
+            '[--rest-w:calc(100cqw/2.1-1rem)] sm:[--rest-w:calc(100cqw/3.1-1rem)] md:[--rest-w:calc(100cqw/4.1-1rem)] xl:[--rest-w:calc(100cqw/5.1-1rem)] 2xl:[--rest-w:calc(100cqw/7.1-1rem)]': morph
           }"
         >
           <MediaMorphCard
@@ -109,52 +118,9 @@ const { hasOverflow, isAtStart, isAtEnd, scroll } = useCarouselOverflow(scrollRe
   watchSource: () => props.items
 })
 
-// Morph width is derived from the actual resting slot pitch (one item
-// wrapper, including its pr-4 gap) instead of viewport guesses, so the
-// widened card is always the same number of slots wide at any resolution.
-// Measured only from a non-hovered item, after any width transition settles.
-// About two and a half resting slots: enough room for logo + overview,
-// without swallowing three cards.
-const MORPH_WIDTH_MULTIPLIER = 2.6
-const morphWidth = ref(0)
-const morphWidthStyle = computed<Record<string, string> | undefined>(() =>
-  morphWidth.value > 0 ? { '--morph-w': `${morphWidth.value}px` } : undefined
-)
-
-let morphMeasureTimer: ReturnType<typeof setTimeout> | undefined
-function measureMorphWidth() {
-  const container = scrollRef.value
-  if (container === null) return
-  const resting = Array.from(container.children).find(
-    (child): child is HTMLElement => child instanceof HTMLElement && !child.matches(':hover')
-  )
-  const slotWidth = resting?.clientWidth ?? 0
-  if (slotWidth > 0) morphWidth.value = Math.round(slotWidth * MORPH_WIDTH_MULTIPLIER)
-}
-
-function scheduleMorphMeasure(delayMs: number) {
-  clearTimeout(morphMeasureTimer)
-  morphMeasureTimer = setTimeout(measureMorphWidth, delayMs)
-}
-
-let morphResizeObserver: ResizeObserver | null = null
-onMounted(() => {
-  measureMorphWidth()
-  // Re-measure as soon as the container settles after a window resize;
-  // measureMorphWidth itself only reads a non-hovered item.
-  if (scrollRef.value !== null && typeof ResizeObserver !== 'undefined') {
-    morphResizeObserver = new ResizeObserver(measureMorphWidth)
-    morphResizeObserver.observe(scrollRef.value)
-  }
-})
-watch(
-  () => props.items,
-  () => scheduleMorphMeasure(50)
-)
-onBeforeUnmount(() => {
-  clearTimeout(morphMeasureTimer)
-  morphResizeObserver?.disconnect()
-})
+// Morph sizing is pure CSS (see the scoped style): --rest-w, set on each
+// item wrapper in container units, drives both the frozen height and the
+// hover width, so resize reflows instantly with no JS measurement.
 </script>
 
 <style scoped>
@@ -169,7 +135,7 @@ onBeforeUnmount(() => {
 @media (hover: hover) and (pointer: fine) and (min-width: 600px) {
   .group\/morph:hover,
   .group\/morph:focus-within {
-    width: min(var(--morph-w, 560px), 92vw, 78vh, 840px);
+    width: min(calc(var(--rest-w, 172px) * 2.6), 92vw, 78vh, 840px);
   }
 }
 
