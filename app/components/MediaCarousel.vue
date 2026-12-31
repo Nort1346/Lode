@@ -28,7 +28,7 @@
 
       <div
         ref="scrollRef"
-        class="-mx-4 flex snap-x snap-mandatory scroll-px-6 overflow-x-auto overflow-y-hidden px-6 py-4 pb-10 pt-4 scrollbar-hide"
+        class="-mx-4 flex snap-x snap-mandatory scroll-px-6 overflow-x-auto overflow-y-hidden px-6 py-4 scrollbar-hide"
       >
         <div
           v-for="item in items"

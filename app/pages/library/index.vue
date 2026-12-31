@@ -254,11 +254,21 @@
             />
           </LibraryEmptyState>
 
-          <TransitionGroup v-else name="library-card" tag="div" :class="GRID_CLASSES">
+          <TransitionGroup
+            v-else
+            v-flip
+            name="card-list"
+            tag="div"
+            :move-class="'flip-noop'"
+            :class="`${GRID_CLASSES} relative`"
+            @before-leave="onBeforeLeave"
+          >
             <MediaCard
-              v-for="item in visibleOnPage"
+              v-for="(item, idx) in visibleOnPage"
               :id="item.tmdbId ?? 0"
               :key="item.id"
+              :data-flip-key="item.id"
+              :style="`--i: ${idx}`"
               :type="cardType(item)"
               :title="item.title"
               :overview="item.overview"
@@ -309,6 +319,7 @@ const { user } = useUserSession()
 const toast = useToast()
 const { smallerThan } = useBreakpoints()
 const { goToItem } = useGoToItem()
+const { onBeforeLeave } = useGridLeavePin()
 
 const PAGE_SIZE = LIBRARY_PAGE_SIZE
 const GRID_CLASSES = 'grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6'
@@ -420,7 +431,10 @@ const contentKey = computed(() => {
   if (showUnconfigured.value) return 'unconfigured'
   if (showEmpty.value) return 'empty'
   if (visibleItems.value.length === 0) return `no-results-${activeType.value}`
-  return `grid-${activeType.value}-${page.value}`
+  // No page suffix: pagination, sort and search changes stay inside the
+  // TransitionGroup so cards glide between positions instead of the whole
+  // grid remounting through the out-in swap.
+  return `grid-${activeType.value}`
 })
 
 function cardType(item: LibraryItem): 'movie' | 'tv' {
