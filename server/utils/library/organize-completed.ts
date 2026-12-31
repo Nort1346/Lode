@@ -1,4 +1,4 @@
-import { isAbsolute, join, relative, resolve } from 'node:path'
+import { dirname, isAbsolute, join, relative, resolve } from 'node:path'
 import { stat } from 'node:fs/promises'
 import { createLogger } from '#server/utils/logger'
 import { getMovieDetails, getTvShowDetails } from '#server/utils/tmdb'
@@ -16,6 +16,8 @@ import {
 } from '#server/utils/library/organize'
 import {
   buildAbsoluteTarget,
+  cleanupStalePartials,
+  errorWithCode,
   importSingleFile,
   isEexist,
   resolveLibraryDir,
@@ -115,7 +117,7 @@ async function resolveMovieMetadata(job: OrganizeJobInput): Promise<{ title: str
       title = movie.title
       year = yearFromDate(movie.release_date) ?? year
     } catch (err) {
-      const msg = err instanceof Error ? err.message : String(err)
+      const msg = errorWithCode(err)
       log.warn(`TMDB movie lookup failed, using label fallback: ${msg}`)
     }
   }
@@ -129,7 +131,7 @@ async function resolveSeriesTitle(job: OrganizeJobInput): Promise<string> {
       const show = await getTvShowDetails(job.tmdbId)
       seriesTitle = show.name
     } catch (err) {
-      const msg = err instanceof Error ? err.message : String(err)
+      const msg = errorWithCode(err)
       log.warn(`TMDB show lookup failed, using label fallback: ${msg}`)
     }
   }
@@ -361,7 +363,7 @@ async function importExtras(input: {
       // download placed it there. Anything else leaves media in staging with
       // no library copy, so it must fail the import and prevent cleanup.
       if (!isEexist(err)) {
-        const msg = err instanceof Error ? err.message : String(err)
+        const msg = errorWithCode(err)
         input.errors.push(`extra file import failed (${extra.name}): ${msg}`)
         log.warn(`extra file import failed (${extra.name}): ${msg}`)
         failed++
@@ -417,7 +419,7 @@ export async function organizeCompletedDownload(
   try {
     files = await deps.qbit.getTorrentFiles(hash)
   } catch (err) {
-    const msg = err instanceof Error ? err.message : String(err)
+    const msg = errorWithCode(err)
     return buildResult({ status: 'failed', error: `file list failed: ${msg}` })
   }
 
@@ -445,7 +447,7 @@ export async function organizeCompletedDownload(
     }
     saveDir = torrent.save_path
   } catch (err) {
-    const msg = err instanceof Error ? err.message : String(err)
+    const msg = errorWithCode(err)
     return buildResult({ status: 'failed', error: `torrent lookup failed: ${msg}` })
   }
 
@@ -536,7 +538,7 @@ export async function organizeCompletedDownload(
           firstTarget ??= target.relativePath
           continue
         }
-        const msg = err instanceof Error ? err.message : String(err)
+        const msg = errorWithCode(err)
         failedFiles++
         firstError ??= `${target.sourceName}: ${msg}`
         log.warn(`organize failed for ${hash}: ${target.sourceName}: ${msg}`)
@@ -566,12 +568,24 @@ export async function organizeCompletedDownload(
     if (result.failed > 0) firstError ??= extraErrors[0] ?? `${result.failed} extra file(s) failed`
   }
 
+  // A failed earlier attempt can strand a `.partial-<uuid>` next to the file
+  // this import just published. Sweep the target folders once a final file
+  // exists so the leftover does not stay in the library forever.
+  if (importedFiles > 0 || skippedFiles > 0) {
+    const dirs = [...new Set(built.targets.map((target) => dirname(buildAbsoluteTarget(libraryDir, target.relativePath))))]
+    for (const dir of dirs) {
+      await cleanupStalePartials(dir).catch((err: unknown) =>
+        log.warn(`stale partial cleanup failed for ${dir}: ${errorWithCode(err)}`)
+      )
+    }
+  }
+
   // `move` already takes the video out of the torrent; with the opt-in cleanup
   // the rest of the release (covers, .url, .screens, ...) goes too. A partial
   // import keeps the torrent intact so the admin can see what happened.
   if (deps.cleanupStaging && deps.importMode === 'move' && failedFiles === 0 && skippedFiles === 0) {
     await cleanupStagingLeftovers({ files, saveDir, stagingDir }).catch((err: unknown) => {
-      const msg = err instanceof Error ? err.message : String(err)
+      const msg = errorWithCode(err)
       log.warn(`staging cleanup failed for ${hash}: ${msg}`)
     })
   }
@@ -587,7 +601,7 @@ export async function organizeCompletedDownload(
     let removed = true
     await deps.qbit.deleteTorrent(hash, false).catch((err: unknown) => {
       removed = false
-      const msg = err instanceof Error ? err.message : String(err)
+      const msg = errorWithCode(err)
       log.warn(`failed to remove moved torrent from qBittorrent for ${hash}: ${msg}`)
     })
     if (removed) log.info(`removed moved torrent from qBittorrent: ${hash}`)

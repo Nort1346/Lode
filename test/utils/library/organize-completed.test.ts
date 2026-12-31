@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { mkdir, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, rm, stat, utimes, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 
@@ -154,6 +154,23 @@ describe('organizeCompletedDownload', () => {
     expect(result.status).toBe('done')
     expect(result.importedFiles).toBe(1)
     expect(result.targetRelativePath).toBe('Dune (2021)/Dune (2021) 1080p web-dl.mkv')
+    expect(await readFile(join(libraryDir, result.targetRelativePath ?? ''), 'utf8')).toBe('video-bytes')
+  })
+
+  it('removes a stale .partial stranded by a previous failed attempt', async () => {
+    await seedStaging('Dune.2021.1080p.WEB-DL.mkv')
+    const targetDir = join(libraryDir, 'Dune (2021)')
+    await mkdir(targetDir, { recursive: true })
+    const stalePartial = join(targetDir, 'Dune (2021) 1080p web-dl.mkv.partial-0f319c9f-f503-472f-acea-ba651e20dec9')
+    await writeFile(stalePartial, 'truncated')
+    const aged = new Date(Date.now() - 60_000)
+    await utimes(stalePartial, aged, aged)
+    const qbit = makeQbit([makeFile('Dune.2021.1080p.WEB-DL.mkv', 11)], stagingDir)
+
+    const result = await organizeCompletedDownload('h', makeJob(), makeDeps(qbit))
+
+    expect(result.status).toBe('done')
+    await expect(stat(stalePartial)).rejects.toThrow()
     expect(await readFile(join(libraryDir, result.targetRelativePath ?? ''), 'utf8')).toBe('video-bytes')
   })
 
