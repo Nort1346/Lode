@@ -118,6 +118,23 @@ export function evaluateMountTick(
   return { state: next, action: 'degraded' }
 }
 
+// Waits for in-flight imports to finish before a self-restart, so exiting
+// does not cut a copy short. Bounded: on a stale mount the import itself may
+// hang, and waiting forever would defeat the restart. Returns false on timeout.
+export async function waitForOrganizeIdle(
+  isBusy: () => boolean,
+  timeoutMs = 30_000,
+  pollMs = 1000,
+  sleep: (ms: number) => Promise<void> = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+): Promise<boolean> {
+  const deadline = Date.now() + timeoutMs
+  while (isBusy()) {
+    if (Date.now() >= deadline) return false
+    await sleep(pollMs)
+  }
+  return true
+}
+
 // The last self-restart timestamp lives in the data dir (same resolution as
 // the SQLite driver) so the cooldown survives the restart it caused. Reading
 // or writing the marker is best-effort: on failure the watchdog still works

@@ -4,9 +4,11 @@ import {
   initialMountWatchdogState,
   probeMountPaths,
   readLastSelfRestart,
+  waitForOrganizeIdle,
   writeSelfRestartMarker,
   type MountWatchdogState
 } from '#server/utils/library/mount-health'
+import { hasOrganizeInflight } from '#server/utils/torrents/torrent-sync'
 import { createLogger } from '#server/utils/logger'
 
 const log = createLogger('MountWatchdog')
@@ -59,6 +61,9 @@ export default defineNitroPlugin((nitroApp) => {
       log.error(
         `mounts stale after ${next.consecutiveFailures} consecutive probes (${probe.failed.join(', ')}); exiting so Docker recreates the container with fresh bind mounts`
       )
+      // Let a running import finish first if it is about to; a hung import on
+      // the stale mount gives up after a bounded wait and the retry heals it.
+      await waitForOrganizeIdle(() => hasOrganizeInflight())
       setTimeout(() => process.exit(1), 500)
     })()
   }, MOUNT_WATCHDOG_INTERVAL_MS)

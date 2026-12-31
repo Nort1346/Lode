@@ -85,6 +85,12 @@ let missingFilesSweepRunning = false
 // two overlapping runs could both see notifiedAt as null and send twice.
 let notifySweepRunning = false
 
+// True while a library import is running. The mount watchdog waits for this
+// to clear before exiting, so a self-restart does not cut a copy short.
+export function hasOrganizeInflight(): boolean {
+  return organizeInflight.size > 0
+}
+
 export function resetSyncDiagnostics(): void {
   firstSyncReported = false
   zeroSeedDownloads.clear()

@@ -29,6 +29,7 @@ import {
   probeMountPaths,
   readLastSelfRestart,
   shouldSelfRestart,
+  waitForOrganizeIdle,
   writeSelfRestartMarker,
   type MountWatchdogState
 } from '#server/utils/library/mount-health'
@@ -140,6 +141,31 @@ describe('evaluateMountTick', () => {
     const state: MountWatchdogState = { consecutiveFailures: 2, armed: true }
     const { action } = evaluateMountTick(state, false, now, now - 60_000)
     expect(action).toBe('degraded')
+  })
+})
+
+describe('waitForOrganizeIdle', () => {
+  it('returns immediately when nothing is in flight', async () => {
+    await expect(waitForOrganizeIdle(() => false)).resolves.toBe(true)
+  })
+
+  it('waits until the import finishes', async () => {
+    let polls = 0
+    const result = await waitForOrganizeIdle(
+      () => polls < 3,
+      10_000,
+      10,
+      async () => {
+        polls++
+      }
+    )
+    expect(result).toBe(true)
+    expect(polls).toBe(3)
+  })
+
+  it('gives up after the timeout instead of hanging on a stale mount', async () => {
+    const result = await waitForOrganizeIdle(() => true, 30, 10, async () => {})
+    expect(result).toBe(false)
   })
 })
 
