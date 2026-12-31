@@ -20,7 +20,7 @@
          backdrop and widens on hover/focus. The border is drawn inside the
          box, so growing never changes its height either. -->
     <div
-      class="absolute top-0 left-0 w-[var(--rest-w,172px)] h-[calc(var(--rest-w,172px)*1.5)] overflow-hidden rounded-xl border-2 border-transparent shadow-md transition-[width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/morph:w-[min(calc(var(--rest-w,172px)*2.6),92vw,78vh,840px)] group-hover/morph:border-amber-400 group-hover/morph:shadow-2xl group-focus-within/morph:w-[min(calc(var(--rest-w,172px)*2.6),92vw,78vh,840px)] group-focus-within/morph:border-amber-400 group-focus-within/morph:shadow-2xl motion-reduce:transition-none"
+      class="absolute top-0 left-0 w-full h-[calc(var(--rest-w,172px)*1.5)] overflow-hidden rounded-xl border-2 border-transparent shadow-md group-hover/morph:border-amber-400 group-hover/morph:shadow-2xl group-focus-within/morph:border-amber-400 group-focus-within/morph:shadow-2xl"
     >
       <img
         v-if="posterUrl"
