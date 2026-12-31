@@ -1,9 +1,10 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
-import { mkdtemp, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises'
+import { mkdtemp, readFile, readdir, rm, stat, utimes, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import {
   buildAbsoluteTarget,
+  cleanupStalePartials,
   ensureDir,
   importSingleFile,
   resolveLibraryDir,
@@ -11,15 +12,21 @@ import {
 } from '#server/utils/library/importer'
 
 // Hardlink support depends on the filesystem (EXDEV, EPERM on SMB/NFS, ...),
-// so the link call is mocked while every other fs helper stays real.
+// so the link call is mocked while every other fs helper stays real. statfs
+// and unlink are mocked too so ENOSPC and flaky-mount unlink failures can be
+// simulated without a second filesystem.
 const mockLink = vi.hoisted(() => vi.fn())
+const mockStatfs = vi.hoisted(() => vi.fn())
+const mockUnlink = vi.hoisted(() => vi.fn())
 const realLink = vi.hoisted(() => ({ fn: undefined as unknown as typeof import('node:fs/promises').link }))
 
 vi.mock('node:fs/promises', async (importOriginal) => {
   const actual = await importOriginal<typeof import('node:fs/promises')>()
   realLink.fn = actual.link
   mockLink.mockImplementation(actual.link)
-  return { ...actual, link: mockLink }
+  mockStatfs.mockImplementation(actual.statfs)
+  mockUnlink.mockImplementation(actual.unlink)
+  return { ...actual, link: mockLink, statfs: mockStatfs, unlink: mockUnlink }
 })
 
 let workdir = ''
@@ -127,6 +134,27 @@ describe('importSingleFile', () => {
     await expect(stat(`${target}.partial`)).rejects.toThrow()
   })
 
+  it('fails fast with ENOSPC when the target disk has no room for the source', async () => {
+    mockStatfs.mockResolvedValueOnce({ bavail: 0, bsize: 4096 })
+    const source = await seedSource()
+    const target = join(workdir, 'library', 'Dune (2021).mkv')
+
+    await expect(importSingleFile(source, target, 'copy')).rejects.toMatchObject({ code: 'ENOSPC' })
+    await expect(stat(target)).rejects.toThrow()
+    expect((await readdir(join(workdir, 'library'))).some((name) => name.includes('.partial'))).toBe(false)
+  })
+
+  it('retries a flaky .partial unlink instead of leaving it behind', async () => {
+    mockUnlink.mockImplementationOnce(async () => {
+      throw Object.assign(new Error('input/output error'), { code: 'EIO' })
+    })
+    const source = await seedSource()
+    const target = join(workdir, 'library', 'Dune (2021).mkv')
+
+    await expect(importSingleFile(source, target, 'copy')).resolves.toMatchObject({ method: 'copy' })
+    expect((await readdir(join(workdir, 'library'))).some((name) => name.includes('.partial'))).toBe(false)
+  })
+
   it('publishes the complete file in one step, with no empty target window', async () => {
     const source = await seedSource()
     const target = join(workdir, 'library', 'Dune (2021).mkv')
@@ -188,6 +216,64 @@ describe('importSingleFile', () => {
     expect(outcomes.filter((outcome) => outcome.status === 'rejected')).toHaveLength(1)
     expect(await readFile(target, 'utf8')).toMatch(/^(first-bytes|second-bytes)$/)
     expect((await readdir(join(workdir, 'library'))).some((name) => name.includes('.partial'))).toBe(false)
+  })
+})
+
+describe('cleanupStalePartials', () => {
+  const UUID = '0f319c9f-f503-472f-acea-ba651e20dec9'
+
+  async function seedPartial(dir: string, name: string, ageMs: number): Promise<string> {
+    await ensureDir(dir)
+    const path = join(dir, name)
+    await writeFile(path, 'partial-bytes')
+    const when = new Date(Date.now() - ageMs)
+    await utimes(path, when, when)
+    return path
+  }
+
+  it('removes a stale partial next to an existing final file', async () => {
+    const dir = join(workdir, 'library')
+    await ensureDir(dir)
+    await writeFile(join(dir, 'Movie.mkv'), 'complete')
+    const partial = await seedPartial(dir, `Movie.mkv.partial-${UUID}`, 60_000)
+
+    expect(await cleanupStalePartials(dir)).toBe(1)
+    await expect(stat(partial)).rejects.toThrow()
+    expect(await readFile(join(dir, 'Movie.mkv'), 'utf8')).toBe('complete')
+  })
+
+  it('keeps a fresh partial next to an existing final file', async () => {
+    const dir = join(workdir, 'library')
+    await ensureDir(dir)
+    await writeFile(join(dir, 'Movie.mkv'), 'complete')
+    const partial = await seedPartial(dir, `Movie.mkv.partial-${UUID}`, 1_000)
+
+    expect(await cleanupStalePartials(dir)).toBe(0)
+    await expect(stat(partial)).resolves.toBeDefined()
+  })
+
+  it('removes an orphaned partial older than two hours', async () => {
+    const dir = join(workdir, 'library')
+    const partial = await seedPartial(dir, `Movie.mkv.partial-${UUID}`, 3 * 60 * 60 * 1000)
+
+    expect(await cleanupStalePartials(dir)).toBe(1)
+    await expect(stat(partial)).rejects.toThrow()
+  })
+
+  it('keeps a fresh orphaned partial and ignores unrelated files', async () => {
+    const dir = join(workdir, 'library')
+    await ensureDir(dir)
+    await writeFile(join(dir, 'Movie.mkv'), 'complete')
+    const partial = await seedPartial(dir, `Movie.mkv.partial-${UUID}`, 60_000)
+    await writeFile(join(dir, 'Movie.en.srt'), 'subs')
+
+    // Final exists but partial is too fresh; .srt is not a partial at all.
+    await utimes(partial, new Date(), new Date())
+    expect(await cleanupStalePartials(dir)).toBe(0)
+  })
+
+  it('returns 0 for a missing directory', async () => {
+    await expect(cleanupStalePartials(join(workdir, 'nope'))).resolves.toBe(0)
   })
 })
 

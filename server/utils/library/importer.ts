@@ -1,4 +1,4 @@
-import { copyFile, link, mkdir, open, rename, stat, unlink } from 'node:fs/promises'
+import { copyFile, link, mkdir, open, readdir, rename, stat, statfs, unlink } from 'node:fs/promises'
 import { randomUUID } from 'node:crypto'
 import { dirname, join } from 'node:path'
 import { createLogger } from '#server/utils/logger'
@@ -13,6 +13,18 @@ const PROGRESS_POLL_MS = 400
 
 export function isEexist(err: unknown): boolean {
   return err instanceof Error && 'code' in err && (err as NodeJS.ErrnoException).code === 'EEXIST'
+}
+
+// Error message with the Node errno code appended (`... (EIO)`), so retry
+// logic can tell a transient mount/disk failure from a permanent one without
+// depending on message wording.
+export function errorWithCode(err: unknown): string {
+  const msg = err instanceof Error ? err.message : String(err)
+  if (err instanceof Error && 'code' in err) {
+    const code = (err as NodeJS.ErrnoException).code
+    if (typeof code === 'string' && code !== '') return `${msg} (${code})`
+  }
+  return msg
 }
 
 async function targetSize(target: string): Promise<number> {
@@ -46,6 +58,48 @@ async function commitCompleteFile(partial: string, target: string): Promise<void
   }
 }
 
+// Best-effort pre-check so a full target disk fails fast with ENOSPC instead
+// of copying a truncated .partial that then has to be retried. The disk check
+// at download-add time cannot see space consumed since. A filesystem that
+// cannot report stats (or a vanished source) falls through and lets the copy
+// decide, so the check never breaks an import on its own.
+async function assertEnoughFreeSpace(source: string, target: string): Promise<void> {
+  let sourceSize: number
+  try {
+    sourceSize = (await stat(source)).size
+  } catch {
+    return
+  }
+  let info: Awaited<ReturnType<typeof statfs>>
+  try {
+    info = await statfs(dirname(target))
+  } catch {
+    return
+  }
+  if (info.bavail * info.bsize < sourceSize) {
+    const err = new Error(`not enough free space on ${dirname(target)}: need ${sourceSize} bytes`) as NodeJS.ErrnoException
+    err.code = 'ENOSPC'
+    throw err
+  }
+}
+
+// FUSE/rclone mounts answer unlink with transient I/O errors; retry briefly
+// so a just-committed import does not leave its .partial behind. ENOENT means
+// the file is already gone (e.g. renamed into place), which is success.
+async function unlinkWithRetry(path: string): Promise<void> {
+  const delays = [100, 300]
+  for (let attempt = 0; attempt <= delays.length; attempt++) {
+    try {
+      await unlink(path)
+      return
+    } catch (err) {
+      if (err instanceof Error && 'code' in err && (err as NodeJS.ErrnoException).code === 'ENOENT') return
+      if (attempt < delays.length) await new Promise((resolve) => setTimeout(resolve, delays[attempt] ?? 0))
+    }
+  }
+  log.warn(`failed to remove temporary file: ${path}`)
+}
+
 async function copyPartial(source: string, partial: string, onProgress?: (bytes: number) => void): Promise<void> {
   if (onProgress === undefined) {
     await copyFile(source, partial)
@@ -69,6 +123,7 @@ interface CopyIntoTargetOptions {
 }
 
 async function copyIntoTarget(source: string, target: string, options: CopyIntoTargetOptions = {}): Promise<void> {
+  await assertEnoughFreeSpace(source, target)
   // A unique partial keeps overlapping imports of the same release from
   // stomping on each other's temp file before the exclusive commit.
   const partial = `${target}.partial-${randomUUID()}`
@@ -89,8 +144,53 @@ async function copyIntoTarget(source: string, target: string, options: CopyIntoT
       })
     }
   } finally {
-    await unlink(partial).catch(() => {})
+    await unlinkWithRetry(partial)
   }
+}
+
+// `.partial-<uuid>` leftovers are normally removed by copyIntoTarget, but a
+// mount that dies mid-import (or a failed unlink) can strand one next to the
+// finished file. A partial is only deleted when it is clearly abandoned: the
+// final target exists and the partial has not been written to for a while (a
+// live copy keeps its mtime fresh), or it is orphaned for hours. Never throws.
+const PARTIAL_SUFFIX = /\.partial-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+const STALE_PARTIAL_WITH_FINAL_MS = 30_000
+const STALE_PARTIAL_ORPHAN_MS = 2 * 60 * 60 * 1000
+
+export async function cleanupStalePartials(dir: string): Promise<number> {
+  let entries: string[]
+  try {
+    entries = await readdir(dir)
+  } catch {
+    return 0
+  }
+  let removed = 0
+  for (const entry of entries) {
+    const match = PARTIAL_SUFFIX.exec(entry)
+    if (match === null) continue
+    const partialPath = join(dir, entry)
+    const finalPath = join(dir, entry.slice(0, match.index))
+    let info
+    try {
+      info = await stat(partialPath)
+    } catch {
+      continue
+    }
+    const age = Date.now() - info.mtime.getTime()
+    const finalExists = await stat(finalPath)
+      .then((finalInfo) => finalInfo.isFile())
+      .catch(() => false)
+    if ((finalExists && age > STALE_PARTIAL_WITH_FINAL_MS) || age > STALE_PARTIAL_ORPHAN_MS) {
+      try {
+        await unlink(partialPath)
+        removed++
+      } catch {
+        // Still held by a live import or a flaky mount; try again next time.
+      }
+    }
+  }
+  if (removed > 0) log.info(`removed ${removed} stale .partial file(s) from ${dir}`)
+  return removed
 }
 
 function watchPartialSize(path: string, onProgress: (bytes: number) => void): () => void {
