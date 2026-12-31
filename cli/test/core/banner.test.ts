@@ -43,6 +43,10 @@ describe('showTitleBanner', () => {
   })
 
   it('prints the colored block banner on a TTY', () => {
+    // The host environment may set NO_COLOR / TERM=dumb; clear them so the
+    // color path is exercised regardless of where the suite runs.
+    delete process.env.NO_COLOR
+    process.env.TERM = 'xterm'
     setStdout(true, 100)
     showTitleBanner()
     const out = firstWritten()

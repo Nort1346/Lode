@@ -7,7 +7,6 @@ const isReady = computed(() => pwa?.showInstallPrompt === true && pwa?.isPWAInst
 useScrollLock(() => isReady.value)
 
 async function handleInstall() {
-  if (!pwa) return
   try {
     const choice = await pwa.install()
     if (choice?.outcome === 'accepted') {
