@@ -46,17 +46,40 @@ function readMountPoints(): Set<string> | null {
   }
 }
 
-// A path counts as healthy only when it is still a mountpoint AND df answers
-// within the timeout. The mountpoint check catches a clean unmount (the path
-// still exists as a plain directory, so df alone would report success); the
-// df check catches a stale mount that is still listed but hangs or errors.
-// Never throws.
+function normalizeMountPath(path: string): string {
+  let normalized = path
+  while (normalized.length > 1 && normalized.endsWith('/')) {
+    normalized = normalized.slice(0, -1)
+  }
+  return normalized
+}
+
+// A configured path is covered when a non-root mountpoint is the path itself
+// or one of its ancestors: library/staging paths are usually subdirectories
+// of the bind mount (e.g. /mnt/storage/streaming/Movies under
+// /mnt/storage/streaming), not mountpoints themselves. The root mountpoint
+// never counts - every path sits under it, so it would hide a clean unmount.
+export function isPathCoveredByMount(path: string, mountPoints: Set<string>): boolean {
+  const target = normalizeMountPath(path)
+  for (const point of mountPoints) {
+    const mountpoint = normalizeMountPath(point)
+    if (mountpoint === '/' || mountpoint === '') continue
+    if (target === mountpoint || target.startsWith(`${mountpoint}/`)) return true
+  }
+  return false
+}
+
+// A path counts as healthy only when a mountpoint still covers it AND df
+// answers within the timeout. The mountpoint check catches a clean unmount
+// (the path still exists as a plain directory, so df alone would report
+// success); the df check catches a stale mount that is still listed but hangs
+// or errors. Never throws.
 export async function probeMountPaths(paths: string[], timeoutMs = MOUNT_PROBE_TIMEOUT_MS): Promise<MountProbeResult> {
   const mountPoints = readMountPoints()
   const failed: string[] = []
   const toProbe: string[] = []
   for (const path of paths) {
-    if (mountPoints !== null && !mountPoints.has(path)) {
+    if (mountPoints !== null && !isPathCoveredByMount(path, mountPoints)) {
       failed.push(path)
     } else {
       toProbe.push(path)

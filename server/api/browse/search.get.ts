@@ -51,6 +51,7 @@ export default defineEventHandler(async (event) => {
         backdropUrl: getImageUrl(m.backdrop_path, 'w780'),
         year: m.release_date?.slice(0, 4) ?? '',
         rating: m.vote_average,
+        popularity: m.popularity ?? 0,
         genres: m.genre_ids?.map(String) ?? []
       }))
       if (movieGenreIds.length > 0) {
@@ -70,6 +71,7 @@ export default defineEventHandler(async (event) => {
         backdropUrl: getImageUrl(t.backdrop_path, 'w780'),
         year: t.first_air_date?.slice(0, 4) ?? '',
         rating: t.vote_average,
+        popularity: t.popularity ?? 0,
         genres: t.genre_ids?.map(String) ?? []
       }))
       if (tvGenreIds.length > 0) {
@@ -84,7 +86,9 @@ export default defineEventHandler(async (event) => {
     })
   }
 
-  results.sort((a, b) => b.rating - a.rating)
+  // Most popular first, across movies and TV alike; rating only breaks
+  // popularity ties.
+  results.sort((a, b) => (b.popularity ?? 0) - (a.popularity ?? 0) || b.rating - a.rating)
 
   const marked = await markInLibrary(results, libraryProvider)
 

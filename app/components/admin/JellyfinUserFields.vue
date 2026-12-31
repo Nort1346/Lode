@@ -195,7 +195,7 @@ onMounted(() => {
           {{ t('admin.jellyfinLibraries') }}
         </h4>
         <div v-if="librariesLoading" class="flex items-center gap-2 text-sm text-zinc-400 py-2">
-          <UIcon name="i-lucide-loader-2" class="w-4 h-4 animate-spin" />
+          <span class="size-2 rounded-full bg-amber-500 animate-pulse motion-reduce:animate-none" aria-hidden="true" />
           {{ t('admin.loading') }}...
         </div>
         <div v-else-if="libraries.length === 0" class="text-sm text-zinc-400 py-2">
