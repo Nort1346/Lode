@@ -60,6 +60,7 @@ The DB parity suite uses `LODE_PG_TEST_URL` (or `LODE_PG_TEST_USER` / `LODE_PG_T
 | `NUXT_DISKS` | - | Comma-separated mount paths for disk checks |
 | `NUXT_MIN_FREE_SPACE_GB` | `7` | Minimum free GB required per disk |
 | `NUXT_DISK_SPACE_CHECK_ENABLED` | `true` | Enable/disable disk space checks |
+| `NUXT_MOUNT_SELF_RESTART` | `false` | Opt-in self-heal for bind-mounted disks: when a configured library/staging mount was healthy and then fails 3 consecutive probes, Lode exits so Docker (`restart: unless-stopped`) recreates it with fresh bind mounts. Only helps when the disk is bind-mounted into the container and the container is recreated to recover - a mount that recovers on its own is handled by the organize retry |
 
 ### Optional - Other
 
