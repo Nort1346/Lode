@@ -60,7 +60,7 @@ onMounted(fetchDisks)
 
 <template>
   <div class="card p-6 mb-4">
-    <h2 class="text-lg font-semibold text-zinc-900 dark:text-white mb-4">{{ t('settings.diskStatus') }}</h2>
+    <h2 class="text-lg font-semibold text-zinc-900 dark:text-white mb-1">{{ t('settings.diskStatus') }}</h2>
     <p class="text-sm text-zinc-500 dark:text-zinc-400 mb-4">{{ t('settings.diskStatusDesc') }}</p>
     <div v-if="loading" class="space-y-3">
       <USkeleton v-for="i in 2" :key="i" class="h-20 w-full rounded-xl" />
@@ -69,7 +69,7 @@ onMounted(fetchDisks)
       {{ t('settings.notConfigured') }} - NUXT_DISKS
     </div>
     <div v-else class="space-y-4">
-      <div class="flex items-center justify-between mb-3">
+      <div class="flex items-center justify-between">
         <div class="flex items-center gap-2">
           <UIcon
             :name="diskCheckEnabled ? 'i-lucide-check-circle' : 'i-lucide-x-circle'"
@@ -82,7 +82,7 @@ onMounted(fetchDisks)
         </div>
         <USwitch :model-value="diskCheckEnabled" @update:model-value="toggleDiskCheck" />
       </div>
-      <div class="flex items-center gap-3 mb-3">
+      <div class="flex items-center gap-3">
         <label class="text-sm font-medium text-zinc-700 dark:text-zinc-300 shrink-0">{{
           t('settings.diskMinRequired')
         }}</label>

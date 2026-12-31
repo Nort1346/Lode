@@ -130,7 +130,7 @@ onMounted(() => {
         </div>
       </div>
 
-      <div class="flex justify-end pt-2">
+      <div class="flex justify-end">
         <UButton :loading="saving" :label="t('admin.saveChanges')" @click="saveDefaults" />
       </div>
     </div>

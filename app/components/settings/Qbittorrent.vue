@@ -66,32 +66,38 @@ onMounted(fetchConfig)
       <USkeleton class="h-8 w-full rounded-xl" />
     </div>
     <div v-else class="space-y-4">
-      <div class="flex items-center justify-between">
-        <div class="flex items-center gap-2">
-          <UIcon
-            :name="autoRemove ? 'i-lucide-check-circle' : 'i-lucide-x-circle'"
-            class="size-4"
-            :class="autoRemove ? 'text-green-500' : 'text-zinc-400'"
-          />
-          <label class="text-sm font-medium text-zinc-700 dark:text-zinc-300">{{ t('settings.qbitAutoRemove') }}</label>
+      <div>
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <UIcon
+              :name="autoRemove ? 'i-lucide-check-circle' : 'i-lucide-x-circle'"
+              class="size-4"
+              :class="autoRemove ? 'text-green-500' : 'text-zinc-400'"
+            />
+            <label class="text-sm font-medium text-zinc-700 dark:text-zinc-300">{{
+              t('settings.qbitAutoRemove')
+            }}</label>
+          </div>
+          <USwitch :model-value="autoRemove" :disabled="saving" @update:model-value="saveAutoRemove" />
         </div>
-        <USwitch :model-value="autoRemove" :disabled="saving" @update:model-value="saveAutoRemove" />
+        <p class="text-xs text-zinc-400 dark:text-zinc-500 mt-1">{{ t('settings.qbitAutoRemoveHint') }}</p>
       </div>
-      <p class="text-xs text-zinc-400 dark:text-zinc-500">{{ t('settings.qbitAutoRemoveHint') }}</p>
-      <div class="flex items-center justify-between">
-        <div class="flex items-center gap-2">
-          <UIcon
-            :name="seedingEnabled ? 'i-lucide-check-circle' : 'i-lucide-x-circle'"
-            class="size-4"
-            :class="seedingEnabled ? 'text-green-500' : 'text-zinc-400'"
-          />
-          <label class="text-sm font-medium text-zinc-700 dark:text-zinc-300">{{
-            t('settings.qbitSeedingEnabled')
-          }}</label>
+      <div>
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <UIcon
+              :name="seedingEnabled ? 'i-lucide-check-circle' : 'i-lucide-x-circle'"
+              class="size-4"
+              :class="seedingEnabled ? 'text-green-500' : 'text-zinc-400'"
+            />
+            <label class="text-sm font-medium text-zinc-700 dark:text-zinc-300">{{
+              t('settings.qbitSeedingEnabled')
+            }}</label>
+          </div>
+          <USwitch :model-value="seedingEnabled" :disabled="saving" @update:model-value="saveSeedingEnabled" />
         </div>
-        <USwitch :model-value="seedingEnabled" :disabled="saving" @update:model-value="saveSeedingEnabled" />
+        <p class="text-xs text-zinc-400 dark:text-zinc-500 mt-1">{{ t('settings.qbitSeedingEnabledHint') }}</p>
       </div>
-      <p class="text-xs text-zinc-400 dark:text-zinc-500">{{ t('settings.qbitSeedingEnabledHint') }}</p>
     </div>
   </div>
 </template>

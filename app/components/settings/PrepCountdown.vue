@@ -106,7 +106,7 @@ onUnmounted(() => {
         <USwitch :model-value="enabled" :disabled="saving" @update:model-value="saveEnabled" />
       </div>
 
-      <div v-if="enabled" class="space-y-4 pt-1">
+      <div v-if="enabled">
         <label class="text-sm font-medium text-zinc-700 dark:text-zinc-300">
           {{ t('settings.prepCountdownDelay') }}:
           <span class="text-amber-600 dark:text-amber-400">{{ delayLabel }}</span>
