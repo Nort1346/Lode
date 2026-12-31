@@ -19,16 +19,14 @@ vi.mock('drizzle-orm', () => ({
   eq: vi.fn((_col: unknown, val: unknown) => ({ key: val }))
 }))
 
-const { mockSyncUserUpdate, mockGetSyncUserSettings, mockGetProviderUserId } = vi.hoisted(() => ({
+const { mockSyncUserUpdate, mockGetSyncUserSettings } = vi.hoisted(() => ({
   mockSyncUserUpdate: vi.fn(),
-  mockGetSyncUserSettings: vi.fn(),
-  mockGetProviderUserId: vi.fn()
+  mockGetSyncUserSettings: vi.fn()
 }))
 
 vi.mock('#server/utils/sync', () => ({
   syncUserUpdate: mockSyncUserUpdate,
-  getSyncUserSettings: mockGetSyncUserSettings,
-  getProviderUserId: mockGetProviderUserId
+  getSyncUserSettings: mockGetSyncUserSettings
 }))
 
 const mockGetUserSession = vi.fn()
@@ -70,8 +68,6 @@ describe('user/password.post', () => {
     mockSyncUserUpdate.mockResolvedValue(undefined)
     mockGetSyncUserSettings.mockReset()
     mockGetSyncUserSettings.mockResolvedValue({ autoSync: true, syncAvatar: true })
-    mockGetProviderUserId.mockReset()
-    mockGetProviderUserId.mockResolvedValue(null)
   })
 
   const mockEvent = {} as never
@@ -129,12 +125,14 @@ describe('user/password.post', () => {
     await expect(handler(mockEvent)).rejects.toThrow('400: Invalid current password')
   })
 
-  it('updates the password when the user has no Jellyfin mapping', async () => {
+  it('attempts a Jellyfin sync even when the user has no mapping yet', async () => {
+    // Without a mapping this is the retroactive-create path: the first
+    // password change is the first moment the plain password is known, so
+    // the bootstrap admin gets a Jellyfin account here.
     mockGetUserSession.mockResolvedValue({ user: makeUser() })
     stubBody({ currentPassword: 'oldpass1', newPassword: 'newpass123' })
     const mockDb = createMockDb({ selectResult: makeUser() })
     vi.stubGlobal('useDb', () => mockDb)
-    mockGetProviderUserId.mockResolvedValue(null)
 
     const result = await handler(mockEvent)
 
@@ -142,23 +140,6 @@ describe('user/password.post', () => {
     expect(mockHash).toHaveBeenCalledWith('newpass123', { cost: 12 })
     expect(mockDb._mocks.setMock).toHaveBeenCalledWith({ password: 'hashed', mustChangePassword: false })
     expect(mockDb._mocks.runMock).toHaveBeenCalled()
-    expect(mockSyncUserUpdate).not.toHaveBeenCalled()
-    expect(mockLogActivity).toHaveBeenCalledWith(
-      mockEvent,
-      expect.objectContaining({ action: 'user_password_change', userId: 'u1', username: 'user1' })
-    )
-  })
-
-  it('syncs the new password to Jellyfin when a mapping exists', async () => {
-    mockGetUserSession.mockResolvedValue({ user: makeUser() })
-    stubBody({ currentPassword: 'oldpass1', newPassword: 'newpass123' })
-    vi.stubGlobal('useDb', () => createMockDb({ selectResult: makeUser() }))
-    mockGetProviderUserId.mockResolvedValue('jf-1')
-
-    const result = await handler(mockEvent)
-
-    expect(result).toEqual({ success: true })
-    expect(mockGetSyncUserSettings).toHaveBeenCalledWith('u1', 'jellyfin')
     expect(mockSyncUserUpdate).toHaveBeenCalledWith(
       'u1',
       { username: 'user1', password: 'newpass123' },
@@ -166,6 +147,10 @@ describe('user/password.post', () => {
         autoSync: true,
         syncAvatar: true
       }
+    )
+    expect(mockLogActivity).toHaveBeenCalledWith(
+      mockEvent,
+      expect.objectContaining({ action: 'user_password_change', userId: 'u1', username: 'user1' })
     )
   })
 
@@ -199,7 +184,6 @@ describe('user/password.post', () => {
     mockGetUserSession.mockResolvedValue({ user: makeUser() })
     stubBody({ currentPassword: 'oldpass1', newPassword: 'newpass123' })
     vi.stubGlobal('useDb', () => createMockDb({ selectResult: makeUser() }))
-    mockGetProviderUserId.mockResolvedValue('jf-1')
     mockSyncUserUpdate.mockRejectedValue(new Error('jellyfin down'))
 
     const result = await handler(mockEvent)
