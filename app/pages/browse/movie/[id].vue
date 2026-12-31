@@ -521,17 +521,6 @@ function formatLanguage(lang: string): string {
   return map[lang] ?? lang
 }
 
-function statusLabelFor(status: string): string | null {
-  const labels: Record<string, string> = {
-    Released: t('detail.statusReleased'),
-    'Post Production': t('detail.statusPostProduction'),
-    'In Production': t('detail.statusInProduction'),
-    Planned: t('detail.statusPlanned'),
-    Canceled: t('detail.statusCanceled')
-  }
-  return labels[status] ?? null
-}
-
 // When navigating movie -> movie the component is reused: a slow response for the previous
 // movie must not overwrite the new movie's request status
 let requestStatusSeq = 0

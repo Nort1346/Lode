@@ -313,7 +313,7 @@ async function fetchEnglishVideos(
   } catch {
     return { results: [] }
   }
-  if (!response || !response.ok) return { results: [] }
+  if (!response.ok) return { results: [] }
 
   const data = (await response.json()) as { results: TmdbVideo[] }
   await cacheSet(cacheKey, data, CACHE_TTL.TMDB_DETAILS)
