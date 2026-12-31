@@ -1,3 +1,4 @@
+import { useRuntimeConfig } from 'nitropack/runtime'
 import type { ServiceStatus } from '#server/types/admin'
 import type { MediaServerItemDto } from '#server/types/media-library'
 import { createLogger } from '#server/utils/logger'
