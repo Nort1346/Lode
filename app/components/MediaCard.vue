@@ -1,7 +1,7 @@
 <template>
   <div
     ref="cardRef"
-    class="media-card group relative cursor-pointer rounded-xl transition-transform duration-200 ease-out focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 focus-visible:outline-none focus-visible:ring-offset-white motion-reduce:transition-none dark:focus-visible:ring-offset-zinc-900"
+    class="media-card group relative cursor-pointer rounded-xl focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 focus-visible:outline-none focus-visible:ring-offset-white dark:focus-visible:ring-offset-zinc-900"
     role="button"
     tabindex="0"
     @mousemove="handleMouseMove"
@@ -108,28 +108,58 @@ const hasGenres = computed(() => topGenres.value.length > 0)
 
 const cardRef = ref<HTMLElement | null>(null)
 
-function handleMouseMove(e: MouseEvent) {
-  if (!props.tilt) return
+// One pending mousemove per animation frame: writing transform on every
+// event fought with the TransitionGroup FLIP move and the CSS transition,
+// making the tilt lag behind the cursor.
+let rafId = 0
+let pendingEvent: MouseEvent | null = null
+
+function applyTilt(e: MouseEvent) {
   const card = cardRef.value
   if (card === null) return
 
   const rect = card.getBoundingClientRect()
-  const x = e.clientX - rect.left
-  const y = e.clientY - rect.top
-  const centerX = rect.width / 2
-  const centerY = rect.height / 2
+  const rotateX = ((e.clientY - rect.top - rect.height / 2) / (rect.height / 2)) * -8
+  const rotateY = ((e.clientX - rect.left - rect.width / 2) / (rect.width / 2)) * 8
 
-  const rotateX = ((y - centerY) / centerY) * -8
-  const rotateY = ((x - centerX) / centerX) * 8
-
+  // Track the cursor directly; the transition is restored on mouseleave so
+  // the reset still eases back instead of snapping.
+  card.style.transition = 'none'
   card.style.transform = `perspective(800px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.05, 1.05, 1.05)`
+}
+
+function handleMouseMove(e: MouseEvent) {
+  if (!props.tilt) return
+  pendingEvent = e
+  if (rafId !== 0) return
+  rafId = requestAnimationFrame(() => {
+    rafId = 0
+    if (pendingEvent !== null) {
+      applyTilt(pendingEvent)
+      pendingEvent = null
+    }
+  })
 }
 
 function handleMouseLeave() {
   if (!props.tilt) return
   const card = cardRef.value
   if (card === null) return
+  if (rafId !== 0) {
+    cancelAnimationFrame(rafId)
+    rafId = 0
+    pendingEvent = null
+  }
+  // Ease the reset back, but only for this one write: a permanent
+  // transition-transform on the root would make Vue's TransitionGroup FLIP
+  // move wait on it and slide cards diagonally through their neighbours
+  // whenever the list changes.
+  card.style.transition =
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'none' : 'transform 200ms ease-out'
   card.style.transform = 'perspective(800px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)'
+  window.setTimeout(() => {
+    card.style.transition = ''
+  }, 200)
 }
 </script>
 

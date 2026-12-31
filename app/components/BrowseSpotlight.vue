@@ -13,7 +13,7 @@ const { logoUrl } = useMediaLogo(() => ({ type: props.item.type, id: props.item.
 
 <template>
   <div
-    class="relative my-6 overflow-hidden rounded-2xl cursor-pointer group h-65 sm:h-80 md:h-95"
+    class="relative mb-10 overflow-hidden rounded-2xl cursor-pointer group h-65 sm:h-80 md:h-95"
     @click="goToItem(item)"
   >
     <img

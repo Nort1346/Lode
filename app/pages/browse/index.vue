@@ -193,15 +193,17 @@
 
       <div v-else-if="results.length > 0" key="search-results" class="relative">
         <TransitionGroup
-          name="card-list"
+          name="search-list"
           tag="div"
-          class="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 transition-opacity duration-200"
+          class="relative grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 transition-opacity duration-200"
           :class="dimmed ? 'opacity-50' : 'opacity-100'"
+          @before-leave="onBeforeLeave"
         >
           <MediaCard
-            v-for="item in results"
+            v-for="(item, idx) in results"
             :id="item.id"
             :key="`${item.type}-${item.id}`"
+            :style="`--i: ${idx}`"
             :type="item.type"
             :title="item.title"
             :overview="item.overview"
@@ -340,6 +342,7 @@ import { useGoToItem } from '~/composables/useNavigate'
 
 const { t, locale } = useI18n()
 const { goToItem } = useGoToItem()
+const { onBeforeLeave } = useGridLeavePin()
 const route = useRoute()
 const router = useRouter()
 const { tmdbBlocked } = useServiceHealth()

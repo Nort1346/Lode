@@ -152,7 +152,9 @@ function advanceTo(item: MediaCarouselItem) {
   // template still hides anything that is not loaded yet.
   const nextBackdrop = item.backdropUrl ?? item.posterUrl
   const ready = Promise.all([ensureImageLoaded(nextBackdrop), ensureImageLoaded(item.logoUrl)])
-  const timeout = new Promise<void>((resolve) => setTimeout(resolve, 2500))
+  // Short wait: the swap happens regardless after this, so a slow backdrop
+  // should not stall the rotation for seconds.
+  const timeout = new Promise<void>((resolve) => setTimeout(resolve, 1200))
   void Promise.race([ready, timeout]).then(() => {
     if (rid !== transitionRequestId) return
     transitioning.value = true
@@ -336,9 +338,20 @@ function handleHeroClick() {
   if (heroCurrent.value) goToItem(heroCurrent.value)
 }
 
+function onVisibilityChange() {
+  // setInterval is throttled in background tabs; restart the cycle when the
+  // tab comes back so the hero does not sit on one slide for minutes.
+  if (document.visibilityState === 'visible') resumeHeroRotation()
+}
+
+onMounted(() => {
+  document.addEventListener('visibilitychange', onVisibilityChange)
+})
+
 onUnmounted(() => {
   transitionRequestId++
   stopHeroRotation()
+  document.removeEventListener('visibilitychange', onVisibilityChange)
 })
 </script>
 
@@ -353,10 +366,6 @@ onUnmounted(() => {
     @click="handleHeroClick"
     @keydown.enter.prevent="handleHeroClick"
     @keydown.space.prevent="handleHeroClick"
-    @mouseenter="pauseHeroRotation"
-    @mouseleave="resumeHeroRotation"
-    @focusin="pauseHeroRotation"
-    @focusout="resumeHeroRotation"
   >
     <!-- Placeholder while the current backdrop is still loading: reserves the
          hero's space and shimmers instead of flashing an empty frame -->
@@ -366,9 +375,6 @@ onUnmounted(() => {
       class="hero-placeholder absolute inset-0 w-full h-full"
     >
       <div class="hero-placeholder-shimmer absolute inset-0" />
-      <div class="absolute inset-0 flex items-center justify-center">
-        <UIcon name="i-lucide-loader-2" class="size-8 animate-spin text-white/50" />
-      </div>
     </div>
     <!-- Current image (static when a custom background is provided) -->
     <img
@@ -441,6 +447,10 @@ onUnmounted(() => {
           icon="i-lucide-play"
           size="lg"
           class="font-extrabold"
+          @pointerenter="pauseHeroRotation"
+          @pointerleave="resumeHeroRotation"
+          @focusin="pauseHeroRotation"
+          @focusout="resumeHeroRotation"
           @click.stop="handleHeroClick"
         />
       </div>
@@ -450,6 +460,10 @@ onUnmounted(() => {
       v-if="heroDots.length > 1"
       class="absolute right-6 bottom-6 z-10 flex items-center gap-1.5 sm:right-10"
       @click.stop
+      @pointerenter="pauseHeroRotation"
+      @pointerleave="resumeHeroRotation"
+      @focusin="pauseHeroRotation"
+      @focusout="resumeHeroRotation"
     >
       <button
         v-for="(item, index) in heroDots"
