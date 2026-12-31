@@ -1,11 +1,13 @@
 {
   "nav": {
-    "dashboard": "Painel",
+    "dashboard": "Início",
     "browse": "Explorar",
     "library": "Biblioteca",
     "submit": "Enviar Torrent",
     "downloads": "Meus Downloads",
     "wishlist": "Desejos",
+    "sectionMain": "Principal",
+    "sectionAdmin": "Administração",
     "users": "Gerenciar Usuários",
     "logs": "Logs de Atividade",
     "settings": "Configurações",
@@ -57,6 +59,10 @@
     "trending": "Em Alta",
     "topRated": "Melhor Avaliados",
     "spotlightCTA": "Confira",
+    "showcaseTitle": "Das prateleiras",
+    "showcaseHint": "Toque em um cartão para abrir, ou use Surpreenda-me para uma seleção em destaque",
+    "showcaseFeatured": "Destaque",
+    "surpriseMe": "Me surpreenda",
     "action": "Ação",
     "adventure": "Aventura",
     "animation": "Animação",
@@ -195,7 +201,11 @@
     "season_many": "temporadas",
     "moreResults": "Mais resultados",
     "otherReleases": "Outros lançamentos",
-    "otherReleasesHint": "Lançamentos desta temporada que ainda não puderam ser associados a um episódio conhecido, por exemplo um episódio recém-exibido."
+    "otherReleasesHint": "Lançamentos desta temporada que ainda não puderam ser associados a um episódio conhecido, por exemplo um episódio recém-exibido.",
+    "seasonNumber": "Temporada {number}",
+    "episodeCount": "{count} episódios",
+    "selected": "Selecionada",
+    "showing": "Exibindo: {season} · {count} episódios"
   },
   "submit": {
     "title": "Enviar Torrent",
@@ -307,7 +317,6 @@
     }
   },
   "dashboard": {
-    "welcome": "Bem-vindo de volta,",
     "activeTorrents": "Downloads Ativos",
     "activeTorrentsAll": "Todos os Downloads Ativos",
     "downloadsToday": "Downloads Hoje",
@@ -328,9 +337,7 @@
     "good": "OK",
     "etaCalculating": "Calculando…",
     "etaWaitingSeeders": "Aguardando seeders…",
-    "browseCTA": "Explore Filmes e Séries",
-    "browseCTADesc": "Descubra conteúdo em alta, popular e melhor avaliado",
-    "title": "Painel",
+    "title": "Início",
     "maxSize": "Tamanho máx."
   },
   "downloads": {
@@ -529,6 +536,12 @@
     "prepCountdownDelayHint": "Atraso fixo após a conclusão da importação, antes de marcar o download como pronto. 0 s significa sem espera.",
     "prepCountdownSaved": "Configurações de preparo salvas",
     "prepCountdownError": "Falha ao salvar as configurações de preparo",
+    "libraryDownloadsTitle": "Downloads de títulos já na biblioteca",
+    "libraryDownloadsDesc": "Por padrão, filmes e séries que já estão na biblioteca ainda podem ser baixados, para substituir uma versão errada.",
+    "libraryDownloadsBlock": "Bloquear downloads quando o título já está na biblioteca",
+    "libraryDownloadsHint": "Quando ativado, todos os botões de download nas páginas de filmes e séries ficam desativados enquanto o título estiver na biblioteca. O selo «Na biblioteca» e o botão de reprodução não são afetados.",
+    "libraryDownloadsSaved": "Configurações de download da biblioteca salvas",
+    "libraryDownloadsError": "Falha ao salvar as configurações de download da biblioteca",
     "qbittorrentTitle": "qBittorrent",
     "qbittorrentDesc": "Como o Lode interpreta o que acontece com os downloads no qBittorrent.",
     "qbitAutoRemove": "Remover automaticamente torrents concluídos",
@@ -795,7 +808,8 @@
     "scrollLeft": "Rolar para a esquerda",
     "scrollRight": "Rolar para a direita",
     "original": "Original",
-    "originalWithName": "Original ({name})"
+    "originalWithName": "Original ({name})",
+    "current": "Atual"
   },
   "bruteForce": {
     "title": "Proteção de Login",
@@ -1065,5 +1079,22 @@
   "seo": {
     "title": "Lode",
     "description": "Explore, requeira e baixe filmes e séries"
+  },
+  "detail": {
+    "trailer": "Assistir ao trailer",
+    "cast": "Elenco",
+    "recommendations": "Recomendações",
+    "votes": "{count} votos",
+    "lastAir": "Última exibição: {date}",
+    "statusReleased": "Lançado",
+    "statusPostProduction": "Pós-produção",
+    "statusInProduction": "Em produção",
+    "statusPlanned": "Planejado",
+    "statusCanceled": "Cancelado",
+    "statusReturning": "Série em exibição",
+    "statusEnded": "Finalizada",
+    "startHint": "Não sabe por onde começar? Comece com um pacote de temporada.",
+    "startHintMovie": "Não sabe por onde começar? Comece com um resultado marcado como «Recomendado».",
+    "inLibrary": "Na biblioteca"
   }
 }

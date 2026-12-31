@@ -99,6 +99,9 @@ export default defineNuxtConfig({
     disks: '',
     minFreeSpaceGb: 7,
     diskSpaceCheckEnabled: true,
+    // Opt-in self-heal for bind-mounted disks: when a configured mount goes
+    // stale, Lode exits so Docker restarts it with fresh bind mounts.
+    mountSelfRestart: false,
     trackerEncryptionKey: '',
     vapidPrivateKey: '',
     vapidSubject: ''
@@ -126,7 +129,7 @@ export default defineNuxtConfig({
       background_color: '#09090b',
       display: 'standalone',
       scope: '/',
-      start_url: '/dashboard',
+      start_url: '/home',
       icons: [
         {
           src: 'pwa-64x64.png',

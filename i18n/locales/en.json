@@ -1,11 +1,13 @@
 {
   "nav": {
-    "dashboard": "Dashboard",
+    "dashboard": "Home",
     "browse": "Browse",
     "library": "Library",
     "submit": "Submit Torrent",
     "downloads": "My Downloads",
     "wishlist": "Wishlist",
+    "sectionMain": "Main",
+    "sectionAdmin": "Admin",
     "users": "User Management",
     "logs": "Activity Logs",
     "settings": "Admin Settings",
@@ -57,6 +59,10 @@
     "trending": "Trending",
     "topRated": "Top Rated",
     "spotlightCTA": "Check it out",
+    "showcaseTitle": "From the shelves",
+    "showcaseHint": "Tap a card to open it, or use Surprise me for a featured pick",
+    "showcaseFeatured": "Featured pick",
+    "surpriseMe": "Surprise me",
     "action": "Action",
     "adventure": "Adventure",
     "animation": "Animation",
@@ -195,7 +201,11 @@
     "season_many": "seasons",
     "moreResults": "More results",
     "otherReleases": "Other releases",
-    "otherReleasesHint": "Releases from this season that could not be matched to a known episode yet, for example a newly aired episode."
+    "otherReleasesHint": "Releases from this season that could not be matched to a known episode yet, for example a newly aired episode.",
+    "seasonNumber": "Season {number}",
+    "episodeCount": "{count} episodes",
+    "selected": "Selected",
+    "showing": "Now showing: {season} · {count} episodes"
   },
   "submit": {
     "title": "Submit Torrent",
@@ -307,7 +317,6 @@
     }
   },
   "dashboard": {
-    "welcome": "Welcome back,",
     "activeTorrents": "Active Downloads",
     "activeTorrentsAll": "All Active Downloads",
     "downloadsToday": "Downloads Today",
@@ -328,9 +337,7 @@
     "good": "OK",
     "etaCalculating": "Calculating…",
     "etaWaitingSeeders": "Waiting for seeders…",
-    "browseCTA": "Explore Movies & TV",
-    "browseCTADesc": "Discover trending, popular, and top-rated content",
-    "title": "Dashboard",
+    "title": "Home",
     "maxSize": "Max size"
   },
   "downloads": {
@@ -529,6 +536,12 @@
     "prepCountdownDelayHint": "Fixed delay after the import settles, before the download is announced as ready. 0 s means no wait.",
     "prepCountdownSaved": "Prep countdown settings saved",
     "prepCountdownError": "Failed to save prep countdown settings",
+    "libraryDownloadsTitle": "Downloads for in-library titles",
+    "libraryDownloadsDesc": "By default, movies and series that are already in the library can still be downloaded, so a wrong version can be replaced.",
+    "libraryDownloadsBlock": "Block downloads when already in the library",
+    "libraryDownloadsHint": "When enabled, every download button on a movie or TV page is disabled while the title is in the library. The In library badge and the Watch button are not affected.",
+    "libraryDownloadsSaved": "Library download settings saved",
+    "libraryDownloadsError": "Failed to save library download settings",
     "qbittorrentTitle": "qBittorrent",
     "qbittorrentDesc": "How Lode interprets what happens to downloads in qBittorrent.",
     "qbitAutoRemove": "Auto-remove completed torrents",
@@ -795,7 +808,8 @@
     "scrollLeft": "Scroll left",
     "scrollRight": "Scroll right",
     "original": "Original",
-    "originalWithName": "Original ({name})"
+    "originalWithName": "Original ({name})",
+    "current": "Current"
   },
   "bruteForce": {
     "title": "Login Protection",
@@ -1065,5 +1079,22 @@
   "seo": {
     "title": "Lode",
     "description": "Browse, request, and download movies & TV shows"
+  },
+  "detail": {
+    "trailer": "Watch trailer",
+    "cast": "Cast",
+    "recommendations": "Recommendations",
+    "votes": "{count} votes",
+    "lastAir": "Last aired {date}",
+    "statusReleased": "Released",
+    "statusPostProduction": "Post-production",
+    "statusInProduction": "In production",
+    "statusPlanned": "Planned",
+    "statusCanceled": "Canceled",
+    "statusReturning": "Returning series",
+    "statusEnded": "Ended",
+    "startHint": "Not sure where to start? Begin with a season pack.",
+    "startHintMovie": "Not sure where to start? Begin with a result marked Recommended.",
+    "inLibrary": "In library"
   }
 }

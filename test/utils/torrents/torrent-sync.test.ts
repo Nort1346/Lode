@@ -1041,6 +1041,59 @@ describe('syncTorrentStatus', () => {
     expect(mockOrganizeCompletedDownload).not.toHaveBeenCalled()
   })
 
+  it('retries a transient failed import long after the retry window', async () => {
+    mockActiveAll.mockReturnValue([])
+    mockPendingAll.mockReturnValue([
+      makeDl({
+        status: 'completed',
+        organizeStatus: 'failed',
+        organizeError: 'source file not found: Dune.mkv (ENOENT)',
+        torrentHash: 'h1',
+        completedAt: '2020-01-01T00:00:00.000Z',
+        prepStartedAt: new Date(Date.now() - 10 * 60 * 1000).toISOString()
+      })
+    ])
+    mockGetMediaConfig.mockResolvedValue({
+      enabled: true,
+      importMode: 'hardlink',
+      importExtraFiles: false,
+      extraFileExtensions: [],
+      cleanupStaging: false
+    })
+    mockOrganizeCompletedDownload.mockResolvedValue({
+      status: 'done',
+      targetRelativePath: 'Movie/Movie.mkv',
+      error: null,
+      importedFiles: 1,
+      skippedFiles: 0,
+      extrasImported: 0
+    })
+
+    await syncTorrentStatus()
+
+    await vi.waitFor(() => expect(mockLog.info).toHaveBeenCalledWith('retrying failed organize: id=dl-1 hash=h1'))
+    await vi.waitFor(() => expect(mockSet).toHaveBeenCalledWith(expect.objectContaining({ organizeStatus: 'done' })))
+  })
+
+  it('throttles transient retries until the minimum interval has passed', async () => {
+    mockActiveAll.mockReturnValue([])
+    mockPendingAll.mockReturnValue([
+      makeDl({
+        status: 'completed',
+        organizeStatus: 'failed',
+        organizeError: 'No space left on device (ENOSPC)',
+        torrentHash: 'h1',
+        completedAt: new Date().toISOString(),
+        prepStartedAt: new Date(Date.now() - 30_000).toISOString()
+      })
+    ])
+
+    await syncTorrentStatus()
+
+    await vi.waitFor(() => expect(mockPendingAll).toHaveBeenCalled())
+    expect(mockOrganizeCompletedDownload).not.toHaveBeenCalled()
+  })
+
   it('skips a young download not yet found in qBittorrent instead of failing it', async () => {
     mockActiveAll.mockReturnValue([
       makeDl({

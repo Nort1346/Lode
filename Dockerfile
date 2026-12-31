@@ -1,5 +1,5 @@
 ARG NODE_VERSION=24
-ARG PNPM_VERSION=12.4.1
+ARG PNPM_VERSION=12.10.0
 
 # ── Base: Node + pnpm via corepack ─────────────────────────────
 FROM node:${NODE_VERSION}-trixie-slim AS base

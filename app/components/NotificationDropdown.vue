@@ -145,7 +145,7 @@ function getPosterUrl(n: (typeof notifications.value)[number]): string | null {
   <!-- Desktop sidebar mode: full-width button like theme toggle -->
   <button
     v-if="sidebar"
-    class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-white/5 transition-all w-full"
+    class="flex w-full items-center gap-3 rounded-xl px-2 py-2.5 text-sm font-medium text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-white/5 dark:hover:text-white"
     @click="open = true"
   >
     <UIcon name="i-lucide-bell" class="w-5 h-5" :class="{ 'bell-animate': animateBell }" />
@@ -162,7 +162,7 @@ function getPosterUrl(n: (typeof notifications.value)[number]): string | null {
   <!-- Mobile mode: icon-only with animation -->
   <button
     v-else
-    class="relative flex items-center justify-center p-2 rounded-lg hover:bg-zinc-100 dark:hover:bg-white/5 text-zinc-600 dark:text-zinc-400"
+    class="relative flex size-11 items-center justify-center rounded-xl hover:bg-zinc-100 text-zinc-600 dark:text-zinc-400 dark:hover:bg-white/5"
     @click="open = true"
   >
     <UIcon name="i-lucide-bell" class="w-5 h-5" :class="{ 'bell-animate': animateBell }" />

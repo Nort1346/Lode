@@ -1,11 +1,13 @@
 {
   "nav": {
-    "dashboard": "Dashboard",
+    "dashboard": "Strona główna",
     "browse": "Przeglądaj",
     "library": "Biblioteka",
     "submit": "Dodaj torrent",
     "downloads": "Moje pobrania",
     "wishlist": "Lista życzeń",
+    "sectionMain": "Główne",
+    "sectionAdmin": "Administracja",
     "users": "Użytkownicy",
     "logs": "Logi",
     "settings": "Ustawienia Admina",
@@ -57,6 +59,10 @@
     "trending": "Na czasie",
     "topRated": "Najwyżej oceniane",
     "spotlightCTA": "Sprawdź to",
+    "showcaseTitle": "Z półek biblioteki",
+    "showcaseHint": "Kliknij kartę, aby otworzyć szczegóły, albo skorzystaj z „Niespodzianki”",
+    "showcaseFeatured": "Wyróżniony tytuł",
+    "surpriseMe": "Niespodzianka",
     "action": "Akcja",
     "adventure": "Przygoda",
     "animation": "Animacja",
@@ -195,7 +201,11 @@
     "season_many": "sezonów",
     "moreResults": "Więcej wyników",
     "otherReleases": "Pozostałe wydania",
-    "otherReleasesHint": "Wydania z tego sezonu, których nie udało się jeszcze przypisać do znanego odcinka, np. świeżo wyemitowany odcinek."
+    "otherReleasesHint": "Wydania z tego sezonu, których nie udało się jeszcze przypisać do znanego odcinka, np. świeżo wyemitowany odcinek.",
+    "seasonNumber": "Sezon {number}",
+    "episodeCount": "{count} odcinków",
+    "selected": "Wybrany",
+    "showing": "Wyświetlany: {season} · {count} odcinków"
   },
   "submit": {
     "title": "Dodaj torrent",
@@ -307,7 +317,6 @@
     }
   },
   "dashboard": {
-    "welcome": "Witaj ponownie,",
     "activeTorrents": "Aktywne pobrania",
     "activeTorrentsAll": "Wszystkie aktywne pobrania",
     "downloadsToday": "Pobrania dziś",
@@ -328,9 +337,7 @@
     "good": "OK",
     "etaCalculating": "Obliczanie…",
     "etaWaitingSeeders": "Oczekiwanie na seedery…",
-    "browseCTA": "Przeglądaj filmy i seriale",
-    "browseCTADesc": "Odkrywaj popularne i najlepiej oceniane",
-    "title": "Panel główny",
+    "title": "Strona główna",
     "maxSize": "Maks. rozmiar"
   },
   "downloads": {
@@ -529,6 +536,12 @@
     "prepCountdownDelayHint": "Stałe opóźnienie po zakończeniu importu, zanim pobieranie zostanie oznaczone jako gotowe. 0 s oznacza brak oczekiwania.",
     "prepCountdownSaved": "Zapisano ustawienia odliczania",
     "prepCountdownError": "Błąd zapisu ustawień odliczania",
+    "libraryDownloadsTitle": "Pobieranie tytułów już w bibliotece",
+    "libraryDownloadsDesc": "Domyślnie filmy i seriale już w bibliotece nadal można pobrać, żeby złą wersję dało się podmienić na inną.",
+    "libraryDownloadsBlock": "Blokuj pobieranie, gdy tytuł jest już w bibliotece",
+    "libraryDownloadsHint": "Po włączeniu wszystkie przyciski pobierania na stronach filmów i seriali są wyłączone, dopóki tytuł jest w bibliotece. Odznaka „W bibliotece” i przycisk Odtwórz nie są dotknięte.",
+    "libraryDownloadsSaved": "Zapisano ustawienia pobierania z biblioteki",
+    "libraryDownloadsError": "Nie udało się zapisać ustawień pobierania z biblioteki",
     "qbittorrentTitle": "qBittorrent",
     "qbittorrentDesc": "Jak Lode interpretuje zdarzenia związane z pobieraniem w qBittorrent.",
     "qbitAutoRemove": "Automatyczne usuwanie ukończonych torrentów",
@@ -795,7 +808,8 @@
     "scrollLeft": "Przewiń w lewo",
     "scrollRight": "Przewiń w prawo",
     "original": "Oryginał",
-    "originalWithName": "Oryginał ({name})"
+    "originalWithName": "Oryginał ({name})",
+    "current": "Aktualny"
   },
   "bruteForce": {
     "title": "Ochrona logowania",
@@ -1065,5 +1079,22 @@
   "seo": {
     "title": "Lode",
     "description": "Przeglądaj, requestuj i pobieraj filmy oraz seriale"
+  },
+  "detail": {
+    "trailer": "Zobacz zwiastun",
+    "cast": "Obsada",
+    "recommendations": "Rekomendacje",
+    "votes": "{count} głosów",
+    "lastAir": "Ostatnia emisja: {date}",
+    "statusReleased": "Wydany",
+    "statusPostProduction": "Postprodukcja",
+    "statusInProduction": "W produkcji",
+    "statusPlanned": "Zaplanowany",
+    "statusCanceled": "Anulowany",
+    "statusReturning": "Wracający serial",
+    "statusEnded": "Zakończony",
+    "startHint": "Nie wiesz od czego zacząć? Zacznij od pakietu sezonu.",
+    "startHintMovie": "Nie wiesz od czego zacząć? Zacznij od wyniku oznaczonego „Polecane”.",
+    "inLibrary": "W bibliotece"
   }
 }

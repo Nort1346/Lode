@@ -2,6 +2,10 @@
 // Driven by Nuxt UI's UOverlayProvider (rendered by UApp) via v-model:open + @close
 const open = defineModel<boolean>('open', { default: false })
 
+// Reinforce the dialog's own scroll lock: touch scrolling must not leak to
+// the page behind the confirm dialog in installed PWAs.
+useScrollLock(() => open.value)
+
 defineProps<{
   title: string
   description: string

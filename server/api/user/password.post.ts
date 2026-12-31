@@ -1,7 +1,7 @@
 import { hash, compare } from '@node-rs/bcrypt'
 import { users } from '#server/database/schema'
 import { eq } from 'drizzle-orm'
-import { syncUserUpdate, getSyncUserSettings, getProviderUserId } from '#server/utils/sync'
+import { syncUserUpdate, getSyncUserSettings } from '#server/utils/sync'
 import { useDbAsync, dbGet, dbRun } from '#server/utils/db'
 import { createLogger } from '#server/utils/logger'
 
@@ -53,14 +53,17 @@ export default defineEventHandler(async (event) => {
     db.update(users).set({ password: hashedPassword, mustChangePassword: false }).where(eq(users.id, session.user.id))
   )
 
-  const hasJellyfin = (await getProviderUserId(session.user.id, 'jellyfin')) !== null
-  if (hasJellyfin) {
-    const syncSettings = await getSyncUserSettings(session.user.id, 'jellyfin')
-    try {
-      await syncUserUpdate(session.user.id, { username: user.username, password: body.newPassword }, syncSettings)
-    } catch (error) {
-      log.error(`Password sync to Jellyfin failed for user ${user.username}:`, error)
-    }
+  // Always attempt a sync: syncUserUpdate creates the provider account
+  // retroactively when there is no mapping yet (e.g. the bootstrap admin,
+  // whose seed-time password only ever existed in the log) and is a no-op
+  // when no provider is enabled. Gating on an existing mapping made the
+  // first password change - the one moment the plain password is known -
+  // never create the account.
+  const syncSettings = await getSyncUserSettings(session.user.id, 'jellyfin')
+  try {
+    await syncUserUpdate(session.user.id, { username: user.username, password: body.newPassword }, syncSettings)
+  } catch (error) {
+    log.error(`Password sync to Jellyfin failed for user ${user.username}:`, error)
   }
 
   await logActivity(event, {

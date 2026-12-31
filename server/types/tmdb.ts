@@ -17,6 +17,22 @@ export interface TmdbAlternativeName {
   type?: number
 }
 
+export interface TmdbVideo {
+  key: string
+  site: string
+  type: string
+  official: boolean
+  name: string
+}
+
+export interface TmdbCastMember {
+  id: number
+  name: string
+  character: string
+  profile_path: string | null
+  order: number
+}
+
 export interface TmdbMovie {
   id: number
   title: string
@@ -33,6 +49,14 @@ export interface TmdbMovie {
   imdb_id: string | null
   original_language: string
   alternative_titles?: TmdbAlternativeTitle[]
+  tagline?: string
+  status?: string
+  popularity?: number
+  homepage?: string | null
+  budget?: number
+  revenue?: number
+  credits?: { cast: TmdbCastMember[] }
+  videos?: { results: TmdbVideo[] }
 }
 
 export interface TmdbTvShow {
@@ -53,6 +77,14 @@ export interface TmdbTvShow {
   original_language: string
   external_ids?: { imdb_id: string | null }
   alternative_names?: TmdbAlternativeName[]
+  tagline?: string
+  status?: string
+  popularity?: number
+  homepage?: string | null
+  last_air_date?: string | null
+  networks?: Array<{ id: number; name: string }>
+  credits?: { cast: TmdbCastMember[] }
+  videos?: { results: TmdbVideo[] }
 }
 
 export interface TmdbSeason {

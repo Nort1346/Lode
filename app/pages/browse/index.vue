@@ -182,30 +182,31 @@
     <Transition name="search-fade" mode="out-in">
       <div v-if="showSkeletons" key="search-skeletons">
         <BrowseSearchStatus />
-        <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
+        <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4">
           <div v-for="n in 12" :key="`search-skeleton-${n}`">
-            <USkeleton class="aspect-2/3 w-full rounded-xl" />
-            <USkeleton class="mt-2 h-4 w-3/4 rounded" />
-            <USkeleton class="mt-1 h-3 w-1/2 rounded" />
+            <USkeleton class="aspect-video w-full rounded-xl" />
           </div>
         </div>
       </div>
 
       <div v-else-if="results.length > 0" key="search-results" class="relative">
         <TransitionGroup
-          name="card-list"
+          name="search-list"
           tag="div"
-          class="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 transition-opacity duration-200"
+          class="relative grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 transition-opacity duration-200"
           :class="dimmed ? 'opacity-50' : 'opacity-100'"
+          @before-leave="onBeforeLeave"
         >
-          <MediaCard
-            v-for="item in results"
+          <SearchResultCard
+            v-for="(item, idx) in results"
             :id="item.id"
             :key="`${item.type}-${item.id}`"
+            :style="`--i: ${idx}`"
             :type="item.type"
             :title="item.title"
             :overview="item.overview"
             :poster-url="item.posterUrl"
+            :backdrop-url="item.backdropUrl"
             :year="item.year"
             :rating="item.rating"
             :in-library="item.inLibrary"
@@ -258,14 +259,19 @@
             :title="t('browse.trending')"
             :items="filteredTrending"
             :loading="trendingPending"
+            morph
             @item-click="goToItem"
           />
+        </div>
+        <div v-reveal>
+          <BrowseShowcase :items="filteredTrending" :loading="trendingPending" />
         </div>
         <div v-if="!isTvOnly" v-reveal="1">
           <MediaCarousel
             :title="t('browse.popularMovies')"
             :items="popularMoviesTyped"
             :loading="popularPending"
+            morph
             @item-click="goToItem"
           />
         </div>
@@ -275,6 +281,7 @@
             :title="t('browse.popularTv')"
             :items="popularTvShowsTyped"
             :loading="popularPending"
+            morph
             @item-click="goToItem"
           />
         </InviewSection>
@@ -292,6 +299,7 @@
             :title="t(g.key)"
             :items="genreMovieItems[g.id] ?? []"
             :loading="genreMoviePending[g.id]"
+            morph
             @item-click="goToItem"
           />
         </InviewSection>
@@ -305,6 +313,7 @@
             :title="t(g.key)"
             :items="genreTvItems[g.id] ?? []"
             :loading="genreTvPending[g.id]"
+            morph
             @item-click="goToItem"
           />
         </InviewSection>
@@ -318,6 +327,7 @@
             :title="t('browse.topRated')"
             :items="topRatedMoviesTyped"
             :loading="topRatedPending"
+            morph
             @item-click="goToItem"
           />
         </InviewSection>
@@ -337,6 +347,7 @@ import { useGoToItem } from '~/composables/useNavigate'
 
 const { t, locale } = useI18n()
 const { goToItem } = useGoToItem()
+const { onBeforeLeave } = useGridLeavePin()
 const route = useRoute()
 const router = useRouter()
 const { tmdbBlocked } = useServiceHealth()
@@ -773,7 +784,13 @@ const movieGenres = [
   { id: 878, key: 'browse.scifi' },
   { id: 27, key: 'browse.horror' },
   { id: 53, key: 'browse.thriller' },
-  { id: 16, key: 'browse.animation' }
+  { id: 16, key: 'browse.animation' },
+  { id: 99, key: 'browse.documentary' },
+  { id: 80, key: 'browse.crime' },
+  { id: 10751, key: 'browse.family' },
+  { id: 14, key: 'browse.fantasy' },
+  { id: 9648, key: 'browse.mystery' },
+  { id: 10402, key: 'browse.music' }
 ]
 
 const tvGenres = [
@@ -782,7 +799,12 @@ const tvGenres = [
   { id: 18, key: 'browse.drama' },
   { id: 10765, key: 'browse.scifi' },
   { id: 80, key: 'browse.crime' },
-  { id: 10762, key: 'browse.animation' }
+  { id: 10762, key: 'browse.animation' },
+  { id: 10749, key: 'browse.romance' },
+  { id: 9648, key: 'browse.mystery' },
+  { id: 10768, key: 'browse.war' },
+  { id: 10764, key: 'browse.reality' },
+  { id: 99, key: 'browse.documentary' }
 ]
 
 const visibleMovieGenres = computed(() => (isTvOnly.value ? [] : movieGenres))

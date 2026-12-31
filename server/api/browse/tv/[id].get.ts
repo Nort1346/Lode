@@ -1,4 +1,4 @@
-import { getTvShowDetails, getImageUrl } from '#server/utils/tmdb'
+import { getTvShowDetails, getImageUrl, pickTrailer, trailerEmbedUrl } from '#server/utils/tmdb'
 import { markInLibrary } from '#server/utils/browse-utils'
 import { getActiveSyncProviders } from '#server/utils/sync'
 
@@ -25,6 +25,7 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 502, statusMessage: 'Failed to fetch TV show details from TMDB' })
   }
 
+  const trailer = pickTrailer(show.videos?.results)
   const rawShow = {
     id: show.id,
     name: show.name,
@@ -40,6 +41,19 @@ export default defineEventHandler(async (event) => {
     genres: show.genres,
     numberOfSeasons: show.number_of_seasons,
     numberOfEpisodes: show.number_of_episodes,
+    tagline: show.tagline ?? '',
+    status: show.status ?? '',
+    lastAirDate: show.last_air_date ?? null,
+    networks: (show.networks ?? []).map((n) => n.name),
+    trailerUrl: trailer !== null ? trailerEmbedUrl(trailer) : null,
+    cast: (show.credits?.cast ?? [])
+      .slice(0, 12)
+      .map((c) => ({
+        id: c.id,
+        name: c.name,
+        character: c.character,
+        profileUrl: getImageUrl(c.profile_path, 'w185')
+      })),
     seasons: show.seasons
       .filter((s) => s.season_number > 0)
       .map((s) => ({

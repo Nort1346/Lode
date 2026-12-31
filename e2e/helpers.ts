@@ -40,7 +40,7 @@ export async function login(page: Page, user: LoginCredentials = REGULAR_USER): 
   await page.getByLabel('Username').fill(user.username)
   await page.getByLabel('Password').fill(user.password)
   await page.getByRole('button', { name: 'Sign In' }).click()
-  await page.waitForURL('**/dashboard')
+  await page.waitForURL('**/home')
   // The dashboard must be hydrated before its (client-side) buttons work.
   await waitUntilHydrated(page)
 }

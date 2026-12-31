@@ -11,8 +11,9 @@ const serverAlias = {
   '~': resolve(import.meta.dirname, 'app')
 }
 
-// vue and vue-i18n are transitive deps (via nuxt / @nuxtjs/i18n) and not resolvable from the
-// project root under pnpm's isolated node_modules, so alias them to the real packages.
+// vue, vue-i18n and nitropack are transitive deps (via nuxt / @nuxtjs/i18n)
+// and not resolvable from the project root under pnpm's isolated node_modules,
+// so alias them to the real packages.
 const rootRequire = createRequire(import.meta.url)
 const nuxtRequire = createRequire(rootRequire.resolve('nuxt/package.json'))
 const i18nRequire = createRequire(rootRequire.resolve('@nuxtjs/i18n/package.json'))
@@ -26,7 +27,10 @@ export default defineConfig({
     alias: {
       ...serverAlias,
       vue: nuxtRequire.resolve('vue'),
-      'vue-i18n': i18nRequire.resolve('vue-i18n')
+      'vue-i18n': i18nRequire.resolve('vue-i18n'),
+      // The real nitropack/runtime pulls in Nitro virtual modules, so tests
+      // use a stub that delegates to the stubbed useRuntimeConfig global.
+      'nitropack/runtime': resolve(import.meta.dirname, 'test/stubs/nitropack-runtime.ts')
     },
     coverage: {
       provider: 'v8',

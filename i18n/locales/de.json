@@ -1,11 +1,13 @@
 {
   "nav": {
-    "dashboard": "Dashboard",
+    "dashboard": "Startseite",
     "browse": "Durchsuchen",
     "library": "Bibliothek",
     "submit": "Torrent hinzufügen",
     "downloads": "Meine Downloads",
     "wishlist": "Wunschliste",
+    "sectionMain": "Hauptbereich",
+    "sectionAdmin": "Administration",
     "users": "Benutzer",
     "logs": "Logs",
     "settings": "Admin-Einstellungen",
@@ -57,6 +59,10 @@
     "trending": "Im Trend",
     "topRated": "Bestbewertet",
     "spotlightCTA": "Ansehen",
+    "showcaseTitle": "Aus den Regalen",
+    "showcaseHint": "Tippe auf eine Karte, um sie zu öffnen, oder nutze Überrasch mich für eine Empfehlung",
+    "showcaseFeatured": "Empfehlung",
+    "surpriseMe": "Überrasche mich",
     "action": "Action",
     "adventure": "Abenteuer",
     "animation": "Animation",
@@ -195,7 +201,11 @@
     "season_many": "Staffeln",
     "moreResults": "Weitere Ergebnisse",
     "otherReleases": "Weitere Veröffentlichungen",
-    "otherReleasesHint": "Veröffentlichungen dieser Staffel, die noch keiner bekannten Folge zugeordnet werden konnten, zum Beispiel eine neu ausgestrahlte Folge."
+    "otherReleasesHint": "Veröffentlichungen dieser Staffel, die noch keiner bekannten Folge zugeordnet werden konnten, zum Beispiel eine neu ausgestrahlte Folge.",
+    "seasonNumber": "Staffel {number}",
+    "episodeCount": "{count} Folgen",
+    "selected": "Ausgewählt",
+    "showing": "Aktuell: {season} · {count} Folgen"
   },
   "submit": {
     "title": "Torrent hinzufügen",
@@ -307,7 +317,6 @@
     }
   },
   "dashboard": {
-    "welcome": "Willkommen zurück,",
     "activeTorrents": "Aktive Downloads",
     "activeTorrentsAll": "Alle aktiven Downloads",
     "downloadsToday": "Downloads heute",
@@ -328,9 +337,7 @@
     "good": "OK",
     "etaCalculating": "Wird berechnet…",
     "etaWaitingSeeders": "Warte auf Seeder…",
-    "browseCTA": "Filme & Serien entdecken",
-    "browseCTADesc": "Entdecke aktuelle, beliebte und top-bewertete Inhalte",
-    "title": "Dashboard",
+    "title": "Startseite",
     "maxSize": "Max. Größe"
   },
   "downloads": {
@@ -529,6 +536,12 @@
     "prepCountdownDelayHint": "Feste Verzögerung nach Abschluss des Imports, bevor der Download als bereit gemeldet wird. 0 s bedeutet kein Warten.",
     "prepCountdownSaved": "Countdown-Einstellungen gespeichert",
     "prepCountdownError": "Fehler beim Speichern der Countdown-Einstellungen",
+    "libraryDownloadsTitle": "Downloads für bereits in der Bibliothek vorhandene Titel",
+    "libraryDownloadsDesc": "Standardmäßig können Filme und Serien, die bereits in der Bibliothek sind, trotzdem heruntergeladen werden, damit eine falsche Version ersetzt werden kann.",
+    "libraryDownloadsBlock": "Downloads blockieren, wenn der Titel bereits in der Bibliothek ist",
+    "libraryDownloadsHint": "Wenn aktiviert, sind alle Download-Schaltflächen auf Film- und Serienseiten deaktiviert, solange der Titel in der Bibliothek ist. Das Badge „In der Bibliothek“ und die Wiedergabe-Schaltfläche sind nicht betroffen.",
+    "libraryDownloadsSaved": "Bibliotheks-Download-Einstellungen gespeichert",
+    "libraryDownloadsError": "Bibliotheks-Download-Einstellungen konnten nicht gespeichert werden",
     "qbittorrentTitle": "qBittorrent",
     "qbittorrentDesc": "Wie Lode Ereignisse von Downloads in qBittorrent interpretiert.",
     "qbitAutoRemove": "Abgeschlossene Torrents automatisch entfernen",
@@ -795,7 +808,8 @@
     "scrollLeft": "Nach links scrollen",
     "scrollRight": "Nach rechts scrollen",
     "original": "Original",
-    "originalWithName": "Original ({name})"
+    "originalWithName": "Original ({name})",
+    "current": "Aktuell"
   },
   "bruteForce": {
     "title": "Anmelde-Schutz",
@@ -1065,5 +1079,22 @@
   "seo": {
     "title": "Lode",
     "description": "Filme und Serien durchsuchen, anfordern und herunterladen"
+  },
+  "detail": {
+    "trailer": "Trailer ansehen",
+    "cast": "Besetzung",
+    "recommendations": "Empfehlungen",
+    "votes": "{count} Stimmen",
+    "lastAir": "Zuletzt ausgestrahlt: {date}",
+    "statusReleased": "Veröffentlicht",
+    "statusPostProduction": "Postproduktion",
+    "statusInProduction": "In Produktion",
+    "statusPlanned": "Geplant",
+    "statusCanceled": "Abgesagt",
+    "statusReturning": "Laufende Serie",
+    "statusEnded": "Beendet",
+    "startHint": "Weißt du nicht, wo du anfangen sollst? Beginne mit einem Staffelpaket.",
+    "startHintMovie": "Weißt du nicht, wo du anfangen sollst? Beginne mit einem als „Empfohlen\" markierten Treffer.",
+    "inLibrary": "In der Bibliothek"
   }
 }

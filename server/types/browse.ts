@@ -41,6 +41,19 @@ export interface TrendingItem {
   rating: number
 }
 
+export interface RecommendationItem {
+  id: number
+  type: 'movie' | 'tv'
+  title: string
+  overview: string
+  posterUrl: string | null
+  backdropUrl: string | null
+  logoUrl: string | null
+  year: string
+  rating: number
+  inLibrary: boolean
+}
+
 export interface DownloadBody {
   magnetLink?: string
   downloadUrl?: string

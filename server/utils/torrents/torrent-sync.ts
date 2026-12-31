@@ -3,6 +3,7 @@ import { downloads, users, settings } from '#server/database/schema'
 import { and, eq, inArray } from 'drizzle-orm'
 import { useDbAsync, dbGet, dbAll, dbRun } from '#server/utils/db'
 import { organizeCompletedDownload } from '#server/utils/library/organize-completed'
+import { errorWithCode } from '#server/utils/library/importer'
 import { getMediaConfig } from '#server/utils/library/media-settings'
 import type { OrganizeJobInput } from '#server/types/media-organize'
 import { sendDownloadCompleteWebhook } from '#server/utils/notifications/discord'
@@ -41,6 +42,20 @@ const NEW_DOWNLOAD_GRACE_MS = 2 * 60 * 1000
 // to heal a transient staging/config problem without retrying forever.
 const FAILED_ORGANIZE_RETRY_WINDOW_MS = 10 * NEW_DOWNLOAD_GRACE_MS
 
+// Transient failures (a dropped rclone mount, a full disk, a source that is
+// not visible yet) keep being retried indefinitely - a mount that comes back
+// after the window used to stay failed until someone restarted Lode. The
+// interval between attempts is throttled via prepStartedAt, which is stamped
+// on every attempt, so a dead mount is not hammered on every sync.
+const TRANSIENT_ORGANIZE_RETRY_INTERVAL_MS = 2 * 60 * 1000
+
+const TRANSIENT_ORGANIZE_ERROR =
+  /\(\s*(?:EIO|ESTALE|ENOSPC|ENOENT|ECONNRESET|ENOTCONN|ETIMEDOUT|EAGAIN|EBUSY)\s*\)|No space left on device|input\/output error|stale file handle|source file not found/i
+
+function isTransientOrganizeError(error: string | null | undefined): boolean {
+  return error !== undefined && error !== null && TRANSIENT_ORGANIZE_ERROR.test(error)
+}
+
 let firstSyncReported = false
 const zeroSeedDownloads = new Set<string>()
 
@@ -69,6 +84,12 @@ let missingFilesSweepRunning = false
 // The ready-notification pass is triggered by the timer and by API reads, so
 // two overlapping runs could both see notifiedAt as null and send twice.
 let notifySweepRunning = false
+
+// True while a library import is running. The mount watchdog waits for this
+// to clear before exiting, so a self-restart does not cut a copy short.
+export function hasOrganizeInflight(): boolean {
+  return organizeInflight.size > 0
+}
 
 export function resetSyncDiagnostics(): void {
   firstSyncReported = false
@@ -259,7 +280,7 @@ async function organizeAfterComplete(source: OrganizeSource, hash: string): Prom
         importedFiles: result.importedFiles
       })
     } catch (err) {
-      const msg = err instanceof Error ? err.message : String(err)
+      const msg = errorWithCode(err)
       log.warn(`organize failed: id=${source.id}: ${msg}`)
       await dbRun(
         db
@@ -284,10 +305,12 @@ async function organizeAfterComplete(source: OrganizeSource, hash: string): Prom
 // A crash between marking a download completed and persisting the import
 // result leaves organizeStatus='pending' on a completed row. Retrying those on
 // every sync heals a missed import without a manual re-download, even when
-// nothing is actively downloading. Failed imports are retried for a bounded
-// window after completion so a transient staging/config problem can recover.
-// Only one sweep runs at a time: a second one would work from the same snapshot
-// and could re-import a row that the first sweep already settled.
+// nothing is actively downloading. Failed imports with a transient error
+// (dead mount, full disk, missing source) are retried indefinitely with a
+// minimum interval between attempts; other failures keep a bounded window
+// after completion so a permanent problem does not retry forever. Only one
+// sweep runs at a time: a second one would work from the same snapshot and
+// could re-import a row that the first sweep already settled.
 async function retryPendingOrganizes(): Promise<void> {
   if (pendingSweepRunning) return
   pendingSweepRunning = true
@@ -303,6 +326,10 @@ async function retryPendingOrganizes(): Promise<void> {
     const retryCutoff = Date.now() - FAILED_ORGANIZE_RETRY_WINDOW_MS
     const pending = candidates.filter((dl) => {
       if (dl.organizeStatus === 'pending') return true
+      if (isTransientOrganizeError(dl.organizeError)) {
+        const lastAttempt = dl.prepStartedAt !== null ? new Date(dl.prepStartedAt).getTime() : Number.NaN
+        return !Number.isFinite(lastAttempt) || Date.now() - lastAttempt >= TRANSIENT_ORGANIZE_RETRY_INTERVAL_MS
+      }
       return dl.completedAt !== null && new Date(dl.completedAt).getTime() >= retryCutoff
     })
 

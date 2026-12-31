@@ -15,7 +15,7 @@ import {
   NotificationType,
   PUSH_ICON,
   PUSH_BADGE,
-  ROUTE_DASHBOARD,
+  ROUTE_HOME,
   ROUTE_DOWNLOADS,
   SSE_EVENT_READ_UPDATE,
   SSE_EVENT_READ_ALL_UPDATE
@@ -79,7 +79,7 @@ export async function createNotification(
       icon: data.posterUrl ?? PUSH_ICON,
       badge: PUSH_BADGE,
       tag: `${type}-${existing.id}`,
-      data: { link: resolvedLink ?? ROUTE_DASHBOARD }
+      data: { link: resolvedLink ?? ROUTE_HOME }
     }).catch((err) => log.error(err, 'push failed for notification'))
     return
   }
@@ -120,7 +120,7 @@ export async function createNotification(
     icon: data.posterUrl ?? PUSH_ICON,
     badge: PUSH_BADGE,
     tag: `${type}-${id}`,
-    data: { link: link ?? ROUTE_DASHBOARD }
+    data: { link: link ?? ROUTE_HOME }
   }).catch((err) => log.error(err, 'push failed for notification'))
 }
 

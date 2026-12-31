@@ -18,7 +18,7 @@ pwa: {
     theme_color: '#f59e0b',
     background_color: '#09090b',
     display: 'standalone',
-    start_url: '/dashboard',
+    start_url: '/home',
     scope: '/',
     icons: [
       { src: 'pwa-64x64.png', sizes: '64x64', type: 'image/png' },

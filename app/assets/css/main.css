@@ -15,6 +15,12 @@ button:not(:disabled):not([aria-disabled='true']),
   cursor: pointer;
 }
 
+/* Page scroll lock (useScrollLock): a class, not an inline style, so Reka
+   UI's body scroll lock (UModal) still snapshots the true overflow value. */
+.scroll-locked {
+  overflow: hidden;
+}
+
 /* Light mode */
 .bg-main {
   background: linear-gradient(135deg, #fafaf9 0%, #f5f5f4 50%, #fafaf9 100%);
@@ -82,15 +88,17 @@ button:not(:disabled):not([aria-disabled='true']),
 }
 
 .nav-link-active {
-  background: rgba(245, 158, 11, 0.1);
-  color: #d97706;
-  border: 1px solid rgba(245, 158, 11, 0.2);
+  background: rgba(245, 158, 11, 0.12);
+  color: #b45309;
+  border: 1px solid rgba(245, 158, 11, 0.25);
+  box-shadow: inset 3px 0 0 #d97706;
 }
 
 :root.dark .nav-link-active {
-  background: rgba(251, 191, 36, 0.1);
+  background: rgba(251, 191, 36, 0.12);
   color: #fbbf24;
-  border: 1px solid rgba(251, 191, 36, 0.2);
+  border: 1px solid rgba(251, 191, 36, 0.25);
+  box-shadow: inset 3px 0 0 #fbbf24;
 }
 
 .info-box {
@@ -200,13 +208,82 @@ button:not(:disabled):not([aria-disabled='true']),
   animation: fade-in 0.5s ease-out forwards;
 }
 
-/* TransitionGroup for card lists */
+/* TransitionGroup for card grids (browse search + library).
+   Entering/leaving cards fade with a small lift. Leaving cards are pinned
+   by useGridLeavePin (explicit left/top/width/height measured before the
+   patch) so they fade in their own cell while survivors already sit in
+   their final cells underneath. Same-row glides in the library are handled
+   by the v-flip directive, not Vue's -move (which slides cards diagonally
+   across rows). will-change promotes the card to a compositor layer so
+   transforms stay crisp instead of re-rasterizing at the resting size.
+   Per-item stagger comes from the --i custom property, capped so a full
+   page of cards still settles quickly. */
+/* No-op move class for v-flip grids: Vue probes it via hasCSSTransform, so
+   no transition here means Vue skips its own move handling entirely. */
+.flip-noop {
+  transition: none;
+}
+
 .card-list-enter-active {
-  animation: fade-in-up 0.4s ease-out;
+  will-change: transform, opacity;
+  transition:
+    opacity 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: calc(min(var(--i, 0), 4) * 20ms);
+}
+
+.card-list-enter-from {
+  opacity: 0;
+  transform: translateY(8px) scale(0.94);
 }
 
 .card-list-leave-active {
-  animation: fade-in-up 0.3s ease-in reverse;
+  position: absolute;
+  pointer-events: none;
+  will-change: transform, opacity;
+  transition:
+    opacity 0.2s ease-in,
+    transform 0.2s ease-in;
+}
+
+.card-list-leave-to {
+  opacity: 0;
+  transform: translateY(4px) scale(0.94);
+}
+
+/* Browse search results: enter/leave only, deliberately NO -move. A search
+   replaces the whole set, so FLIP sliding drags survivors diagonally across
+   rows through their neighbours. The leave is pinned by useGridLeavePin
+   (explicit left/top/width/height measured before the patch) so it fades
+   and shrinks in its own cell while survivors already sit in their final
+   cells underneath it - no empty gap, no diagonal slide. Entering cards
+   grow into their cell the same way. Library sort keeps -move above, where
+   the set is unchanged and the lockstep glide looks right. */
+.search-list-enter-active {
+  will-change: transform, opacity;
+  transition:
+    opacity 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: calc(min(var(--i, 0), 4) * 20ms);
+}
+
+.search-list-enter-from {
+  opacity: 0;
+  transform: translateY(8px) scale(0.94);
+}
+
+.search-list-leave-active {
+  position: absolute;
+  pointer-events: none;
+  will-change: transform, opacity;
+  transition:
+    opacity 0.2s ease-in,
+    transform 0.2s ease-in;
+}
+
+.search-list-leave-to {
+  opacity: 0;
+  transform: translateY(4px) scale(0.94);
 }
 
 /* Library content swap: the current grid/state fades out completely before the
@@ -224,15 +301,13 @@ button:not(:disabled):not([aria-disabled='true']),
   opacity: 0;
 }
 
-/* Reorder animation when the sort changes; cards enter/leave with the wrapper. */
-.library-card-move {
-  transition: transform 0.35s ease-out;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .library-swap-enter-active,
   .library-swap-leave-active,
-  .library-card-move {
+  .card-list-enter-active,
+  .card-list-leave-active,
+  .search-list-enter-active,
+  .search-list-leave-active {
     transition: none;
   }
 }
@@ -330,20 +405,50 @@ button:not(:disabled):not([aria-disabled='true']),
     transition: opacity 0.2s ease;
   }
 
+  /* Left-edge drawer (as before): opaque (the shared .sidebar dark background
+     is translucent, so the page showed through while scrolling the nav groups),
+     flush to the left edge, gliding on the compositor only. Inner nav scrolls
+     on its own (min-h-0 + overscroll-contain) instead of the whole panel. */
   .mobile-sidebar {
     position: fixed;
     top: 0;
     left: 0;
     bottom: 0;
-    width: 280px;
+    right: auto;
+    width: min(320px, 88vw);
     z-index: 50;
-    transform: translateX(-100%);
-    transition: transform 0.25s ease;
-    overflow-y: auto;
+    transform: translateX(-105%);
+    transition: transform 0.3s cubic-bezier(0.32, 0.72, 0, 1);
+    overflow: hidden;
+    overscroll-behavior: contain;
+    background: #ffffff;
+    border-left: none;
+    border-right: 1px solid #e4e4e7;
+    visibility: hidden;
+    transition:
+      transform 0.3s cubic-bezier(0.32, 0.72, 0, 1),
+      visibility 0s linear 0.3s;
+  }
+
+  :root.dark .mobile-sidebar {
+    background: #141414;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    border-right: 1px solid rgba(255, 255, 255, 0.08);
   }
 
   .mobile-sidebar.open {
     transform: translateX(0);
+    visibility: visible;
+    transition:
+      transform 0.3s cubic-bezier(0.32, 0.72, 0, 1),
+      visibility 0s;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mobile-sidebar {
+      transition: none;
+    }
   }
 }
 
@@ -523,5 +628,30 @@ button:not(:disabled):not([aria-disabled='true']),
 
   *::-webkit-scrollbar-corner {
     background: transparent;
+  }
+}
+
+/* Sidebar nav scrollbars: the scroll container reaches the sidebar's right
+   edge, while the nav groups keep their own horizontal padding, so the thumb
+   sits flush with the edge with a clear gap to the items. The inset border
+   makes the thumb float inside its 8px track instead of filling it. */
+.sidebar-scroll {
+  scrollbar-gutter: stable;
+}
+
+@supports selector(::-webkit-scrollbar) {
+  .sidebar-scroll::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  .sidebar-scroll::-webkit-scrollbar-thumb {
+    background-color: var(--scrollbar-thumb);
+    border: 2px solid transparent;
+    border-radius: 9999px;
+    background-clip: padding-box;
+  }
+
+  .sidebar-scroll::-webkit-scrollbar-thumb:hover {
+    background-color: var(--scrollbar-thumb-hover);
   }
 }
