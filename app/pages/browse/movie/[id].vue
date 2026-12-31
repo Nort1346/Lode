@@ -332,6 +332,7 @@
         :title="t('detail.recommendations')"
         :items="recommendations"
         :loading="recommendationsPending"
+        morph
         @item-click="goToItem"
       />
     </div>

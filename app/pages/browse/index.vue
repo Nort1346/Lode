@@ -182,11 +182,9 @@
     <Transition name="search-fade" mode="out-in">
       <div v-if="showSkeletons" key="search-skeletons">
         <BrowseSearchStatus />
-        <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
+        <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4">
           <div v-for="n in 12" :key="`search-skeleton-${n}`">
-            <USkeleton class="aspect-2/3 w-full rounded-xl" />
-            <USkeleton class="mt-2 h-4 w-3/4 rounded" />
-            <USkeleton class="mt-1 h-3 w-1/2 rounded" />
+            <USkeleton class="aspect-video w-full rounded-xl" />
           </div>
         </div>
       </div>
@@ -195,11 +193,11 @@
         <TransitionGroup
           name="search-list"
           tag="div"
-          class="relative grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 transition-opacity duration-200"
+          class="relative grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 transition-opacity duration-200"
           :class="dimmed ? 'opacity-50' : 'opacity-100'"
           @before-leave="onBeforeLeave"
         >
-          <MediaCard
+          <SearchResultCard
             v-for="(item, idx) in results"
             :id="item.id"
             :key="`${item.type}-${item.id}`"
@@ -208,6 +206,7 @@
             :title="item.title"
             :overview="item.overview"
             :poster-url="item.posterUrl"
+            :backdrop-url="item.backdropUrl"
             :year="item.year"
             :rating="item.rating"
             :in-library="item.inLibrary"
@@ -260,6 +259,7 @@
             :title="t('browse.trending')"
             :items="filteredTrending"
             :loading="trendingPending"
+            morph
             @item-click="goToItem"
           />
         </div>
@@ -271,6 +271,7 @@
             :title="t('browse.popularMovies')"
             :items="popularMoviesTyped"
             :loading="popularPending"
+            morph
             @item-click="goToItem"
           />
         </div>
@@ -280,6 +281,7 @@
             :title="t('browse.popularTv')"
             :items="popularTvShowsTyped"
             :loading="popularPending"
+            morph
             @item-click="goToItem"
           />
         </InviewSection>
@@ -297,6 +299,7 @@
             :title="t(g.key)"
             :items="genreMovieItems[g.id] ?? []"
             :loading="genreMoviePending[g.id]"
+            morph
             @item-click="goToItem"
           />
         </InviewSection>
@@ -310,6 +313,7 @@
             :title="t(g.key)"
             :items="genreTvItems[g.id] ?? []"
             :loading="genreTvPending[g.id]"
+            morph
             @item-click="goToItem"
           />
         </InviewSection>
@@ -323,6 +327,7 @@
             :title="t('browse.topRated')"
             :items="topRatedMoviesTyped"
             :loading="topRatedPending"
+            morph
             @item-click="goToItem"
           />
         </InviewSection>

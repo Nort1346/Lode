@@ -603,19 +603,20 @@ const savePathLabels = computed<Record<string, string>>(() => ({
     </section>
 
     <div v-reveal="1" class="mb-8">
-      <MediaCarousel :title="t('dashboard.trendingNow')" :items="trendingItems" @item-click="goToItem" />
+      <MediaCarousel :title="t('dashboard.trendingNow')" :items="trendingItems" morph @item-click="goToItem" />
     </div>
     <div v-reveal="2" class="mb-8">
-      <MediaCarousel :title="t('browse.popularMovies')" :items="popularMovies" @item-click="goToItem" />
+      <MediaCarousel :title="t('browse.popularMovies')" :items="popularMovies" morph @item-click="goToItem" />
     </div>
     <div v-reveal="3" class="mb-8">
-      <MediaCarousel :title="t('browse.popularTv')" :items="popularTvShows" @item-click="goToItem" />
+      <MediaCarousel :title="t('browse.popularTv')" :items="popularTvShows" morph @item-click="goToItem" />
     </div>
     <div v-reveal class="mb-8">
       <MediaCarousel
         :title="t('browse.topRated')"
         :items="topRatedMovies"
         :loading="topRatedPending"
+        morph
         @item-click="goToItem"
       />
     </div>
@@ -624,6 +625,7 @@ const savePathLabels = computed<Record<string, string>>(() => ({
         :title="t(g.labelKey)"
         :items="genreItems[`${g.mediaType}-${g.id}`] ?? []"
         :loading="genrePending[`${g.mediaType}-${g.id}`]"
+        morph
         @item-click="goToItem"
       />
     </div>
