@@ -8,12 +8,17 @@ afterEach(() => {
 })
 
 describe('acquireScrollLock', () => {
+  // The body lock is a class, not an inline style: Reka UI's useBodyScrollLock
+  // snapshots document.body.style.overflow and restores it when a UModal
+  // closes, so an inline 'hidden' set here would be restored as 'hidden'.
   it('hides page overflow while locked and restores the previous value', () => {
     document.body.style.overflow = 'auto'
     const release = acquireScrollLock()
-    expect(document.body.style.overflow).toBe('hidden')
+    expect(document.body.classList.contains('scroll-locked')).toBe(true)
+    expect(document.body.style.overflow).toBe('auto')
     expect(document.documentElement.style.overflow).toBe('hidden')
     release()
+    expect(document.body.classList.contains('scroll-locked')).toBe(false)
     expect(document.body.style.overflow).toBe('auto')
     expect(document.documentElement.style.overflow).toBe('')
   })
@@ -22,18 +27,18 @@ describe('acquireScrollLock', () => {
     const first = acquireScrollLock()
     const second = acquireScrollLock()
     first()
-    expect(document.body.style.overflow).toBe('hidden')
+    expect(document.body.classList.contains('scroll-locked')).toBe(true)
     second()
-    expect(document.body.style.overflow).toBe('')
+    expect(document.body.classList.contains('scroll-locked')).toBe(false)
   })
 
   it('is idempotent for a single release handle', () => {
     const release = acquireScrollLock()
     release()
     release()
-    expect(document.body.style.overflow).toBe('')
+    expect(document.body.classList.contains('scroll-locked')).toBe(false)
     const again = acquireScrollLock()
-    expect(document.body.style.overflow).toBe('hidden')
+    expect(document.body.classList.contains('scroll-locked')).toBe(true)
     again()
   })
 })
