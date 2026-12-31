@@ -26,6 +26,8 @@ useSeoMeta({
 
     <SettingsPrepCountdown v-reveal />
 
+    <SettingsLibraryDownloads v-reveal />
+
     <SettingsQbittorrent v-reveal />
 
     <SettingsMediaOrganization v-reveal />

@@ -147,7 +147,7 @@
               :selected-season="selectedSeason"
               :loading="downloadingPackIdx === idx"
               :disabled="
-                show.inLibrary ||
+                downloadsBlocked ||
                 downloadActive ||
                 (pack.magnetLink === null && pack.guid === null && pack.downloadUrl === null) ||
                 isPrivateLimitExceeded(pack.isPrivate)
@@ -183,7 +183,7 @@
               :pack="pack"
               :loading="downloadingEpisodePackIdx === idx"
               :disabled="
-                show.inLibrary ||
+                downloadsBlocked ||
                 downloadActive ||
                 (pack.magnetLink === null && pack.guid === null && pack.downloadUrl === null) ||
                 isPrivateLimitExceeded(pack.isPrivate)
@@ -219,7 +219,7 @@
             :style="`--i: ${epIdx}`"
             :episode="ep"
             :show-name="show?.name ?? ''"
-            :in-library="show.inLibrary"
+            :downloads-blocked="downloadsBlocked"
             :selected-season="selectedSeason"
             :downloading-key="downloadingKey"
             :is-dev="isDev"
@@ -264,7 +264,7 @@
               :torrent="torrent"
               :loading="downloadingKey === `other-${otherIdx}`"
               :disabled="
-                show.inLibrary ||
+                downloadsBlocked ||
                 downloadActive ||
                 (torrent.magnetLink === null && torrent.guid === null && torrent.downloadUrl === null)
               "
@@ -443,6 +443,12 @@ function statusLabelFor(status: string): string | null {
 
 const { data: limits } = useFetch('/api/user/limits')
 
+const { data: libraryDownloads } = useFetch<{ blockInLibrary: boolean }>('/api/library-downloads')
+
+// Downloads stay available for in-library titles by default (a previous user
+// may have fetched the wrong version); the admin opt-in blocks re-downloads.
+const downloadsBlocked = computed(() => libraryDownloads.value?.blockInLibrary === true && show.value?.inLibrary === true)
+
 const {
   phase: searchPhase,
   queriesTotal,
@@ -549,7 +555,7 @@ async function downloadTorrent(
   torrentSize?: number,
   resolution?: string | null
 ) {
-  if (show.value?.inLibrary === true) return
+  if (downloadsBlocked.value) return
   const hasMagnet = magnetLink !== null && magnetLink.length > 0
   const hasGuid = guid !== null && guid !== undefined && guid.length > 0
   const hasDownloadUrl = downloadUrl !== null && downloadUrl !== undefined && downloadUrl.length > 0
