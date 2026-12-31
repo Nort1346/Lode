@@ -112,6 +112,9 @@ Required for a working instance: `NUXT_APP_SECRET`, `NUXT_PROWLARR_URL` + `NUXT_
 ### Dependency version ranges
 - Version specs in `package.json` (root and `cli/`) use `^` normally. `>=` floors belong only in overrides - `pnpm-workspace.yaml` for the root, `overrides` in `cli/package.json` (bun does not read the workspace file) - where they force a patched transitive version.
 
+### Loading animations
+- **No loading spinners / wheels** (`animate-spin`, `loader-2` icons) anywhere in the UI. Loading states use smooth, modern alternatives instead: shine sweeps (`.logo-shine` in `app/assets/css/main.css`), skeletons, pulsing dots (`animate-pulse`), fade/blur entrances (`.logo-in`).
+
 ### Comments
 - Prefer self-explanatory code over comments - do not narrate what the next line already says
 - Add a comment only when the *why* is non-obvious: workarounds, subtle invariants, external-service quirks, or intentional trade-offs
@@ -119,6 +122,7 @@ Required for a working instance: `NUXT_APP_SECRET`, `NUXT_PROWLARR_URL` + `NUXT_
 - Do not add placeholder `TODO`s or step-by-step annotations unless they capture a genuine, actionable constraint
 
 ### ESLint Rules
+- **`pnpm lint` must report 0 problems: 0 errors AND 0 warnings.** A green exit code with warnings is not done - fix warnings (unused vars, attribute order, etc.) before considering a change complete.
 - **Strict TypeScript** via `projectService: true` (full type-aware linting)
 - `no-explicit-any: error` - never use `any`
 - `no-unsafe-*: error` - no unsafe assignment/member-access/return/call/argument

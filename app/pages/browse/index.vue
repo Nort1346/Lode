@@ -183,8 +183,13 @@
       <div v-if="showSkeletons" key="search-skeletons">
         <BrowseSearchStatus />
         <div class="grid grid-cols-2 gap-4 min-[900px]:grid-cols-3 2xl:grid-cols-4">
-          <div v-for="n in 12" :key="`search-skeleton-${n}`">
+          <div v-for="n in 12" :key="`search-skeleton-${n}`" class="relative">
             <USkeleton class="aspect-video w-full rounded-xl" />
+            <!-- Light flows across the placeholder instead of a spinner -->
+            <div
+              class="logo-shine pointer-events-none absolute inset-0 rounded-xl bg-gradient-to-r from-transparent via-white/40 to-transparent bg-[length:200%_100%] motion-reduce:animate-none dark:via-white/10"
+              aria-hidden="true"
+            />
           </div>
         </div>
       </div>
@@ -216,18 +221,11 @@
         </TransitionGroup>
         <Transition name="search-fade">
           <div
-            v-if="searchPhase === 'loading' || searchPhase === 'error'"
+            v-if="searchPhase === 'error'"
             class="pointer-events-none absolute top-1 left-1/2 z-10 flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-white/90 px-2.5 py-1 shadow-sm backdrop-blur-sm dark:bg-zinc-800/90"
           >
-            <UIcon
-              v-if="searchPhase === 'loading'"
-              name="i-lucide-loader-2"
-              class="size-3.5 animate-spin text-zinc-500 dark:text-zinc-400"
-            />
-            <template v-else>
-              <UIcon name="i-lucide-alert-circle" class="size-3.5 text-red-500" />
-              <span class="text-xs font-medium text-red-600 dark:text-red-400">{{ t('browse.searchError') }}</span>
-            </template>
+            <UIcon name="i-lucide-alert-circle" class="size-3.5 text-red-500" />
+            <span class="text-xs font-medium text-red-600 dark:text-red-400">{{ t('browse.searchError') }}</span>
           </div>
         </Transition>
       </div>
