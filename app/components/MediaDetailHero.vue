@@ -23,7 +23,7 @@ const props = defineProps<{
 
 const { t } = useI18n()
 
-const { logoUrl } = useMediaLogo(() => ({ type: props.type, id: props.id }))
+const { logoUrl, loading: logoLoading } = useMediaLogo(() => ({ type: props.type, id: props.id }))
 
 // Logo becomes visible only once its image has actually loaded, so a slow
 // connection never flashes the text title into the logo (or the previous
@@ -117,8 +117,8 @@ function chipClass(tone: HeroMeta['tone']): string {
           <img
             :src="logoUrl"
             :alt="title"
-            class="mb-3 block h-auto w-auto max-h-14 max-w-full object-contain object-left drop-shadow-lg transition-opacity duration-300 sm:max-h-16 lg:max-h-20 xl:max-h-24 2xl:max-h-28"
-            :class="{ 'opacity-0': !logoLoaded }"
+            class="mb-3 block h-auto w-auto max-h-14 max-w-full object-contain object-left drop-shadow-lg sm:max-h-16 lg:max-h-20 xl:max-h-24 2xl:max-h-28"
+            :class="{ 'opacity-0': !logoLoaded, 'logo-in': logoLoaded }"
             loading="eager"
             decoding="async"
             @load="logoLoaded = true"
@@ -137,6 +137,11 @@ function chipClass(tone: HeroMeta['tone']): string {
             {{ title }}
           </span>
         </span>
+        <div
+          v-else-if="logoLoading && logoUrl === null"
+          class="logo-shine mb-3 h-10 w-52 rounded-full bg-gradient-to-r from-white/5 via-white/25 to-white/5 bg-[length:200%_100%] motion-reduce:animate-none sm:h-12 sm:w-72 lg:h-14 lg:w-96"
+          aria-hidden="true"
+        />
         <p
           v-else
           class="mb-3 text-3xl leading-tight font-bold break-words text-white drop-shadow-lg sm:text-4xl lg:text-5xl"

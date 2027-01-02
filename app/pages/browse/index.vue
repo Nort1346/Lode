@@ -182,7 +182,7 @@
     <Transition name="search-fade" mode="out-in">
       <div v-if="showSkeletons" key="search-skeletons">
         <BrowseSearchStatus />
-        <div class="grid grid-cols-2 gap-4 min-[900px]:grid-cols-3 2xl:grid-cols-4">
+        <div class="grid grid-cols-1 gap-4 min-[600px]:grid-cols-2 min-[900px]:grid-cols-3 2xl:grid-cols-4">
           <div v-for="n in 12" :key="`search-skeleton-${n}`" class="relative">
             <USkeleton class="aspect-video w-full rounded-xl" />
             <!-- Light flows across the placeholder instead of a spinner -->
@@ -198,7 +198,7 @@
         <TransitionGroup
           name="search-list"
           tag="div"
-          class="relative grid grid-cols-2 gap-4 min-[900px]:grid-cols-3 2xl:grid-cols-4 transition-opacity duration-200"
+          class="relative grid grid-cols-1 gap-4 min-[600px]:grid-cols-2 min-[900px]:grid-cols-3 2xl:grid-cols-4 transition-opacity duration-200"
           :class="dimmed ? 'opacity-50' : 'opacity-100'"
           @before-leave="onBeforeLeave"
         >
